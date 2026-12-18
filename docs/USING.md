@@ -1,8 +1,9 @@
 # Using m3j
 
 How to build m3j, compile and run programs, call Java classes, build
-packages with m3build and use an editor. The libraries are described in
-[`LIBRARIES.md`](LIBRARIES.md), the tests in [`TESTING.md`](TESTING.md).
+packages with m3build, use an editor and debug programs. The libraries
+are described in [`LIBRARIES.md`](LIBRARIES.md), the tests in
+[`TESTING.md`](TESTING.md).
 
 ## Build
 
@@ -65,16 +66,8 @@ when the program is compiled: they are those of the system that the
 compiler runs on (or that `-Dm3j.os` names for it); `Pathname` gives the
 conventions of the system that the program runs on.
 
-A Java debugger shows the variables of a compiled program by their names
-(as the JVM holds them: [`BACKEND.md`](BACKEND.md#4-variables-and-parameters),
-"Debug information"). The class of a module `M` is `m3.m.M`; with jdb:
-
-```sh
-jdb -classpath m3j-runtime.jar:out m3.Main
-stop at m3.m.Main:20
-run
-locals
-```
+A compiled program can be debugged in terms of Modula-3 with the debugger
+of m3j ([Debugging](#debugging)).
 
 # Java APIs
 
@@ -318,3 +311,131 @@ it) and checks the files of packages (below a directory `src` with an
 is an extension for Visual Studio Code (syntax highlighting and a client
 of the server, without other packages); [`tools/langserver/README.md`](../tools/langserver/README.md) has
 the settings for Neovim, Emacs (Eglot), Helix and Kate.
+
+# Debugging
+
+m3j has a debugger for Modula-3 at the level of the sources: a debug
+adapter of the Debug Adapter Protocol (DAP) in `m3j.jar`, on the Java
+Debug Interface (JDI) of the JDK. It shows the program as Modula-3, not
+as the classes that m3j makes of it: procedures with their names, values
+by their types, threads, breakpoints in `.m3`, `.i3`, `.mg` and `.ig`
+files. The compiler writes what the debugger needs into the class of each
+unit ([`BACKEND.md`](BACKEND.md#4-variables-and-parameters), "Debug
+information"), so a program needs no option to be debugged.
+
+```sh
+java -cp m3j.jar m3j.debug.dap.Main
+```
+
+speaks the protocol on its standard input and output. It needs a JDK (25
+or later) with the module `jdk.jdi`, not only a runtime. The directory of
+m3j, where it finds `m3j-runtime.jar`, `m3build.jar` and `lib`, is that
+of the jar it runs from, or `-Dm3j.home=DIR`. The extension for Visual
+Studio Code starts it by itself
+([`tools/langserver/vscode`](../tools/langserver/vscode/README.md));
+[`tools/langserver/README.md`](../tools/langserver/README.md#the-debugger)
+has the settings for Neovim and Emacs.
+
+**What it does.**
+
+- **Breakpoints** on a line of a module, an interface (the initial values
+  of its variables) or a generic unit (in all of its instances). A line
+  without code moves the breakpoint to the next line with code in the
+  same procedure. A breakpoint in a unit whose class is not loaded yet is
+  set when it is loaded.
+- **The stack** in procedures of Modula-3: `M.P`, a nested procedure
+  `M.P.Q`, the body of a module `M`. The parts of a big procedure that the
+  compiler moves into methods of their own are one frame; the frames of
+  the runtime of m3j and of the JDK are hidden behind a faint entry
+  `[runtime]`. A frame whose source is not found is shown without it.
+- **Threads**: the threads of Modula-3 (the threads of the JVM are not
+  shown); **pause** and **steps** over, into and out of procedures, which
+  run through the code of the runtime. `stopOnEntry` stops at the first
+  line of the main module, which is the first of its variables that has an
+  initial value, else the first statement of its body.
+- **Exceptions**, by three filters: every `RAISE`; every runtime error (a
+  checked error of the language, also those that the JVM finds, such as a
+  subscript out of range), also if a `TRY EXCEPT` handles it; and, on by
+  default, every exception or runtime error that no `TRY EXCEPT` on the
+  stack handles, where it is raised, before the stack is unwound. The
+  debugger shows the name of the exception and its argument, or the text
+  of the runtime error.
+- **Variables** in three kinds of scopes: the locals of the procedure
+  (with its formals) that are in scope at the line, the variables of each
+  enclosing procedure that its nested procedures use, and the variables
+  of the module (with those of its interface). Values are shown as
+  Modula-3: numbers; characters as `'a'` and `W'\x20ac'`; `TRUE`, `FALSE`
+  and the names of the elements of enumerations; real numbers as Java
+  writes them (`1.5`, `1.0E10`); sets as `{Red, Blue}` or `{1..3, 7}`;
+  texts in quotes, with the escapes of Modula-3 (the first 1000
+  characters); records with their fields and arrays with their indexes
+  (from `FIRST`, also as names of an enumeration, a long array in parts
+  as the client asks for them); references and
+  objects as `NIL` or their type, with the fields of all their supertypes
+  for objects of their dynamic type; procedures as `NIL` or `PROCEDURE
+  M.P`.
+- **Expressions** (Watch, hovers and the Debug Console) are designators:
+  a name, `Unit.name` (a variable of any unit), and after it `.field`,
+  `[index, ...]` and `^`, or `FIRST`, `LAST` or `NUMBER` of a designator.
+  An index is a literal (a number, a character, the name of an element of
+  an enumeration) or a designator.
+- **New values** for variables and the parts of values whose type is
+  scalar: an ordinal type (checked against its range), a real type,
+  `TEXT`, and references (only `NIL`), written as literals of Modula-3
+  (`16_FF`, `'a'`, `Color.Red`, `1.5D0`, `"text"`).
+
+**Launch.** The request `launch` takes:
+
+| Attribute | |
+|---|---|
+| `package` | the directory of a package (with `src/m3makefile`): its program, as m3build builds it in the directory `JVM`, with the class path of `java_classpath` and the options of `java_option` |
+| `program` | the program of the package, if it has several |
+| `jar` | instead of `package`: the jar of a program that m3j compiled |
+| `build` | build the package with m3build first (default `true`); its output goes to the client, and the program is not started if the build fails |
+| `args`, `cwd`, `env` | the arguments, the working directory (default: the package) and the environment of the program (`null` removes a variable) |
+| `javaOptions`, `classpath` | more options of java, and more jars or directories of classes |
+| `stopOnEntry` | stop at the first line of the main module |
+| `console` | `internalConsole` (default: the output of the program goes to the client, and it reads no input), `integratedTerminal` or `externalTerminal` (the client runs the program in a terminal, where it reads its input) |
+| `sourceRoots` | more directories with sources of Modula-3, for the files of the stack; the package and the library of m3j (`lib`) are searched anyway |
+
+Relative paths are taken from the working directory of the adapter.
+
+**Attach.** A program that runs with the agent of JDWP as a server
+
+```sh
+java -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005 -cp m3j-runtime.jar:prog.jar m3.Main
+```
+
+is debugged with the request `attach`, with `host` (default `localhost`),
+`port`, and `package` and `sourceRoots` for its sources. With
+`suspend=y` the program waits for the debugger before its first
+statement. When the debugger leaves it, the program goes on; it can be
+attached again.
+
+**Limits.**
+
+- Expressions are designators only: no arithmetic, no calls.
+- A new value is checked against the range of its type, not against
+  `READONLY`; records, arrays and sets cannot be set as a whole.
+- A name that `WITH` binds to a designator (a field, an element) is shown,
+  but without a value of its own; its designator has it.
+- Whether a `TRY EXCEPT` handles an exception is judged by lines: an
+  exception raised on the line of the `TRY` counts as raised inside it.
+- A breakpoint on the line of an arm of `TYPECASE` stops before the
+  variable of the arm is bound.
+- There are no conditional breakpoints, logpoints and breakpoints on
+  procedures or data.
+- `launch` starts programs from jars; a program that `-run` compiles in
+  memory is not started by the debugger.
+
+**With a Java debugger.** jdb and the debuggers of Java IDEs show the
+variables of a compiled program too, by their names but as the JVM holds
+them ([`BACKEND.md`](BACKEND.md#4-variables-and-parameters), "Debug
+information"). The class of a module `M` is `m3.m.M`:
+
+```sh
+jdb -classpath m3j-runtime.jar:out m3.Main
+stop at m3.m.Main:20
+run
+locals
+```

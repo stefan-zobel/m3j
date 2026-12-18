@@ -89,7 +89,8 @@ several errors of the original fixed. `tools/lsp_test.py` tests it
 
 `vscode` is an extension for Visual Studio Code (no other packages
 needed): the language Modula-3 (`.i3`, `.m3`, `.ig`, `.mg`) with its
-syntax highlighting, and a client of the server. See `vscode/README.md`.
+syntax highlighting, a client of the server, and the debugger of m3j
+(below). See `vscode/README.md`.
 
 ## Other editors
 
@@ -154,4 +155,42 @@ the mode that Kate gives to the files of Modula-3):
     }
   }
 }
+```
+
+## The debugger
+
+The debugger of m3j is a debug adapter of the Debug Adapter Protocol in
+`m3j.jar` ([`docs/USING.md`](../../docs/USING.md#debugging)), started as
+`java -cp /path/to/m3j/m3j.jar m3j.debug.dap.Main` (java of a JDK 25 or
+later) with the type `m3j`; the attributes of `launch` and `attach` are
+described there. The extension for Visual Studio Code starts it by
+itself.
+
+Neovim with nvim-dap, in `init.lua`:
+
+```lua
+local dap = require('dap')
+dap.adapters.m3j = {
+  type = 'executable',
+  command = 'java',
+  args = { '-cp', '/path/to/m3j/m3j.jar', 'm3j.debug.dap.Main' },
+}
+dap.configurations.modula3 = {
+  { type = 'm3j', request = 'launch', name = 'Debug the program', package = '${workspaceFolder}' },
+  { type = 'm3j', request = 'attach', name = 'Attach to the program', port = 5005 },
+}
+```
+
+Emacs with dape, in `init.el`:
+
+```elisp
+(with-eval-after-load 'dape
+  (add-to-list 'dape-configs
+               '(m3j
+                 modes (modula3-mode)
+                 command "java"
+                 command-args ("-cp" "/path/to/m3j/m3j.jar" "m3j.debug.dap.Main")
+                 :type "m3j"
+                 :request "launch"
+                 :package dape-cwd)))
 ```

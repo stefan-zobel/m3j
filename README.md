@@ -103,6 +103,9 @@ On Windows, the entries of a class path are separated by `;`.
 - **The language server** of CM3, with an extension for Visual Studio Code
   and settings for other editors
   ([`docs/USING.md`](docs/USING.md#editors-the-language-server)).
+- **A debugger** for Modula-3 through the Debug Adapter Protocol, in the
+  same extension: breakpoints, steps, threads, exceptions and the
+  variables as Modula-3 ([`docs/USING.md`](docs/USING.md#debugging)).
 - **m3bundle and stubgen** of CM3, compiled by m3j, for resources and
   network objects.
 

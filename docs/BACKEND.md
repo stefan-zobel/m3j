@@ -194,7 +194,8 @@ compile time. Only the unit with the full revelation generates the class.
 
 **TYPECASE, NARROW, ISTYPE.** `NIL` belongs to every reference type, so
 the test for `null` comes first. Then `instanceof` and `checkcast`; a
-`TYPECASE` with many arms uses `SwitchBootstraps.typeSwitch`. `TYPECODE`
+`TYPECASE` tests the types of its arms one after the other, the value in
+a local. `TYPECODE`
 and the typecode functions use a `ClassValue` registry.
 
 **TEXT.** `java.lang.String`. `&` uses `StringConcatFactory`.
@@ -295,6 +296,27 @@ the ClassFile API replaces that code with `nop` and `athrow` and leaves its
 locals out of `max_locals`, so `Unit.dropDeadNames` removes their entries
 (HotSpot rejects a class with an entry beyond `max_locals`).
 
+For the debugger of m3j (`m3j.debug`, [`USING.md`](USING.md#debugging)),
+`DebugInfo` writes a description of each unit into the attribute
+`SourceDebugExtension` of its class, where JDI reads it
+(`ReferenceType.sourceDebugExtension`) also from a program that it
+attaches to, without the class files. It is text, one item per line,
+starting with `M3J 1` (not `SMAP`, so a Java debugger does not take it
+for a source map of JSR-45); the format is in the comment of `DebugInfo`.
+It gives what the classes do not: the generic unit of an instance, whose
+lines the class has; the procedure of each method, and the procedure
+whose chunk or moved loop a method is; the variables of each procedure
+with their types, kinds (local, formal by mode, `FOR`, `WITH`, `EXCEPT`,
+`TYPECASE`) and homes (a slot of the `LocalVariableTable`, a field of
+the frame, none for a `WITH` name of a designator); the variables of the
+unit; the lines of each `TRY EXCEPT` and the exceptions it handles, and
+the `RAISES` clause that a procedure checks; whether the unit is the main
+module. Then come the types that the variables need, as cm3's WebInfo
+describes them (with the names of the types, from all units), without
+their procedure types and methods. `java -cp m3j.jar m3j.debug.Dump
+JAR|DIR` prints the descriptions as Modula-3. They make the jars about
+7 % larger.
+
 ## 5. Procedures
 
 **Top-level procedures** are static methods of the unit's class.
@@ -366,12 +388,12 @@ calls the value and converts its result. `NIL` stays `null`.
 ## 6. Modules and initialization
 
 A module is a class with static fields for its variables, static methods
-for its procedures, and an explicit `init` method for its body (not
+for its procedures, and an explicit method `$init` for its body (not
 `<clinit>`: the order of initialization must be the one of the import
 graph, as computed by Link, not the order in which the JVM first touches
 a class). An interface is a class with static fields for its variables
-and an `init` method for their initial values. The `main` class that Link
-writes calls the `init` methods in order and then runs the program in a
+and a method `$init` for their initial values. The `main` class that Link
+writes calls the `$init` methods in order and then runs the program in a
 thread with a large stack.
 
 The order is the one of cm3's RTLinker: a unit depends on the interfaces
@@ -380,7 +402,7 @@ imports, and the units of a cycle of imports (a strongly connected
 component) come after all units the cycle depends on. Within a cycle,
 the interfaces come first, each after the interfaces it imports, since
 the modules of the cycle may use their variables, which cm3 has in
-static memory but m3j allocates in the `init` method of the interface;
+static memory but m3j allocates in the method `$init` of the interface;
 the modules follow in the order in which the search finished them.
 
 `<*EXTERNAL*>` procedures (the safe ones the tests and the library use,
@@ -738,8 +760,8 @@ These rules come from the experience with a similar back end:
   list, but the program is correct.
 - **Module bodies run no hot code.** A module body runs once, so the JIT
   could compile its loops only by on-stack replacement, without a profile
-  for the code after the loop. Every loop in an `init` method therefore
-  becomes a method of its own.
+  for the code after the loop. Every loop in a method `$init` therefore
+  becomes a method of its own (`$init$loopN`).
 - **Checks are compares.** Range and subscript checks are inline compares
   (`Objects.checkIndex(long, long)` before `l2i`), left out where `Ranges`
   proves them unnecessary.
