@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Checkpoint-synchronization/src/Checkpoint.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "product 1: 5 parts\nproduct 2: 5 parts\nproduct 3: 5 parts\nproduct 4: 5 parts\nproduct 5: 5 parts\nproduct 6: 5 parts\nproduct 7: 5 parts\nproduct 8: 5 parts\nworkers that started a product too early: 0\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

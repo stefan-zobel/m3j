@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/UTF-8-encode-and-decode/src/UTF8.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "char  code point  UTF-8        decoded  name\nA     U+0041      41           U+0041   LATIN CAPITAL LETTER A\n\u00c3\u00b6     U+00f6      c3 b6        U+00f6   LATIN SMALL LETTER O WITH DIAERESIS\n\u00d0\u0096     U+0416      d0 96        U+0416   CYRILLIC CAPITAL LETTER ZHE\n\u00e2\u0082\u00ac     U+20ac      e2 82 ac     U+20ac   EURO SIGN\n\u00f0\u009d\u0084\u009e     U+1d11e     f0 9d 84 9e  U+1d11e  MUSICAL SYMBOL G CLEF\n\n1112064 code points encoded and decoded: TRUE\n\nbytes that are no UTF-8:\n  c0 80        -> malformed: overlong\n  ed a0 80     -> malformed: no code point\n  f4 90 80 80  -> malformed: no code point\n  c3 28        -> malformed: bad continuation\n  ff           -> malformed: bad first byte\n\nLAST (WIDECHAR) = U+ffff\na TEXT of the WIDECHARs up to it: length 4, code points 0041 00f6 0416 20ac\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Count-the-coins/src/CountCoins.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "ways to change a dollar into pennies, nickels, dimes and quarters: 242\nways to change 1000 dollars into these and half dollars and dollars:\n  13398445413854501\nways to change 10000 dollars into them:\n  1333983445341383545001\nways to change 1000 dollars of the four coins: 133423351001 (in 64 bits: 133423351001)\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

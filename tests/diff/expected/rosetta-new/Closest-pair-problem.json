@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Closest-pair-problem/src/ClosestPair.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The ten points of the task:\n  (0.891663, 0.888594) and (0.925092, 0.818220), distance 0.077910\n  the same distance by brute force: TRUE\n5000 random points in a square of 1000:\n  (237.145295, 331.408050) and (237.250541, 331.397010), distance 0.105824\n  the same distance by brute force: TRUE\n200000 random points in a square of 1000:\n  (658.122545, 971.013559) and (658.125793, 971.014750), distance 0.003459\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

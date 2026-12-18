@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Kosaraju/src/Kosaraju.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "component of every vertex: 0 0 0 3 3 5 5 7\ncomponents: {0, 1, 2} {3, 4} {5, 6} {7}\ncomponent of every vertex: 0 1 2 3 3 3 3 3\ncomponents: {0} {1} {2} {3, 4, 5, 6, 7}\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

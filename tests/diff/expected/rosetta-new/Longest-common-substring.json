@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Longest-common-substring/src/LongestCommonSubstring.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"thisisatest\" and \"testing123testing\": \"test\" (4)\n\"ABABC\" and \"BABCA\": \"BABC\" (4)\n\"Modula-3 on the JVM\" and \"the JVM runs Modula-3\": \"Modula-3\" (8)\n\"abc\" and \"xyz\": \"\" (0)\n\"mississippi\" and \"missouri pacific\": \"miss\" (4)\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

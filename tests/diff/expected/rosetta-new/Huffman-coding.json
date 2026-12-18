@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Huffman-coding/src/Huffman.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"this is an example for huffman encoding\"\n  ' '   6  101\n  'a'   3  1001\n  'c'   1  01010\n  'd'   1  01011\n  'e'   3  1100\n  'f'   3  1101\n  'g'   1  01100\n  'h'   2  11111\n  'i'   3  1110\n  'l'   1  01101\n  'm'   2  0010\n  'n'   4  000\n  'o'   2  0011\n  'p'   1  01110\n  'r'   1  01111\n  's'   2  0100\n  't'   1  10000\n  'u'   1  10001\n  'x'   1  11110\n  157 bits instead of 312, decoded equal: TRUE\n\"aaaaaaaaaa\"\n  'a'  10  0\n  10 bits instead of 80, decoded equal: TRUE\n\"abracadabra\"\n  'a'   5  0\n  'b'   2  110\n  'c'   1  100\n  'd'   1  101\n  'r'   2  111\n  23 bits instead of 88, decoded equal: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

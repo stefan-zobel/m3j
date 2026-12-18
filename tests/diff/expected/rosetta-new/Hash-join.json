@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Hash-join/src/HashJoin.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "A.Age  A.Name  | B.Character B.Nemesis\n---------------+----------------------\n27     Jonah   | Jonah       Whales\n27     Jonah   | Jonah       Spiders\n18     Alan    | Alan        Ghosts\n28     Alan    | Alan        Ghosts\n18     Alan    | Alan        Zombies\n28     Alan    | Alan        Zombies\n28     Glory   | Glory       Buffy\n7 rows\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

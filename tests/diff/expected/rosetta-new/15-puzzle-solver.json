@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/15-puzzle-solver/src/FifteenSolver.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The position of the task:\n  15 14  1  6\n   9 11  4 12\n   0 10  7  3\n  13  8  5  2\n  first estimate 38\n  52 moves of the blank: rrrulddluuuldrurdddrullulurrrddldluurddlulurruldrdrd\n  20217699 positions searched\n\n200 random moves from the goal:\n  13  5  1  3\n  11  6  7  0\n   8  2 14 15\n  10  9 12  4\n  first estimate 32\n  42 moves of the blank: ddlulluurrddlurrdllluurdddlurrulddruuurddd\n  48043 positions searched\n\nAnother 200 random moves from the goal:\n   6  8  3  5\n   1  0 11  4\n   7  2 15  9\n  13 12 14 10\n  first estimate 28\n  44 moves of the blank: urrdlldrdlurrdllurrullurdllurdldrulurrdldrrd\n  1679870 positions searched\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

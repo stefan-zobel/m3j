@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Natural-sorting/src/NaturalSorting.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "  (the plain order)                   (the natural order)\nIgnoring leading and trailing spaces:\n  '   ignore leading spaces: 2+1'     '  ignore leading spaces: 2+0'\n  '  ignore leading spaces: 2+0'      '   ignore leading spaces: 2+1'\n  ' ignore leading spaces: 2-1'       ' ignore leading spaces: 2-1'\n  'ignore leading spaces: 2-2'        'ignore leading spaces: 2-2'\nIgnoring multiple adjacent spaces:\n  'ignore m.a.s    spaces: 2+1'       'ignore m.a.s   spaces: 2+0'\n  'ignore m.a.s   spaces: 2+0'        'ignore m.a.s    spaces: 2+1'\n  'ignore m.a.s  spaces: 2-1'         'ignore m.a.s  spaces: 2-1'\n  'ignore m.a.s spaces: 2-2'          'ignore m.a.s spaces: 2-2'\nEquivalent white space characters:\n  'Equiv.\\tspaces: 3+1'               'Equiv.\\nspaces: 3+0'\n  'Equiv.\\nspaces: 3+0'               'Equiv.\\tspaces: 3+1'\n  'Equiv.\\fspaces: 3-1'               'Equiv.\\fspaces: 3-1'\n  'Equiv.\\rspaces: 3-2'               'Equiv.\\rspaces: 3-2'\n  'Equiv. spaces: 3-3'                'Equiv. spaces: 3-3'\nCase independent sort:\n  'cASE INDEPENDENT: 3-2'             'casE INDEPENDENT: 3+0'\n  'caSE INDEPENDENT: 3-1'             'case INDEPENDENT: 3+1'\n  'casE INDEPENDENT: 3+0'             'caSE INDEPENDENT: 3-1'\n  'case INDEPENDENT: 3+1'             'cASE INDEPENDENT: 3-2'\nNumeric fields as numerics:\n  'foo1000bar99baz10.txt'             'foo100bar10baz0.txt'\n  'foo1000bar99baz9.txt'              'foo100bar99baz0.txt'\n  'foo100bar10baz0.txt'               'foo1000bar99baz9.txt'\n  'foo100bar99baz0.txt'               'foo1000bar99baz10.txt'\nTitle sorts:\n  'The 39 steps'                      'The 39 steps'\n  'The 40th step more'                'The 40th step more'\n  'The Wind in the Willows'           'Wanda'\n  'Wanda'                             'The Wind in the Willows'\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

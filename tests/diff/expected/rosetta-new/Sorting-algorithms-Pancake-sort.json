@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Sorting-algorithms-Pancake-sort/src/PancakeSort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "before:   7 6 10 5 3 8 2 9 1 4\n  flip  3: 10 6 7 5 3 8 2 9 1 4\n  flip 10: 4 1 9 2 8 3 5 7 6 10\n  flip  3: 9 1 4 2 8 3 5 7 6 10\n  flip  9: 6 7 5 3 8 2 4 1 9 10\n  flip  5: 8 3 5 7 6 2 4 1 9 10\n  flip  8: 1 4 2 6 7 5 3 8 9 10\n  flip  5: 7 6 2 4 1 5 3 8 9 10\n  flip  7: 3 5 1 4 2 6 7 8 9 10\n  flip  2: 5 3 1 4 2 6 7 8 9 10\n  flip  5: 2 4 1 3 5 6 7 8 9 10\n  flip  2: 4 2 1 3 5 6 7 8 9 10\n  flip  4: 3 1 2 4 5 6 7 8 9 10\n  flip  3: 2 1 3 4 5 6 7 8 9 10\n  flip  2: 1 2 3 4 5 6 7 8 9 10\nafter:    1 2 3 4 5 6 7 8 9 10\n  14 flips\n2000 random numbers sorted: TRUE with 3990 flips\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

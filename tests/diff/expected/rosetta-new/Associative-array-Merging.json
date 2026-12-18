@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Associative-array-Merging/src/MergeMaps.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "base   {color: \"yellow\", name: \"Rocket Skates\", price: 12.75}\nupdate {color: \"red\", price: 15.25, year: 1974}\nmerged {color: \"red\", name: \"Rocket Skates\", price: 15.25, year: 1974}\nthe price in base is still 12.75\nsizes: base 3, update 3, merged 4\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

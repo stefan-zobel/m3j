@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("VLQ")
+program ("Variable_length_quantity")

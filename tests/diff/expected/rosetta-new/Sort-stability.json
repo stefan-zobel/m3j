@@ -1,0 +1,21 @@
+{
+ "units": [
+  "tests/rosetta-new/Sort-stability/src/Entry.i3",
+  "tests/rosetta-new/Sort-stability/src/Entry.m3",
+  "tests/rosetta-new/Sort-stability/src/SortStability.m3"
+ ],
+ "generated": [
+  "EntryArraySort.i3",
+  "EntryArraySort.m3"
+ ],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The data:\n  UK London\n  US New York\n  US Birmingham\n  UK Birmingham\nSorted by city with a stable merge sort:\n  US Birmingham\n  UK Birmingham\n  UK London\n  US New York\nSorted by city with ArraySort (quicksort):\n  US Birmingham\n  UK Birmingham\n  UK London\n  US New York\n300 entries of 3 cities, stable after the merge sort: yes\n300 entries of 3 cities, stable after ArraySort:      no\nTextListSort: apple apple date fig pear\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

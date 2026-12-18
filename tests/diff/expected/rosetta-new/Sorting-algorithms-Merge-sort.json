@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Sorting-algorithms-Merge-sort/src/MergeSort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "array, stable (the letters give the original order):\n  1b 1d 2g 3a 3j 4c 5e 5i 5k 6h 7n 8l 9f 9m 9o\nlinked list:\n  1 1 2 3 3 4 5 5 5 6 7 8 9 9 9\na list of 100001 random numbers: 100001 elements, sorted: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

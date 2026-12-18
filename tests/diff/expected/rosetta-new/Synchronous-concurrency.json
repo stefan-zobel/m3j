@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Synchronous-concurrency/src/SynchronousConcurrency.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Hello, World!\nThe reader thread reads a line of this file,\nhands it to the printer thread and waits for the next to be wanted.\nAt the end of the file it asks the printer how many lines it printed.\n\nAn empty line is a line too.\nLast line, without a newline at its end.\nThe printer printed 7 lines.\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

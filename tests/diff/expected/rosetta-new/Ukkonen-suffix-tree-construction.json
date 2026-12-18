@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Ukkonen-suffix-tree-construction/src/Ukkonen.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "banana                 length  3: ana\nmississippi            length  4: issi\nabcde                  length  0: (none)\npi = 3.141592653589793238462643383279...\nfirst 10 decimals      length  1: 1 5\nfirst 100 decimals     length  3: 592 628 862\nfirst 1000 decimals    length  5: 23846 33446 42019 60943 82534 93751 99999\nfirst 2000 decimals    length  6: 922796 949129\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

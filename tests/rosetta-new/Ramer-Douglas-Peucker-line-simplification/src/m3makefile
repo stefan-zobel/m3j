@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("RDP")
+program ("Ramer_Douglas_Peucker_line_simplification")

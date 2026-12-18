@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("LZW")
+program ("LZW_compression")

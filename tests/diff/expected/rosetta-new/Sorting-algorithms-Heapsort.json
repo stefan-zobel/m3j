@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Sorting-algorithms-Heapsort/src/Heapsort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "before: 4 65 2 -31 0 99 2 83 782 1 7 -5 65 0 12 3\nafter:  -31 -5 0 0 1 2 2 3 4 7 12 65 65 83 99 782\none element: 42\n200000 random numbers sorted: TRUE, the same numbers: TRUE\nleast -268427832, median 1330377, greatest 268431960\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

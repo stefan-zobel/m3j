@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Rendezvous/src/Rendezvous.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Humpty Dumpty:\n  Humpty Dumpty sat on a wall.\n  Humpty Dumpty had a great fall.\n  All the king's horses and all the king's men\n  Couldn't put Humpty together again.\n  (0 lines failed)\nMother Goose:\n  Old Mother Goose,\n  When she wanted to wander,\n  Would ride through the air,\n  On a very fine gander.\n  Jack's mother came in,\n  And caught the goose soon,\n  And mounting its back,\n  (0 lines failed)\nthe last line: out of ink\nlines printed: 5 by the main printer, 6 by the reserve printer\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

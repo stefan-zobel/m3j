@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Graph-colouring/src/GraphColouring.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "graph: 0-1 1-2 2-0 3\n  nodes 4, edges 3, colours 3, valid: TRUE\n   0:red 1:green 2:blue 3:red\ngraph: 1-6 1-7 1-8 2-5 2-7 2-8 3-5 3-6 3-8 4-5 4-6 4-7\n  nodes 8, edges 12, colours 2, valid: TRUE\n   1:red 2:red 3:red 4:red 5:green 6:green 7:green 8:green\ngraph: 1-4 1-6 1-8 3-2 3-6 3-8 5-2 5-4 5-8 7-2 7-4 7-6\n  nodes 8, edges 12, colours 4, valid: TRUE\n   1:red 2:red 3:green 4:green 5:blue 6:blue 7:yellow 8:yellow\ngraph: 1-6 7-1 8-1 5-2 2-7 2-8 3-5 6-3 3-8 4-5 4-6 4-7\n  nodes 8, edges 12, colours 2, valid: TRUE\n   1:red 2:red 3:red 4:red 5:green 6:green 7:green 8:green\ngraph: 0-1 1-2 2-3 3-4 4-0 0-5 1-6 2-7 3-8 4-9 5-7 7-9 9-6 6-8 8-5\n  nodes 10, edges 15, colours 3, valid: TRUE\n   0:red 1:green 2:red 3:green 4:blue 5:green 6:red 7:blue 8:blue 9:green\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

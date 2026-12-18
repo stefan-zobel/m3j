@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Eertree/src/Eertree.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"eertree\": 7 distinct palindromes\n  e (4x), ee (2x), r (2x), t, rtr, ertre, eertree\n  12 palindromic substrings in all\n\"abacaba\": 7 distinct palindromes\n  a (4x), b (2x), aba (2x), c, aca, bacab, abacaba\n  12 palindromic substrings in all\n\"mississippi\": 11 distinct palindromes\n  m, i (4x), s (4x), ss (2x), issi (2x), sis, ssiss, ississi, p (2x), pp, ippi\n  20 palindromic substrings in all\n\"aaaa\": 4 distinct palindromes\n  a (4x), aa (3x), aaa (2x), aaaa\n  10 palindromic substrings in all\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

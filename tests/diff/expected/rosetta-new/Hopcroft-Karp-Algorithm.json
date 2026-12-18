@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Hopcroft-Karp-Algorithm/src/HopcroftKarp.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Workers and the jobs they can do: a matching of 5 (Kuhn: 5)\n  Alice drive\n  Bob   cook\n  Carol garden\n  Dave  type\n  Eve   paint\nA random graph of 2000 + 2000 vertices: a matching of 1650 (Kuhn: 1650)\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Sorting-algorithms-Patience-sort/src/PatienceSort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "before: 4 65 2 -31 0 99 83 782 1 7\nafter:  -31 0 1 2 4 7 65 83 99 782\n  4 piles\nbefore: 3 7 1 8 2 9 4 6 5 0 15 11 14 10 13 12\nafter:  0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n  6 piles: the longest increasing subsequence\n100000 random numbers below 10000 sorted: TRUE, 606 piles\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

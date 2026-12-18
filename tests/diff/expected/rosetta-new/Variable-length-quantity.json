@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Variable-length-quantity/src/VLQ.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "          200000 -> 81:80:80:00                   -> 200000\n          1fffff -> ff:ff:7f                      -> 1fffff\n               0 -> 00                            -> 0\n              7f -> 7f                            -> 7f\n              80 -> 81:00                         -> 80\n            2000 -> c0:00                         -> 2000\n            3fff -> ff:7f                         -> 3fff\n            4000 -> 81:80:00                      -> 4000\n         8000000 -> c0:80:80:00                   -> 8000000\n         fffffff -> ff:ff:ff:7f                   -> fffffff\n7fffffffffffffff -> ff:ff:ff:ff:ff:ff:ff:ff:7f    -> 7fffffffffffffff\nffffffffffffffff -> 81:ff:ff:ff:ff:ff:ff:ff:ff:7f -> ffffffffffffffff\n\n81:80:00 decodes to 4000\n81:80 is malformed\n7f:01 is malformed\nff:ff:ff:ff:ff:ff:ff:ff:ff:ff:7f is malformed\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

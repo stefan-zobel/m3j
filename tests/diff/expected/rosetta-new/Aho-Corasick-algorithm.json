@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Aho-Corasick-algorithm/src/AhoCorasick.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "in \"abccab\":\n  \"a\" at 0 .. 0\n  \"ab\" at 0 .. 1\n  \"bc\" at 1 .. 2\n  \"c\" at 2 .. 2\n  \"c\" at 3 .. 3\n  \"a\" at 4 .. 4\n  \"ab\" at 4 .. 5\n  7 matches\n  by trying every pattern: 7\nin \"ahishers\":\n  \"his\" at 1 .. 3\n  \"she\" at 3 .. 5\n  \"he\" at 4 .. 5\n  \"hers\" at 4 .. 7\n  4 matches\n  by trying every pattern: 4\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Matrix-chain-multiplication/src/MatrixChain.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "dimensions: 5 6 3 1\n  order: (A1(A2A3))\n  cost:  48, by trying every split: 48\ndimensions: 1 5 25 30 100 70 2 1 100 250 1 1000 2\n  order: ((((((((A1A2)A3)A4)A5)A6)A7)(A8(A9A10)))(A11A12))\n  cost:  38120, by trying every split: 38120\ndimensions: 1000 1 500 12 1 700 2500 3 2 5 14 10\n  order: (A1((((((A2A3)A4)(((A5A6)A7)A8))A9)A10)A11))\n  cost:  1773740, by trying every split: 1773740\ndimensions: 10 30 5 60\n  order: ((A1A2)A3)\n  cost:  4500, by trying every split: 4500\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

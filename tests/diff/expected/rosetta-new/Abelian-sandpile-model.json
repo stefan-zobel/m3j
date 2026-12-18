@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Abelian-sandpile-model/src/Sandpile.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "16 grains in the middle of 5 x 5:\n  0 0 0 0 0\n  0 0 0 0 0\n  0 0 16 0 0\n  0 0 0 0 0\n  0 0 0 0 0\nafter 9 topplings:\n  0 0 1 0 0\n  0 2 1 2 0\n  1 1 0 1 1\n  0 2 1 2 0\n  0 0 1 0 0\n\n1024 grains in the middle of 31 x 31, after 20384 topplings (0 to 3 grains: ' ', '.', 'o', '#'):\n             .ooooooo.\n           .#o o###o o#.\n         .#o#.##.#.##.#o#.\n        o.o.#.o.# #.o.#.o.o\n       .. o#..###o###..#o ..\n       #ooo.#.#.o#o.#.#.ooo#\n      .o.#. ##o#o.o#o## .#.o.\n      ###.## .# #o# #. ##.###\n     .o....#.o#o###o#o.#....o.\n     o #o##o##o#o.o#o##o##o# o\n     oo#.#.# o# o#o #o #.#.#oo\n     o#.##oo##oo # oo##oo##.#o\n     o## o#.o#.## ##.#o.#o ##o\n     o#.##oo##oo # oo##oo##.#o\n     oo#.#.# o# o#o #o #.#.#oo\n     o #o##o##o#o.o#o##o##o# o\n     .o....#.o#o###o#o.#....o.\n      ###.## .# #o# #. ##.###\n      .o.#. ##o#o.o#o## .#.o.\n       #ooo.#.#.o#o.#.#.ooo#\n       .. o#..###o###..#o ..\n        o.o.#.o.# #.o.#.o.o\n         .#o#.##.#.##.#o#.\n           .#o o###o o#.\n             .ooooooo.\n\n50000 grains in the middle of 201 x 201: 45202532 topplings, cells of 0 to 3 grains: 20221 2272 5996 11912, grains left 50000\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

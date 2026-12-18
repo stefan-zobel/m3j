@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Atomic-updates/src/AtomicUpdates.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "25 snapshots while the buckets changed, 0 with a total other than 450\na bucket below zero: FALSE\ntotal at the end: 450\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

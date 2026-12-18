@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Boruvka-algorithm/src/Boruvka.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The graph of Wikipedia (A to G):\n  after round 1: 2 components\n  after round 2: 1 component\n  edges: AB(7) AD(5) BE(7) CE(5) DF(6) EG(9)\n  weight 39, by Kruskal 39\nA random graph of 1000 vertices and 5000 edges:\n  after round 1: 256 components\n  after round 2: 53 components\n  after round 3: 11 components\n  after round 4: 2 components\n  after round 5: 1 component\n  weight 6704, by Kruskal 6704\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

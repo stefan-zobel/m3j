@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("Zebra")
+program ("Zebra_puzzle")

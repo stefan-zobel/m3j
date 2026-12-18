@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("KnapsackBounded")
+program ("Knapsack_problem_Bounded")

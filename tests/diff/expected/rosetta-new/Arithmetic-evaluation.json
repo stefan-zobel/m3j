@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Arithmetic-evaluation/src/ArithmeticEvaluation.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "(1+3)*7\n  tree:  (* (+ 1 3) 7)\n  value: 28\n2 * (3 + 4) * 5 / 7 - -6\n  tree:  (- (/ (* (* 2 (+ 3 4)) 5) 7) (neg 6))\n  value: 16\n1 - 2 - 3\n  tree:  (- (- 1 2) 3)\n  value: -4\n8 / 4 / 2\n  tree:  (/ (/ 8 4) 2)\n  value: 1\n((((((42))))))\n  tree:  42\n  value: 42\n10 / (5 - 5)\n  tree:  (/ 10 (- 5 5))\n  error: division by zero\n7 / 2\n  tree:  (/ 7 2)\n  error: 7 / 2 is no integer\n3 + * 4\n  error: unexpected '*' at 4\n(1 + 2\n  error: ')' expected at 6\n1 + 2)\n  error: unexpected ')' at 5\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

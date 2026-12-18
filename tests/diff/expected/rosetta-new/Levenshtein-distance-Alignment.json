@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Levenshtein-distance-Alignment/src/LevenshteinAlignment.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"place\" -> \"palace\": distance 1\n  p-lace\n  palace\n   ^\n\"rosettacode\" -> \"raisethysword\": distance 8\n  r-oset-tacode\n  raisethysword\n   ^^   ^^^^ ^^\n\"kitten\" -> \"sitting\": distance 3\n  kitten-\n  sitting\n  ^   ^ ^\n\"intention\" -> \"execution\": distance 5\n  intention\n  execution\n  ^^^^^\n\"\" -> \"abc\": distance 3\n  ---\n  abc\n  ^^^\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

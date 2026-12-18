@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("Ukkonen")
+program ("Ukkonen_suffix_tree_construction")

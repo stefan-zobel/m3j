@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Tokenize-a-string-with-escaping/src/TokenizeEscaping.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"one^|uno||three^^^^|four^^^|^cuatro|\" with separator '|' and escape '^': 5 fields\n  1: \"one|uno\"\n  2: \"\"\n  3: \"three^^\"\n  4: \"four^|cuatro\"\n  5: \"\"\n  joined again: \"one^|uno||three^^^^|four^^^|cuatro|\", the same fields: TRUE\n\"a,b\\,c,,d\\\\,e\\\" with separator ',' and escape '\\': 5 fields\n  1: \"a\"\n  2: \"b,c\"\n  3: \"\"\n  4: \"d\\\"\n  5: \"e\\\"\n  joined again: \"a,b\\,c,,d\\\\,e\\\\\", the same fields: TRUE\n\"\" with separator '|' and escape '^': 1 fields\n  1: \"\"\n  joined again: \"\", the same fields: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

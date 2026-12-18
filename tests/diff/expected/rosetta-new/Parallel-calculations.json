@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Parallel-calculations/src/ParallelCalculations.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "            12757923 = 3 * 3 * 283 * 5009\n            12878611 = 47 * 101 * 2713\n            12878893 = 47 * 274019\n            12757923 = 3 * 3 * 283 * 5009\n            15808973 = 29 * 347 * 1571\n            15780709 = 7 * 17 * 132611\n           197622519 = 3 * 65874173\n       1000036000099 = 1000003 * 1000033\nthe largest least prime factor: 1000003, of 1000036000099\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

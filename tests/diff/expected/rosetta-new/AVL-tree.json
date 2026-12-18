@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/AVL-tree/src/AVLTree.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "After inserting 1 to 15 in order:\n            15(0)\n        14(0)\n            13(0)\n    12(0)\n            11(0)\n        10(0)\n            9(0)\n8(0)\n            7(0)\n        6(0)\n            5(0)\n    4(0)\n            3(0)\n        2(0)\n            1(0)\nheight 4\n\nAfter deleting the odd keys:\n        14(0)\n    12(0)\n        10(0)\n8(0)\n        6(0)\n    4(0)\n        2(0)\nin order: 2 4 6 8 10 12 14\n\n10000 random insertions: 4302 distinct keys, 4302 nodes, height 15\nafter deleting the multiples of 3: 2864 keys, 2864 nodes, height 14\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

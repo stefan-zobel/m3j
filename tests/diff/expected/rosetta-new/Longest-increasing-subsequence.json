@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Longest-increasing-subsequence/src/LIS.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": " 3 2 6 4 5 1\n  -> 2 4 5  (length 3, by the quadratic method 3)\n 0 8 4 12 2 10 6 14 1 9 5 13 3 11 7 15\n  -> 0 2 6 9 11 15  (length 6, by the quadratic method 6)\n 5 5 5\n  -> 5  (length 1, by the quadratic method 1)\n 9 8 7 1\n  -> 1  (length 1, by the quadratic method 1)\n3000 random numbers: length 96, by the quadratic method 96\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

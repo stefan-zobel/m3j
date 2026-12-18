@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Set-consolidation/src/SetConsolidation.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "{A,B} {C,D}\n  -> {A,B} {C,D}\n{A,B} {B,D}\n  -> {A,B,D}\n{A,B} {C,D} {B,D}\n  -> {A,B,C,D}\n{H,I,K} {A,B} {C,D} {B,D} {F,G,H}\n  -> {A,B,C,D} {F,G,H,I,K}\n{A,B} {C,D} {E,F} {G,H} {A,H} {C,F} {X,Y} {Y,Z} {D,G}\n  -> {A,B,C,D,E,F,G,H} {X,Y,Z}\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

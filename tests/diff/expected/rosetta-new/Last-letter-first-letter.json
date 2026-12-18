@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Last-letter-first-letter/src/LastLetterFirstLetter.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The longest sequences have 23 names; there are 1248 of them. The first found:\n  machamp petilil landorus scrafty yamask kricketune emboar registeel\n  loudred darmanitan nosepass simisear relicanth heatmor rufflet trapinch\n  haxorus seaking girafarig gabite exeggcute emolga audino\n5016078 sequences extended\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

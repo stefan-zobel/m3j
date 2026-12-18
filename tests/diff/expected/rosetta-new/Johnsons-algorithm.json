@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Johnsons-algorithm/src/Johnson.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Distances of the graph of Wikipedia (vertices 0 to 3):\n          0    1    2    3\n   0:     0   -1   -2    0\n   1:     4    0    2    4\n   2:     5    1    0    2\n   3:     3   -1    1    0\n  the same as by Floyd-Warshall: TRUE\nA graph with a negative cycle:\n  the graph has a cycle of negative weight\nA random graph of 60 vertices and 600 edges:\n  the same as by Floyd-Warshall: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

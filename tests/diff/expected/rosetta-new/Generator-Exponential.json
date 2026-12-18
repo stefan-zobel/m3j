@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Generator-Exponential/src/GeneratorExponential.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "the 21st to 30th squares that are not cubes: 529 576 625 676 784 841 900 961 1024 1089\nall generators stopped\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Same-fringe/src/SameFringe.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "a list and the same leaves to the left: the same fringe, 5 leaves compared\ndifferent last leaves: different fringes, 5 leaves compared\na fringe that is a prefix of the other: different fringes, 3 leaves compared\na balanced and a left-leaning tree of 1 to 100: the same fringe, 100 leaves compared\n1 to 100 and the same with the first leaf changed: different fringes, 1 leaves compared\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

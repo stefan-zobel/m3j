@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Dijkstras-algorithm/src/Dijkstra.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Directed graph of the task:\n  a to e: a -> c -> d -> e (26)\n  a to f: a -> c -> f (11)\n  a to b: a -> b (7)\n  a to a: a (0)\n  e to a: no path\n  c to e: c -> d -> e (17)\n  c to f: c -> f (2)\n\nRandom graph of 2000 vertices and 10000 edges, from 0:\n  1989 vertices reached, sum of distances 269012\n  shortest path to 1999: 0 -> 1186 -> 153 -> 1721 -> 1152 -> 7 -> 68 -> 946 -> 1257 -> 11 -> 1368 -> 110 -> 1999 (193)\n  the same distances as by Bellman-Ford: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

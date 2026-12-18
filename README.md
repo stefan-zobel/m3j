@@ -192,6 +192,9 @@ which are also in [`licenses/`](licenses).
 `tests/rosetta` holds solutions from Rosetta Code, which are available under
 the GNU Free Documentation License 1.3, in [`GFDL-1.3`](licenses/GFDL-1.3) (see
 [`tests/rosetta/README.md`](tests/rosetta/README.md)).
+The solutions in `tests/rosetta-new`, written for m3j's tests for tasks of
+Rosetta Code that had none in Modula-3, are under the MIT license (see
+[`tests/rosetta-new/README.md`](tests/rosetta-new/README.md)).
 
 ## Acknowledgments
 

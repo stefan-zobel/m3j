@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("SHA256Task")
+program ("SHA_256")

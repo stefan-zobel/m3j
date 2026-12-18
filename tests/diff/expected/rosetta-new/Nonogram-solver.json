@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Nonogram-solver/src/Nonogram.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The first puzzle of the task (8x9): 0 guesses, the clues check: TRUE\n  .###....\n  ##.#....\n  .###..##\n  ..##..##\n  ..######\n  #.#####.\n  ######..\n  ....#...\n  ...##...\n\nA picture of M3, from its clues AAD BBA AAAC AAA AAD - I AA IA / EC AAA AAA AAA EAA AA AAAA AAAAA AAAC E A (11x9): 0 guesses, the clues check: TRUE\n  #...#.####.\n  ##.##....#.\n  #.#.#..###.\n  #...#....#.\n  #...#.####.\n  ...........\n  #########..\n  #.......#..\n  #########.#\n\nClues with two solutions (2x2): 1 guesses, the clues check: TRUE\n  #.\n  .#\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

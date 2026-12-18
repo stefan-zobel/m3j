@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Topological-sort/src/TopologicalSort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "order: ieee dware dw02 dw05 dw06 dw07 gtech dw01 dw04 std ramlib std_cell_lib synopsys des_system_lib dw03\n15 of 15 libraries ordered\n\nWith dw01 depending on dw04 too:\norder: ieee dware dw02 dw05 dw06 dw07 gtech std ramlib std_cell_lib synopsys\nnot orderable (in a cycle or behind one): des_system_lib, dw01, dw04, dw03\n11 of 15 libraries ordered\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

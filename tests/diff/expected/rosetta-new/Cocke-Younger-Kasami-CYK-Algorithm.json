@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Cocke-Younger-Kasami-CYK-Algorithm/src/CYK.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"she eats a fish with a fork\": in the language\n  (S (NP she) (VP (VP (V eats) (NP (Det a) (N fish))) (PP (P with) (NP (Det a) (N fork)))))\n  S\n  -        VP\n  -        -        -\n  S        -        -        -\n  -        VP       -        -        PP\n  S        -        NP       -        -        NP\n  NP       VP,V     Det      N        P        Det      N\n  she      eats     a        fish     with     a        fork\n\"she eats\": in the language\n  (S (NP she) (VP eats))\n\"she eats the fish in a fork with a spoon\": in the language\n  (S (NP she) (VP (VP (VP (V eats) (NP (Det the) (N fish))) (PP (P in) (NP (Det a) (N fork)))) (PP (P with) (NP (Det a) (N spoon)))))\n\"the fork eats she\": in the language\n  (S (NP (Det the) (N fork)) (VP (V eats) (NP she)))\n\"she a fish eats\": not in the language\n\"with a fork she eats\": not in the language\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

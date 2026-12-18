@@ -1,0 +1,7 @@
+Hello, World!
+The reader thread reads a line of this file,
+hands it to the printer thread and waits for the next to be wanted.
+At the end of the file it asks the printer how many lines it printed.
+
+An empty line is a line too.
+Last line, without a newline at its end.

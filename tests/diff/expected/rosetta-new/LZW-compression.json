@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/LZW-compression/src/LZW.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"TOBEORNOTTOBEORTOBEORNOT\" -> 84 79 66 69 79 82 78 79 84 256 258 260 265 259 261 263\n  24 characters, 16 codes, decompressed equal: TRUE\n\"aaaaaaaaaaaaaaaaaaaaaaaa\" -> 97 256 257 258 259 260 257\n  24 characters, 7 codes, decompressed equal: TRUE\n\"abababababab\" -> 97 98 256 258 257 260\n  12 characters, 6 codes, decompressed equal: TRUE\n\"\" ->\n  0 characters, 0 codes, decompressed equal: TRUE\na long text:\n  9200 characters, 910 codes, decompressed equal: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

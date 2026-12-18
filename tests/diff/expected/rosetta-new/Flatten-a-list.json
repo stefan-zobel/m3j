@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Flatten-a-list/src/Flatten.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "[[1], 2, [[3, 4], 5], [[[]]], [[[6]]], 7, 8, []]\n  -> [1, 2, 3, 4, 5, 6, 7, 8]\n  -> [1, 2, 3, 4, 5, 6, 7, 8] (without recursion)\n[]\n  -> []\n  -> [] (without recursion)\n[[[[[[[[[[42]]]]]]]]]]\n  -> [42]\n  -> [42] (without recursion)\n[1, [2, [3, [4, [5]]]], [[[6], 7], 8], 9]\n  -> [1, 2, 3, 4, 5, 6, 7, 8, 9]\n  -> [1, 2, 3, 4, 5, 6, 7, 8, 9] (without recursion)\n[1, [2, 3]: syntax error at 10\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

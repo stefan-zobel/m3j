@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Burrows-Wheeler-transform/src/BWT.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "(STX is shown as ^, ETX as |)\nbanana\n  -> |annb^aa\n  -> banana\nappellee\n  -> |e^elplepa\n  -> appellee\ndogwood\n  -> |do^oodwg\n  -> dogwood\nTO BE OR NOT TO BE OR WANT TO BE OR NOT?\n  -> |?OOORREEETTRTW   BBB  ATTT   NNOOONOO^   \n  -> TO BE OR NOT TO BE OR WANT TO BE OR NOT?\nSIX.MIXED.PIXIES.SIFT.SIXTY.PIXIE.DUST.BOXES\n  -> |STEXYDST.E.IXXIIXXSSMPPS.B..EE.^.USFXDIIOIIIT\n  -> SIX.MIXED.PIXIES.SIFT.SIXTY.PIXIE.DUST.BOXES\n^ABC|\n  -> error: the text holds STX or ETX\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

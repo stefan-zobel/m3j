@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Fast-Fourier-transform/src/FFT.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The transform of 1 1 1 1 0 0 0 0:\n    4.0000   0.0000i\n    1.0000  -2.4142i\n    0.0000   0.0000i\n    1.0000  -0.4142i\n    0.0000   0.0000i\n    1.0000   0.4142i\n    0.0000   0.0000i\n    1.0000   2.4142i\nand back:\n    1.0000   0.0000i\n    1.0000   0.0000i\n    1.0000   0.0000i\n    1.0000   0.0000i\n    0.0000   0.0000i\n    0.0000   0.0000i\n    0.0000   0.0000i\n    0.0000   0.0000i\n(3 + 2x + 5x^3) * (1 + 4x^2 + x^3) by the transform: 3 2 12 16 2 20 5\n  the same as multiplied directly: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

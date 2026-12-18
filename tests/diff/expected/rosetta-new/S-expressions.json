@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/S-expressions/src/SExpressions.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "read:\n((data \"quoted data\" 123 4.5)\n (data (!@# (4.5) \"(more\" \"data)\")))\nwritten: ((data \"quoted data\" 123 4.5) (data (!@# (4.5) \"(more\" \"data)\")))\n  list of 2\n    list of 4\n      symbol data\n      string \"quoted data\"\n      integer 123\n      real 4.5\n    list of 2\n      symbol data\n      list of 4\n        symbol !@#\n        list of 1\n          real 4.5\n        string \"(more\"\n        string \"data)\"\nread again, written the same: TRUE\n\nread:\n(define (square x) (* x x) () -7 2.5e3 0.001 1e-3)\nwritten: (define (square x) (* x x) () -7 2500 0.001 0.001)\n  list of 8\n    symbol define\n    list of 2\n      symbol square\n      symbol x\n    list of 3\n      symbol *\n      symbol x\n      symbol x\n    list of 0\n    integer -7\n    real 2500\n    real 0.001\n    real 0.001\nread again, written the same: TRUE\n\nread:\n(unbalanced (list)\nsyntax error: missing )\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

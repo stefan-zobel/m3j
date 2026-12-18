@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Longest-common-subsequence/src/LCS.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "lcs (\"1234\", \"1224533324\") = \"1234\", length 4\nlcs (\"thisisatest\", \"testing123testing\") = \"tsitest\", length 7\nlcs (\"ABCBDAB\", \"BDCABA\") = \"BCBA\", length 4\nlcs (\"\", \"abc\") = \"\", length 0\nlcs (\"AGGTAB\", \"GXTXAYB\") = \"GTAB\", length 4\ntwo random texts of 2000 of the letters a to d: length 1306, with two rows: 1306\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

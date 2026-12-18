@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Sorting-algorithms-Radix-sort/src/RadixSort.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "before: 170 45 75 -90 -802 24 2 66 -1 0\nafter:  -802 -90 -1 0 2 24 45 66 75 170\ndecimal:\n  by the digit of    1: 170 -90 0 -1 -802 2 24 45 75 66\n  by the digit of   10: 0 -1 -802 2 24 45 66 170 75 -90\n  by the digit of  100: 0 -1 2 24 45 66 75 -90 170 -802\n  result:             -802 -90 -1 0 2 24 45 66 75 170\nextremes: -9223372036854775808 -9223372036854775807 -1 0 1 9223372036854775807\n100000 random 64-bit numbers sorted: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Execute-a-Markov-algorithm/src/Markov.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Ruleset 1 (6 rules):\n  I bought a B of As from T S.\n  I bought a bag of apples from my brother.\n  (5 steps)\nRuleset 2 (6 rules):\n  I bought a B of As from T S.\n  I bought a bag of apples from T shop.\n  (3 steps)\nRuleset 3 (10 rules):\n  I bought a B of As W my Bgage from T S.\n  I bought a bag of apples with my money from T shop.\n  (9 steps)\nRuleset 4 (20 rules):\n  _1111*11111_\n  11111111111111111111\n  (165 steps)\nRuleset 5 (10 rules):\n  000000A000000\n  00011H1111000\n  (13 steps)\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

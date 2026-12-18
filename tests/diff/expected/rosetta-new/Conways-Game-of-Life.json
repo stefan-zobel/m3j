@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Conways-Game-of-Life/src/GameOfLife.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "A blinker:\ngeneration 0:\n  .....\n  .....\n  .###.\n  .....\n  .....\ngeneration 1:\n  .....\n  ..#..\n  ..#..\n  ..#..\n  .....\ngeneration 2:\n  .....\n  .....\n  .###.\n  .....\n  .....\n\nA glider on a torus of 6 x 6, every eighth generation (back home after 24):\ngeneration 0:\n  .#....\n  ..#...\n  ###...\n  ......\n  ......\n  ......\ngeneration 8:\n  ......\n  ......\n  ...#..\n  ....#.\n  ..###.\n  ......\ngeneration 16:\n  #...##\n  ......\n  ......\n  ......\n  .....#\n  #.....\ngeneration 24:\n  .#....\n  ..#...\n  ###...\n  ......\n  ......\n  ......\n\nThe R-pentomino on a torus of 120 x 120:\n  generation   0: 5 cells\n  generation  50: 64 cells\n  generation 100: 121 cells\n  generation 150: 214 cells\n  generation 200: 120 cells\n  generation 250: 144 cells\n  generation 300: 168 cells\n  generation 350: 160 cells\n  generation 400: 196 cells\n  generation 450: 223 cells\n  generation 500: 297 cells\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

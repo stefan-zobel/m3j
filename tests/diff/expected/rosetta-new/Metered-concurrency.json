@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Metered-concurrency/src/MeteredConcurrency.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "10 workers took a permit 40 times\nnever more than 3 at once: TRUE\nall permits back: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

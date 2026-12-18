@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Priority-queue/src/PriorityQueue.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "top: 1 Solve RC tasks\n\n   1  Solve RC tasks\n   2  Tax return\n   3  Clear drains\n   4  Feed cat\n   5  Make tea\n\npop on an empty queue raises Empty\n\n   0  task with priority 0 (merged)\n   1  first task with priority 1\n   2  second task with priority 2\n   2  third task with priority 2\n   2  fourth task with priority 2 (merged)\n\n50000 random priorities in order: TRUE, queue empty: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

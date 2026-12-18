@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Inverted-index/src/InvertedIndex.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The index:\n  a        1x in {inv-index-T2.txt}\n  banana   1x in {inv-index-T2.txt}\n  is       4x in {inv-index-T0.txt, inv-index-T1.txt, inv-index-T2.txt}\n  it       4x in {inv-index-T0.txt, inv-index-T1.txt, inv-index-T2.txt}\n  what     2x in {inv-index-T0.txt, inv-index-T1.txt}\n\nQueries:\n\"what\"             -> {inv-index-T0.txt, inv-index-T1.txt}\n\"is it\"            -> {inv-index-T0.txt, inv-index-T1.txt, inv-index-T2.txt}\n\"a banana\"         -> {inv-index-T2.txt}\n\"what banana\"      -> {}\n\"cherry\"           -> {}\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

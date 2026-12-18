@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Zebra-puzzle/src/Zebra.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "house  color   nation     drink   smoke        pet\n1      yellow  Norwegian  water   Dunhill      cats\n2      blue    Dane       tea     Blend        horse\n3      red     English    milk    Pall Mall    birds\n4      green   German     coffee  Prince       zebra\n5      white   Swede      beer    Blue Master  dog\nThe Norwegian drinks water.\nThe German owns the zebra.\n1 solution(s), 5880 permutations tried\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

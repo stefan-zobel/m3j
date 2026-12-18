@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Convex-hull/src/ConvexHull.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The hull of the points of the task, counterclockwise:\n  (-9, -3), (-3, -9), (19, -8), (17, 5), (12, 17), (5, 19), (-3, 15)\n  every point inside or on it: TRUE\nPoints on a line: (0, 0), (3, 3)\nA square with points on its edges and inside: (0, 0), (4, 0), (4, 4), (0, 4)\n3000 random points: a hull of 19 points, every point inside or on it: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

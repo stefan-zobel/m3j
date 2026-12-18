@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("SutherlandHodgman")
+program ("Sutherland_Hodgman_polygon_clipping")

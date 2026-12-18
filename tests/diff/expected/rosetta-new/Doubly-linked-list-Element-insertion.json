@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Doubly-linked-list-Element-insertion/src/DoublyLinkedList.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "An empty list:\n  forward:  []\n  backward: []\n  length:   0\nAfter appending A and B:\n  forward:  [A <-> B]\n  backward: [B <-> A]\n  length:   2\nAfter inserting C after A:\n  forward:  [A <-> C <-> B]\n  backward: [B <-> C <-> A]\n  length:   3\nAfter inserting first, last, and D before B:\n  forward:  [first <-> A <-> C <-> D <-> B <-> last]\n  backward: [last <-> B <-> D <-> C <-> A <-> first]\n  length:   6\nAfter removing C and the first element:\n  forward:  [A <-> D <-> B <-> last]\n  backward: [last <-> B <-> D <-> A]\n  length:   4\nC is no longer in the list\nthe middle: D and B\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

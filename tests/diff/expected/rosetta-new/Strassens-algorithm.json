@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Strassens-algorithm/src/Strassen.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "A * B:\n     19.0000     22.0000\n     43.0000     50.0000\n  as the ordinary product, to within 1e-9: TRUE\n\nC * D:\n      1.0000      0.0000      0.0000      0.0000\n      0.0000      1.0000      0.0000      0.0000\n      0.0000      0.0000      1.0000      0.0000\n      0.0000      0.0000      0.0000      1.0000\n  as the ordinary product, to within 1e-9: TRUE\n\nE * F:\n      1.0000      2.0000      3.0000      4.0000\n      5.0000      6.0000      7.0000      8.0000\n      9.0000     10.0000     11.0000     12.0000\n     13.0000     14.0000     15.0000     16.0000\n  as the ordinary product, to within 1e-9: TRUE\n\ntwo random integer matrices of 128 x 128: the same product by Strassen: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

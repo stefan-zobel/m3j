@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("LIS")
+program ("Longest_increasing_subsequence")

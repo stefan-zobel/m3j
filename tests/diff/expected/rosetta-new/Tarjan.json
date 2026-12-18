@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Tarjan/src/Tarjan.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The graph of the task:\n  [ 2 1 0 ]\n  [ 6 5 ]\n  [ 4 3 ]\n  [ 7 ]\n  4 components, the largest of 3 vertices\nA ring of 1000 vertices with 10 vertices that lead into it:\n  11 components, the largest of 1000 vertices\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

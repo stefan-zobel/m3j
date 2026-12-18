@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/MD5/src/MD5Task.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "d41d8cd98f00b204e9800998ecf8427e  \"\"\n0cc175b9c0f1b6a831c399e269772661  \"a\"\n900150983cd24fb0d6963f7d28e17f72  \"abc\"\nf96b697d7cb7938d525a2f31aaf161d0  \"message digest\"\nc3fcd3d76192e4007dfb496cca67e13b  \"abcdefghijklmnopqrstuvwxyz\"\nd174ab98d277d9f5a5611c2c9f419d9f  \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"\n57edf4a22be3c955ac49da2e2107b67a  \"12345678901234567890123456789012345678901234567890123456789012345678901234567890\"\n9e107d9d372bb6826bd81d3542a419d6  \"The quick brown fox jumps over the lazy dog\"\ne985dee22ce8f31bb144bd86155483c6  10000 times \"abcdefghij\"\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

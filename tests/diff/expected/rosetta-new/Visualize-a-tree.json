@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Visualize-a-tree/src/VisualizeTree.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Modula-3\n|-- Types\n|   |-- Ordinal\n|   |   |-- INTEGER\n|   |   |-- Enumeration\n|   |   `-- Subrange\n|   |-- Structured\n|   |   |-- ARRAY\n|   |   |-- RECORD\n|   |   `-- SET\n|   `-- Reference\n|       |-- REF\n|       `-- OBJECT\n|-- Statements\n|   |-- Assignment\n|   |-- Control\n|   |   |-- IF\n|   |   |-- CASE\n|   |   `-- LOOP\n|   `-- Exceptions\n|       |-- TRY\n|       `-- RAISE\n`-- Modules\n    |-- INTERFACE\n    |-- MODULE\n    `-- GENERIC\n\n           ___________50_______\n          /                    \\\n        __30____          _____70_\n       /        \\        /        \\\n     __20     __40_      60_      80____\n    /        /     \\        \\           \\\n  __10       35    45       65        __90_\n /                                   /     \\\n 5                                   85   100\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Bitwise-IO/src/BitwiseIO.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"STRING\" in 7 bits a character:\n  6 characters in 6 bytes: a7 52 94 99 d1 c0\n  read back: \"STRING\"\n\"This is a test of the bit writer and the bit reader.\" in 7 bits a character:\n  52 characters in 46 bytes: a9 a3 4f 34 1a 79 a0 c2 83 a6 5e 7d 10 6f cc 83 a6 8c a8 31 69 e8 83 bf 2d 3d 32 f2 41 87 76 44 1d 34 65 41 8b 4f 44 1c b2 e1 c9 97 92 e0\n  read back: \"This is a test of the bit writer and the bit reader.\"\n\"ACGTTGCA\" in 8 bits a character:\n  8 characters in 8 bytes: 41 43 47 54 54 47 43 41\n  read back: \"ACGTTGCA\"\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

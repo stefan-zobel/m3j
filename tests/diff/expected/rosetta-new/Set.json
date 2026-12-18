@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Set/src/SetDemo.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Sets of letters, built in:\nA = {a, b, c, d, e}\nB = {d, e, f, g, h}\nC = {b, c}\n'c' IN A: TRUE, 'c' IN B: FALSE\nA + B = {a, b, c, d, e, f, g, h}\nA * B = {d, e}\nA - B = {a, b, c}\nA / B = {a, b, c, f, g, h}\nC <= A: TRUE, C < A: TRUE, A <= A: TRUE, A < A: FALSE, C <= B: FALSE\nA = B: FALSE, A * B = B * A: TRUE\nA with z and without a = {b, c, d, e, z}\n\nSets of texts, in a sorted table:\nA = {apple, banana, cherry, date}\nB = {cherry, date, elderberry, fig}\nC = {apple, banana}\nD = {apple, banana, cherry, date} (apple given twice)\nfig in A: FALSE, fig in B: TRUE\nA union B = {apple, banana, cherry, date, elderberry, fig}\nA intersection B = {cherry, date}\nA - B = {apple, banana}\nB - A = {elderberry, fig}\nC subset of A: TRUE, A subset of C: FALSE\nA = D: TRUE, A = B: FALSE\nA with grape, without banana and kiwi = {apple, cherry, date, grape}, size 4\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

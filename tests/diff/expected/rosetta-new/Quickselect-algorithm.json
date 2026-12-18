@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Quickselect-algorithm/src/Quickselect.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "the k-th smallest of 9 8 7 6 5 0 1 2 3 4, for k = 1 to 10:\n  0 1 2 3 4 5 6 7 8 9\nthe median of 100001 random numbers below 32768: 16339 (50000 less, 4 equal), partitioned right: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

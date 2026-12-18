@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("MazeGeneration")
+program ("Maze_generation")

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Bron-Kerbosch-algorithm/src/BronKerbosch.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The graph of the task:\n  {a, b, c}\n  {d, e, f}\n  2 maximal cliques\nThe graph of Wikipedia:\n  {1, 2, 5}\n  {2, 3}\n  {3, 4}\n  {4, 5}\n  {4, 6}\n  5 maximal cliques\nA ring of 12, each vertex joined to the next two:\n  {v0, v1, v2}\n  {v0, v1, v11}\n  {v0, v10, v11}\n  {v1, v2, v3}\n  {v2, v3, v4}\n  {v3, v4, v5}\n  {v4, v5, v6}\n  {v5, v6, v7}\n  {v6, v7, v8}\n  {v7, v8, v9}\n  {v8, v9, v10}\n  {v9, v10, v11}\n  12 maximal cliques\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

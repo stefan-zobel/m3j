@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Boyer-Moore-string-search/src/BoyerMoore.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "\"GCAGAGAG\" found at: 5 24\n  26 comparisons (naive search: 55)\n\"AAAA\" found at: 0 1 2 3 4 5 6\n  28 comparisons (naive search: 28)\n\"put\" found at: 26 90\n  78 comparisons (naive search: 208)\n\"and\" found at: 101 128 171\n  79 comparisons (naive search: 222)\n\"alfalfa\" found at: 10 22 25 34\n  38 comparisons (naive search: 70)\n\"needle\" found at: none\n  1 comparisons (naive search: 3)\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

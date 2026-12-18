@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Tree-traversal/src/TreeTraversal.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "preorder:    1 2 4 7 5 3 6 8 9\ninorder:     7 4 2 5 1 8 6 9 3\npostorder:   7 4 5 2 8 9 6 3 1\nlevel-order: 1 2 3 4 5 6 7 8 9\n\nwithout recursion:\npreorder:    1 2 4 7 5 3 6 8 9\ninorder:     7 4 2 5 1 8 6 9 3\npostorder:   7 4 5 2 8 9 6 3 1\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/K-d-tree/src/KdTree.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Wikipedia example data:\n  point:            (9.0000, 2.0000)\n  nearest neighbor: (8.0000, 1.0000)\n  distance:         1.4142\n  nodes visited:    4\n100000 random points in a unit cube:\n  point:            (0.5000, 0.5000, 0.5000)\n  nearest neighbor: (0.5046, 0.4886, 0.5048)\n  distance:         0.0132\n  nodes visited:    120\n200 random searches: 0 differ from a linear search, 38 nodes visited on average\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

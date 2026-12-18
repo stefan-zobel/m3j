@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/SHA-256/src/SHA256Task.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "764faf5c61ac315f1497f9dfa542713965b785e5cc2f707d6468d7d1124cdfcf  \"Rosetta code\"\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  \"\"\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  \"abc\"\n248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1  \"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq\"\nd7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592  \"The quick brown fox jumps over the lazy dog\"\nc42e56e9b1236bde39e905b351a6bb4da957f36911b24cfabb81e075fbe3e486  10000 times \"abcdefghij\"\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

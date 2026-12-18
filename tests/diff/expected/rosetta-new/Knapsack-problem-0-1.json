@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Knapsack-problem-0-1/src/Knapsack01.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Taken into the knapsack (at most 400 dag):\n  map                        9  150\n  compass                   13   35\n  water                    153  200\n  sandwich                  50  160\n  glucose                   15   60\n  banana                    27   60\n  suntan cream              11   70\n  waterproof trousers       42   70\n  waterproof overclothes    43   75\n  note-case                 22   80\n  sunglasses                 7   20\n  socks                      4   50\n  total                    396 1030\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

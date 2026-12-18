@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Object-serialization/src/ObjectSerialization.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "Before:\n  a dog called Rex who can sit and roll over\n  a cat called Tom with 9 lives, a friend of Rex\n  an animal called Generic\nAfter reading them back:\n  a dog called Rex who can sit and roll over\n  a cat called Tom with 9 lives, a friend of Rex\n  an animal called Generic\nthe cat's friend is the dog of the list: TRUE\nthe copies are new objects: TRUE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

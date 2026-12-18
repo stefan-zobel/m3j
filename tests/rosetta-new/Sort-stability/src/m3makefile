@@ -1,0 +1,5 @@
+import ("libm3")
+module ("Entry")
+Array_sort ("Entry", "Entry")
+implementation ("SortStability")
+program ("Sort_stability")

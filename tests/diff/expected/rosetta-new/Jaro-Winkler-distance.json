@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Jaro-Winkler-distance/src/JaroWinkler.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "pair                     Jaro      Jaro-Winkler distance\nMARTHA / MARHTA          0.944444  0.038889\nDIXON / DICKSONX         0.766667  0.186667\nJELLYFISH / SMELLYFISH   0.896296  0.103704\n\nthe nearest words of the dictionary by Jaro-Winkler distance:\n  accomodate :  accommodate 0.0182  accommodation 0.0815  committee 0.3148\n  definately :  definitely 0.0400  finally 0.1810  immediately 0.1992\n  goverment  :  government 0.0422  environment 0.2529  argument 0.3056\n  occured    :  occurred 0.0250  occurrence 0.1086  occasion 0.2792\n  publically :  publicly 0.0400  basically 0.2693  finally 0.3286\n  recieve    :  receive 0.0333  achieve 0.1905  believe 0.1905\n  seperate   :  separate 0.0917  sense 0.2733  supersede 0.2750\n  untill     :  until 0.0333  noticeable 0.3111  finally 0.3373\n  wich       :  which 0.0600  weird 0.3300  wherever 0.3750\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

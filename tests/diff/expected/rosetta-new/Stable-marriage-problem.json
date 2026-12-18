@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Stable-marriage-problem/src/StableMarriage.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The proposals:\n  abe proposes to abi: accepted\n  bob proposes to cath: accepted\n  col proposes to hope: accepted\n  dan proposes to ivy: accepted\n  ed proposes to jan: accepted\n  fred proposes to bea: accepted\n  gav proposes to gay: accepted\n  hal proposes to abi: rejected\n  ian proposes to hope: accepted, col is free again\n  jon proposes to abi: accepted, abe is free again\n  abe proposes to eve: accepted\n  col proposes to eve: rejected\n  hal proposes to eve: accepted, abe is free again\n  abe proposes to cath: rejected\n  col proposes to abi: rejected\n  abe proposes to ivy: accepted, dan is free again\n  col proposes to dee: accepted\n  dan proposes to fay: accepted\nThe couples:\n  abi - jon\n  bea - fred\n  cath - bob\n  dee - col\n  eve - hal\n  fay - dan\n  gay - gav\n  hope - ian\n  ivy - abe\n  jan - ed\nstable: TRUE\n\nWith the husbands of abi and bea swapped:\n  abi - fred\n  bea - jon\n  cath - bob\n  dee - col\n  eve - hal\n  fay - dan\n  gay - gav\n  hope - ian\n  ivy - abe\n  jan - ed\n  fred and bea would rather be together\n  jon and eve would rather be together\n  jon and fay would rather be together\n  jon and gay would rather be together\nstable: FALSE\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Brace-expansion/src/BraceExpansion.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "~/{Downloads,Pictures}/*.{jpg,gif,png}\n    ~/Downloads/*.jpg\n    ~/Downloads/*.gif\n    ~/Downloads/*.png\n    ~/Pictures/*.jpg\n    ~/Pictures/*.gif\n    ~/Pictures/*.png\n\nIt{{em,alic}iz,erat}e{d,}, please.\n    Itemized, please.\n    Itemize, please.\n    Italicized, please.\n    Italicize, please.\n    Iterated, please.\n    Iterate, please.\n\n{,{,gotta have{ ,\\, again\\, }}more }cowbell!\n    cowbell!\n    more cowbell!\n    gotta have more cowbell!\n    gotta have\\, again\\, more cowbell!\n\n{}} some }{,{\\\\{ edge, edge} \\,}{ cases, {here} \\\\\\\\\\}\n    {}} some }{,{\\\\ edge \\,}{ cases, {here} \\\\\\\\\\}\n    {}} some }{,{\\\\ edge \\,}{ cases, {here} \\\\\\\\\\}\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

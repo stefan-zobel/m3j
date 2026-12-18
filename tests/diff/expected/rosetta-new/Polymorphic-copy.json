@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Polymorphic-copy/src/PolymorphicCopy.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "original: Shape         a shape\ncopy:     Shape         a shape\n  same object: FALSE, same type: TRUE, a Square: FALSE\noriginal: Circle        a circle, radius 3\ncopy:     Circle        a circle, radius 3\n  same object: FALSE, same type: TRUE, a Square: FALSE\noriginal: Square        a square, side 4\ncopy:     Square        a square, side 4\n  same object: FALSE, same type: TRUE, a Square: TRUE\noriginal: ColoredSquare a colored square, side 5\ncopy:     ColoredSquare a colored square, side 5\n  same object: FALSE, same type: TRUE, a Square: TRUE\n\nchanged copy: a colored square, side 50, blue\noriginal:     a colored square, side 5, red\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

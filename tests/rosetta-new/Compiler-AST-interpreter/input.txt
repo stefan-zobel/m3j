@@ -1,0 +1,129 @@
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+Sequence
+;
+Assign
+Identifier     count
+Integer        1
+While
+Less
+Identifier     count
+Integer        4
+Sequence
+Sequence
+;
+Sequence
+Sequence
+Sequence
+;
+Prts
+String         "count is: "
+;
+Prti
+Identifier     count
+;
+Prts
+String         "\n"
+;
+Assign
+Identifier     count
+Add
+Identifier     count
+Integer        1
+Assign
+Identifier     a
+Integer        1071
+Assign
+Identifier     b
+Integer        1029
+While
+NotEqual
+Identifier     b
+Integer        0
+Sequence
+Sequence
+Sequence
+;
+Assign
+Identifier     t
+Identifier     b
+Assign
+Identifier     b
+Mod
+Identifier     a
+Identifier     b
+Assign
+Identifier     a
+Identifier     t
+Sequence
+Sequence
+Sequence
+;
+Prts
+String         "gcd: "
+;
+Prti
+Identifier     a
+;
+Prts
+String         "\n"
+;
+If
+And
+Equal
+Identifier     a
+Integer        21
+Not
+Greater
+Identifier     b
+Integer        0
+;
+If
+Sequence
+;
+Prts
+String         "yes\n"
+;
+Sequence
+;
+Prts
+String         "no\n"
+;
+Prtc
+Integer        65
+;
+Prtc
+Integer        10
+;
+Sequence
+Sequence
+Sequence
+Sequence
+;
+Prti
+Divide
+Negate
+Integer        7
+;
+Integer        2
+;
+Prts
+String         " "
+;
+Prti
+Mod
+Negate
+Integer        7
+;
+Integer        2
+;
+Prts
+String         "\n"
+;

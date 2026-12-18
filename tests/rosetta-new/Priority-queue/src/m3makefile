@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("PriorityQueue")
+program ("Priority_queue")

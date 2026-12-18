@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Truth-table/src/TruthTable.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "A B | A ^ B\n----+------\nF F | F\nF T | T\nT F | T\nT T | F\n\nS T U | S | T & U\n------+----------\nF F F | F\nF F T | F\nF T F | F\nF T T | T\nT F F | T\nT F T | T\nT T F | T\nT T T | T\n\nA B C | (A -> B) & (B -> C) -> (A -> C)\n------+--------------------------------\nF F F | T\nF F T | T\nF T F | T\nF T T | T\nT F F | T\nT F T | T\nT T F | T\nT T T | T\n(a tautology)\n\nP Q | !(P & Q) ^ (!P | !Q)\n----+---------------------\nF F | F\nF T | F\nT F | F\nT T | F\n(a contradiction)\n\nA | A & !A\n--+-------\nF | F\nT | F\n(a contradiction)\n\nA & (B |: unexpected character at the end\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

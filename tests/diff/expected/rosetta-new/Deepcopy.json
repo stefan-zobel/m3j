@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Deepcopy/src/Deepcopy.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "copy by pickle has the shape of the original: TRUE\ncopy by hand has the shape of the original: TRUE\npartners shared in the pickle copy: TRUE\n\nThe original, changed:\n  1 ALPHA, weights 99 2.5 3.5, tags first green, partner gamma\n  2 beta, weights 0.25 0 -1, partner ALPHA\n  3 gamma, weights 1e10 1e-10 0, tags blue, partner gamma\nThe copy by pickle:\n  1 alpha, weights 1.5 2.5 3.5, tags first red, partner gamma\n  2 beta (special), weights 0.25 0 -1, partner gamma\n  3 gamma, weights 1e10 1e-10 0, tags blue, partner gamma\nThe copy by hand:\n  1 alpha, weights 1.5 2.5 3.5, tags first red, partner gamma\n  2 beta (special), weights 0.25 0 -1, partner gamma\n  3 gamma, weights 1e10 1e-10 0, tags blue, partner gamma\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

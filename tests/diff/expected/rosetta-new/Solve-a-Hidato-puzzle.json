@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/rosetta-new/Solve-a-Hidato-puzzle/src/Hidato.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "The puzzle (40 cells):\n  _ 33 35  _  _\n  _  _ 24 22  _\n  _  _  _ 21  _  _\n  _ 26  _ 13 40 11\n 27  _  _  _  9  _  1\n        _  _ 18  _  _\n              _  7  _  _\n                    5  _\nsolved in 449 steps:\n 32 33 35 36 37\n 31 34 24 22 38\n 30 25 23 21 12 39\n 29 26 20 13 40 11\n 27 28 14 19  9 10  1\n       15 16 18  8  2\n             17  7  6  3\n                    5  4\n\nThe puzzle (9 cells):\n  1  _  3\n  _  _  _\n  9  _  7\nno solution\n\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

@@ -1,0 +1,3 @@
+import ("libm3")
+implementation ("CYK")
+program ("Cocke_Younger_Kasami_CYK_Algorithm")
