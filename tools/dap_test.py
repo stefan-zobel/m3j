@@ -30,6 +30,8 @@ them through the source roots). The cases:
            root and the attributes of "launch" of the session), then the
            steps of the session, then disconnect if the program has not
            ended and no step has; the record must be tests/dap/expected/SESSION.json
+           (the records are those of Windows: on a POSIX system, the exit
+           code of the event exited is compared in its low 8 bits)
 
 --record writes the expected files (check them by hand). Without cases,
 all run.
@@ -517,6 +519,17 @@ def run_session(name, env):
     return record, err
 
 
+def low_bits(x):
+    """x with the exit codes of the events exited cut to their low 8 bits,
+    which are all that a POSIX system keeps: the records are those of
+    Windows, where a program that crashes ends with -1, not 255."""
+    if isinstance(x, list):
+        return [low_bits(v) for v in x]
+    if isinstance(x, dict) and x.get("event") == "exited" and isinstance(x.get("body", {}).get("exitCode"), int):
+        return {**x, "body": {**x["body"], "exitCode": x["body"]["exitCode"] & 0xFF}}
+    return x
+
+
 def first_diff(want, got):
     for i in range(max(len(want), len(got))):
         a = want[i] if i < len(want) else "<end>"
@@ -536,6 +549,8 @@ def session_case(name):
         if not exp.exists():
             raise Failed("no %s" % exp.name)
         want = json.loads(exp.read_text(encoding="utf-8"))
+        if os.name != "nt":
+            want, record = low_bits(want), low_bits(record)
         if want != record:
             if env.args.verbose:
                 print(json.dumps(record, indent=1))
