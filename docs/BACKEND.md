@@ -655,7 +655,8 @@ The library is hybrid:
   which a parser then normalizes away; what remains after doing all that
   here is little more than UTF-8. Names follow the tables of the fourth
   edition of XML 1.0 (`XmlName`), because the parser of the Java platform
-  and expat refuse some 19 000 characters more than the fifth edition does:
+  (and expat before its version 2.11.0) refuses some 19 000 characters more
+  than the fifth edition does:
   a writer by the fifth edition would produce documents that `XmlReader`
   cannot read.
   The package regexp of m3j (`lib/regexp`) binds `m3j.rt.Regexp`, a layer

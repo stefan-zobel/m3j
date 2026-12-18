@@ -36,7 +36,9 @@ calls:
                 expat and by XmlReader
   windent       the same without text, indented
   wnames        each character in a name: the writer takes it exactly when
-                expat and XmlReader do
+                XmlReader does, and when expat does (with the names of the
+                fifth edition of XML 1.0, from expat 2.11.0: only if expat
+                does)
   wchars        each character in text, attributes and CDATA comes back, and
                 each that XML does not have is refused or replaced
   wreals        Real and toReal on random numbers
@@ -1165,12 +1167,23 @@ def case_wnames(env):
         raise Failed("ASCII at the start: %r" % sorted(ascii_start ^ letters))
     if ascii_name != letters | {ord(c) for c in "0123456789-."}:
         raise Failed("ASCII in a name: %r" % sorted(ascii_name))
+    for w, r in (("S", "RS"), ("N", "RN")):
+        diff = {c for c in sets[w] if c >= 0x80} ^ sets[r]
+        if diff:
+            raise Failed("%s differs from XmlReader at %r" % (w, [hex(c) for c in sorted(diff)[:10]]))
     start = accepted(lambda u: "<%sa/>" % u)
     name = accepted(lambda u: "<a%s/>" % u)
-    for tag, want in (("S", start), ("N", name), ("RS", start), ("RN", name)):
+    # The writer and the parser of the Java platform take the names of XML 1.0
+    # up to its fourth edition, as expat did before its version 2.11.0. Since
+    # then expat takes those of the fifth edition, which has all of them and
+    # many more (among them U+0132): there each name of the writer must be one
+    # for expat, but not the other way round.
+    fifth = 0x132 in start
+    for tag, want in (("S", start), ("N", name)):
         got = {c for c in sets[tag] if c >= 0x80}
-        if got != want:
-            raise Failed("%s differs from expat at %r" % (tag, [hex(c) for c in sorted(got ^ want)[:10]]))
+        diff = got - want if fifth else got ^ want
+        if diff:
+            raise Failed("%s differs from expat at %r" % (tag, [hex(c) for c in sorted(diff)[:10]]))
 
 
 def valid_chars():
