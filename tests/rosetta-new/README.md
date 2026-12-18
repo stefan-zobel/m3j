@@ -1,12 +1,13 @@
 # Rosetta Code tasks without a Modula-3 solution
 
-Solutions of our own for 103 tasks of [Rosetta Code](https://rosettacode.org)
+Solutions of our own for 104 tasks of [Rosetta Code](https://rosettacode.org)
 that had no solution in Modula-3, for the differential tests
 (`tools/diff_test.py`, `tests/diff/rosetta-new.list`). They were chosen for
 data structures, algorithms and concurrency:
 
 - data structures: trees (AVL, k-d, suffix tree, eertree), queues, lists,
-  sets, tables, deep and polymorphic copies, pickles, bit streams;
+  sets, tables, deep and polymorphic copies, pickles, bit streams, and a
+  tree of generic modules (parametric polymorphism);
 - graphs: shortest paths, strongly connected components, spanning trees,
   matchings, cliques, colouring, topological order, the travelling salesman;
 - sorting and searching, strings and dynamic programming, compression and

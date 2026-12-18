@@ -62,6 +62,7 @@ rosetta-new/Natural-sorting tests/rosetta-new/Natural-sorting
 rosetta-new/Nonogram-solver tests/rosetta-new/Nonogram-solver
 rosetta-new/Object-serialization tests/rosetta-new/Object-serialization
 rosetta-new/Parallel-calculations tests/rosetta-new/Parallel-calculations
+rosetta-new/Parametric-polymorphism tests/rosetta-new/Parametric-polymorphism
 rosetta-new/Parsing-RPN-to-infix-conversion tests/rosetta-new/Parsing-RPN-to-infix-conversion
 rosetta-new/Parsing-Shunting-yard-algorithm tests/rosetta-new/Parsing-Shunting-yard-algorithm
 rosetta-new/Polymorphic-copy tests/rosetta-new/Polymorphic-copy

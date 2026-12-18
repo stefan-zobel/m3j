@@ -1,0 +1,33 @@
+{
+ "units": [
+  "tests/rosetta-new/Parametric-polymorphism/src/IntElem.i3",
+  "tests/rosetta-new/Parametric-polymorphism/src/IntElem.m3",
+  "tests/rosetta-new/Parametric-polymorphism/src/TextElem.i3",
+  "tests/rosetta-new/Parametric-polymorphism/src/TextElem.m3",
+  "tests/rosetta-new/Parametric-polymorphism/src/ParametricPolymorphism.m3"
+ ],
+ "generated": [
+  "IntTree.i3",
+  "IntTree.m3",
+  "TextTree.i3",
+  "TextTree.m3",
+  "IntIntMap.i3",
+  "IntIntMap.m3",
+  "IntTextMap.i3",
+  "IntTextMap.m3",
+  "TextIntMap.i3",
+  "TextIntMap.m3",
+  "TextTextMap.i3",
+  "TextTextMap.m3"
+ ],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "integers (30 is inserted twice):\n  shape:    ((20 30 (35 40 .)) 50 ((. 60 65) 70 (. 80 85)))\n  in order: 20 30 35 40 50 60 65 70 80 85\n  size 10, height 4\n  member 35: TRUE, member 36: FALSE\nIntTree.Map(Square), INTEGER to INTEGER:\n  shape:    ((400 900 (1225 1600 .)) 2500 ((. 3600 4225) 4900 (. 6400 7225)))\n  in order: 400 900 1225 1600 2500 3600 4225 4900 6400 7225\nIntIntMap.Map(Negate), the same shape, no longer in order:\n  shape:    ((-20 -30 (-35 -40 .)) -50 ((. -60 -65) -70 (. -80 -85)))\n  in order: -20 -30 -35 -40 -50 -60 -65 -70 -80 -85\n  member -35 by search: FALSE\nIntTextMap.Map(Roman), INTEGER to TEXT:\n  shape:    ((\"XX\" \"XXX\" (\"XXXV\" \"XL\" .)) \"L\" ((. \"LX\" \"LXV\") \"LXX\" (. \"LXXX\" \"LXXXV\")))\n  in order: \"XX\" \"XXX\" \"XXXV\" \"XL\" \"L\" \"LX\" \"LXV\" \"LXX\" \"LXXX\" \"LXXXV\"\nIntIntMap.Fold(Sum, 0): 535\nIntTextMap.Fold(Join, \"\"): XX-XXX-XXXV-XL-L-LX-LXV-LXX-LXXX-LXXXV\n\ntexts (\"the\" is inserted twice):\n  shape:    (((. \"brown\" (\"dog\" \"fox\" (. \"jumps\" (\"lazy\" \"over\" .)))) \"quick\" .) \"the\" .)\n  in order: \"brown\" \"dog\" \"fox\" \"jumps\" \"lazy\" \"over\" \"quick\" \"the\"\n  size 8, height 7\n  member \"fox\": TRUE, member \"cat\": FALSE\nTextTree.Map(Upper), TEXT to TEXT:\n  shape:    (((. \"BROWN\" (\"DOG\" \"FOX\" (. \"JUMPS\" (\"LAZY\" \"OVER\" .)))) \"QUICK\" .) \"THE\" .)\n  in order: \"BROWN\" \"DOG\" \"FOX\" \"JUMPS\" \"LAZY\" \"OVER\" \"QUICK\" \"THE\"\nTextIntMap.Map(Length), TEXT to INTEGER:\n  shape:    (((. 5 (3 3 (. 5 (4 4 .)))) 5 .) 3 .)\n  in order: 5 3 3 5 4 4 5 3\nTextIntMap.Fold(Letters, 0): 32\nTextTextMap.Fold(Longest, \"\"): \"brown\"\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}
