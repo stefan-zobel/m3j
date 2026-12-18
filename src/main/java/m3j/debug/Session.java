@@ -419,9 +419,13 @@ public final class Session {
                 if (p == null) {
                     throw new Failure(cancelled != null ? cancelled : "the program did not connect");
                 }
-                p.destroyForcibly();
+                boolean alive = p.isAlive();
+                // not p.destroyForcibly(): on POSIX it closes the streams of
+                // p, so that what the program wrote (why it ended) could be
+                // lost before the drains have read it
+                p.toHandle().destroyForcibly();
                 join(drains);
-                throw new Failure(p.isAlive() ? "the program did not connect"
+                throw new Failure(alive ? "the program did not connect"
                     : "the program ended before it started, exit code " + exitCode(p));
             }
             ThreadReference initial = null;
