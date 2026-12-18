@@ -606,7 +606,9 @@ public final class Session {
             r.enable();
         }
         ThreadStartRequest ts = erm.createThreadStartRequest();
-        ts.setSuspendPolicy(EventRequest.SUSPEND_NONE);
+        // the new thread waits until its group is known: a thread that has
+        // ended has none, so that a short one would not be shown
+        ts.setSuspendPolicy(EventRequest.SUSPEND_EVENT_THREAD);
         ts.enable();
         ThreadDeathRequest td = erm.createThreadDeathRequest();
         td.setSuspendPolicy(EventRequest.SUSPEND_NONE);
