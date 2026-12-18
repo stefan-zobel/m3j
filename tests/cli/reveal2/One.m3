@@ -1,0 +1,13 @@
+MODULE One;
+
+IMPORT Two;
+
+REVEAL T1 = Two.T2 BRANDED "T1" OBJECT f1: INTEGER END;
+
+PROCEDURE New (): T1 =
+  BEGIN
+    RETURN NEW(T1, f1 := 1);
+  END New;
+
+BEGIN
+END One.

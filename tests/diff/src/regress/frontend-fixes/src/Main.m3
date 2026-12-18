@@ -13,11 +13,17 @@
    - An array constructor bound to a field of a record in NEW, other than
      the first binding.
    - = and # of open arrays whose elements are sets smaller than an
-     integer. *)
+     integer.
+   - The constant -0.0 is negative zero, as a default, an initial value, a
+     constant and an element of a constructor.
+   - = and # of records and arrays that hold floating-point numbers
+     compare them as numbers: 0.0 equals -0.0, and a NaN equals nothing.
+   - The U of a Unicode escape in a wide character or text literal may be
+     written u. *)
 
 MODULE Main;
 
-IMPORT IO, Fmt, Word, Long;
+IMPORT IO, Fmt, Word, Long, Text;
 
 (* ---------------------------------------------------- WITH and packing *)
 
@@ -338,6 +344,81 @@ PROCEDURE SetArrays () =
            & Fmt.Bool(a^ # b^) & " " & Fmt.Bool(c^ # d^) & "\n");
   END SetArrays;
 
+(* ---------------------------------------------------- negative zero *)
+
+CONST
+  NegR = -0.0;
+  NegL = -0.0D0;
+  NegX = -0.0X0;
+
+TYPE
+  Zeros = RECORD r: REAL := -0.0; l: LONGREAL := NegL END;
+
+(* the sign of a zero, from 1 divided by it *)
+PROCEDURE Sign (x: LONGREAL): TEXT =
+  BEGIN
+    IF 1.0D0 / x < 0.0D0 THEN RETURN "-" ELSE RETURN "+" END;
+  END Sign;
+
+PROCEDURE NegativeZeros () =
+  VAR
+    r: REAL := NegR;
+    l := NegL;
+    x: EXTENDED := NegX;
+    z: Zeros;
+    a := ARRAY [0 .. 1] OF REAL {NegR, 0.0};
+  BEGIN
+    IO.Put(Sign(FLOAT(r, LONGREAL)) & Sign(l) & Sign(FLOAT(x, LONGREAL))
+           & Sign(FLOAT(NegR, LONGREAL)) & Sign(FLOAT(-NegR, LONGREAL))
+           & Sign(FLOAT(z.r, LONGREAL)) & Sign(z.l)
+           & Sign(FLOAT(a[0], LONGREAL)) & Sign(FLOAT(a[1], LONGREAL)) & "\n");
+  END NegativeZeros;
+
+(* ------------------------------------- floating-point numbers compared *)
+
+TYPE
+  FA = ARRAY [0 .. 2] OF REAL;
+  FL = ARRAY [0 .. 1] OF LONGREAL;
+  FR = RECORD a: FA; l: LONGREAL END;
+
+PROCEDURE FloatEquality () =
+  VAR
+    zero := 0.0;
+    lzero := 0.0D0;
+    nan := zero / zero;
+    lnan := lzero / lzero;
+    a := FA {1.0, 0.0, 2.0};
+    b := FA {1.0, NegR, 2.0};
+    c := FA {1.0, nan, 2.0};
+    o := NEW(REF ARRAY OF REAL, 3);
+    l := FL {NegL, 3.0D0};
+    m := FL {0.0D0, 3.0D0};
+    n := FL {lnan, 3.0D0};
+    r := FR {a, 0.0D0};
+    s := FR {b, NegL};
+    t := FR {c, 0.0D0};
+  BEGIN
+    o^ := c;
+    IO.Put(Fmt.Bool(a = b) & " " & Fmt.Bool(a # b) & " " & Fmt.Bool(c = c)
+           & " " & Fmt.Bool(c # c) & " " & Fmt.Bool(o^ = c) & " "
+           & Fmt.Bool(l = m) & " " & Fmt.Bool(n = n) & "\n");
+    IO.Put(Fmt.Bool(r = s) & " " & Fmt.Bool(t = t) & " " & Fmt.Bool(t # t)
+           & "\n");
+  END FloatEquality;
+
+(* ---------------------------------------------------- Unicode escapes *)
+
+PROCEDURE UnicodeEscapes () =
+  VAR
+    a := W'\u0000E9';
+    b := W'\U0000e9';
+    t := W"caf\u0000E9 \U002603";
+  BEGIN
+    IO.Put(Fmt.Int(ORD(a)) & " " & Fmt.Bool(a = b) & " "
+           & Fmt.Int(ORD(Text.GetWideChar(t, 3))) & " "
+           & Fmt.Int(ORD(Text.GetWideChar(t, 5))) & "\n");
+  END UnicodeEscapes;
+
 BEGIN
   Packing();
   Returns();
@@ -346,4 +427,7 @@ BEGIN
   Sizes();
   News();
   SetArrays();
+  NegativeZeros();
+  FloatEquality();
+  UnicodeEscapes();
 END Main.

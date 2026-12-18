@@ -2,8 +2,9 @@
    folds the arithmetic of REAL in double precision (FLOAT (x, REAL) does
    not round to REAL), but the code computes such an expression unless
    the front end has put the folded value in its place (as for an actual
-   parameter); a negation of a constant is folded, so -0.0 is 0.0 there.
-   ABS of -0.0 is -0.0, and the NaN of IEEESpecial is a signaling NaN. *)
+   parameter). The constant -0.0 is negative zero (cm3 before d5.12.3
+   folded it to 0.0, so the test compares with hand-checked.txt). ABS of
+   -0.0 is -0.0, and the NaN of IEEESpecial is a signaling NaN. *)
 
 MODULE Main;
 

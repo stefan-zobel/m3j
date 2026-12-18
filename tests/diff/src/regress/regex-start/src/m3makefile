@@ -1,0 +1,6 @@
+% RegEx.Execute from a start after the first character (cm3 fails it: the
+% output is checked by hand).
+import ("libm3")
+import ("patternmatching")
+implementation ("Main")
+program ("regex-start")

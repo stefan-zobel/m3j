@@ -2,9 +2,9 @@
 # area at its edges, each in a package of tests/diff/src/check.
 # NAME DIR [arg ...] [stdin=FILE] [exe=PROGRAM] [os=OS] [result=NAME2] [expected=FILE] [host=OS]
 
-check/float-fmt tests/diff/src/check/float-fmt
-check/float-ops tests/diff/src/check/float-ops
-check/float-math tests/diff/src/check/float-math approx=1e-14
+check/float-fmt tests/diff/src/check/float-fmt expected=hand-checked.txt
+check/float-ops tests/diff/src/check/float-ops expected=hand-checked.txt
+check/float-math tests/diff/src/check/float-math approx=1e-14 expected=hand-checked.txt
 check/backend tests/diff/src/check/backend
 check/pickle tests/diff/src/check/pickle
 check/pathname tests/diff/src/check/pathname os=WIN32
@@ -30,7 +30,7 @@ check/rterrors-lock tests/diff/src/check/rterrors lock
 check/rterrors-release tests/diff/src/check/rterrors release
 check/rterrors-crash tests/diff/src/check/rterrors crash
 check/rterrors-thread tests/diff/src/check/rterrors thread
-check/sets-arrays tests/diff/src/check/sets-arrays
+check/sets-arrays tests/diff/src/check/sets-arrays expected=hand-checked-all.txt
 check/rterrors-traps tests/diff/src/check/rterrors traps expected=traps.txt
 check/sets-arrays-hand tests/diff/src/check/sets-arrays hand-checked expected=hand-checked.txt
 check/filesystem tests/diff/src/check/filesystem

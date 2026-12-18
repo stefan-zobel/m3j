@@ -413,11 +413,7 @@ final class Types {
             cb.invokevirtual(cd, "copy", MethodTypeDesc.of(cd));
             cb.areturn();
         });
-        // as cm3: a record without holes compares as its bits; the fields of
-        // REAL types of any other record compare as numbers
-        Type.Info info = new Type.Info();
-        Type.checkInfo(t, info);
-        boolean numeric = !info.isSolid;
+        // fields compare one by one, those of REAL types as numbers
         clb.withMethodBody("eq", MethodTypeDesc.of(ConstantDescs.CD_boolean, cd), ClassFile.ACC_PUBLIC, cb -> {
             Label no = cb.newLabel();
             for (Field.T f : fs) {
@@ -427,7 +423,7 @@ final class Types {
                 cb.getfield(cd, n, ft.desc);
                 cb.aload(1);
                 cb.getfield(cd, n, ft.desc);
-                Aggregates.equalsJump(cb, f.tipe, ft, no, numeric);
+                Aggregates.equalsJump(cb, f.tipe, ft, no);
             }
             cb.iconst_1();
             cb.ireturn();
@@ -549,6 +545,24 @@ final class Types {
         return Params.descriptor(m.signature);
     }
 
+    /**
+     * Reports an error if the chain of superclasses of cd, the class of the
+     * object type t, comes back to cd. Revelations in two units can make
+     * opaque types each other's supertype, which neither unit sees alone
+     * (the front end finds a cycle within a unit); the unit compiled second
+     * finds the class of the first here. The JVM would refuse to load such
+     * classes (ClassCircularityError).
+     */
+    private static void cyclicSuper(Unit u, Type.T t, ClassDesc cd) {
+        int steps = 0;
+        for (ClassDesc c = supers.get(cd); c != null && steps <= supers.size(); c = supers.get(c), steps++) {
+            if (c.equals(cd)) {
+                u.error("illegal recursive supertype (2.4.8).", t.origin);
+                return;
+            }
+        }
+    }
+
     private static void object(Type.T t) {
         ClassDesc cd = classOf(t);
         ClassDesc sup = superClass(t);
@@ -559,6 +573,7 @@ final class Types {
         supers.put(cd, sup);
         if (currentUnit != null) {
             Java.checkSuper(currentUnit, t);
+            cyclicSuper(currentUnit, t, cd);
         }
         byte[] b = classFile().build(cd, clb -> {
             clb.withFlags(AccessFlag.PUBLIC, AccessFlag.SUPER);

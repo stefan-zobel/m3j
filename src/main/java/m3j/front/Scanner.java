@@ -970,7 +970,7 @@ public final class Scanner {
                 val = getHexChar(/* bytes := */ wide ? 2 : 1);
             } else if ((OctalDigits[ch])) {
                 val = getOctalChar(wide);
-            } else if (wide && ch == 'U') {
+            } else if (wide && (ch == 'U' || ch == 'u')) {
                 getCh();
                 val = getHexChar(/* bytes := */ 3);
             } else {
@@ -1146,7 +1146,7 @@ public final class Scanner {
                     stuff(l, getHexChar(/* bytes := */ 2));
                 } else if ((OctalDigits[ch])) {
                     stuff(l, getOctalChar(/* wide := */ true));
-                } else if (ch == 'U') {
+                } else if (ch == 'U' || ch == 'u') {
                     getCh();
                     stuff(l, getHexChar(/* bytes := */ 3));
                 } else {

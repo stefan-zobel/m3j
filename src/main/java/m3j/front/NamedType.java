@@ -166,6 +166,21 @@ public final class NamedType {
         return (P) t;
     }
 
+    /**
+     * The type that t names if t is resolved, or t if it is not a named
+     * type; null if t is a name not yet resolved. Unlike strip it does not
+     * resolve t: looking a name up marks it as used, and resolving it
+     * interns it, which changes what a unit declares and in which order.
+     * It is for a walk that must change nothing.
+     */
+    public static Type.T peek(Type.T t) {
+        P p = reduce(t);
+        if (p == null) {
+            return t;
+        }
+        return p.type;
+    }
+
     /** Port: VAR name is written. */
     public static boolean split(Type.T t, M3.QID name) {
         P p = reduce(t);

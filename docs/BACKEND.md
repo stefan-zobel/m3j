@@ -143,12 +143,12 @@ a `NEW (REF R)` is created, from the declared type.
 two-dimensional array is an offset, not an object. Arrays of records are
 `R[]` with all elements created with the array. Assignment and `=` use
 `System.arraycopy` and `Arrays.equals`/`Arrays.mismatch` on ranges, which
-are intrinsics. `=` on arrays and records gives what cm3 gives: a fixed
-array, and a record without holes, compares as its bits (for REAL types
-0.0 and -0.0 differ and a NaN equals itself); where cm3 compares element
-by element, the elements of a REAL type compare as numbers: if one of
-the arrays is open (also `SUBARRAY`), and for the fields of a record with
-holes (`Type.Info.isSolid` of the front end).
+are intrinsics. `=` on arrays and records compares the elements and
+fields of a REAL type as numbers, as the language defines (2.6.11): 0.0
+equals -0.0, and a NaN equals nothing. (cm3 compared a fixed array, and a
+record without holes, as its bits until its version d5.12.3, and m3j did
+the same; the front end no longer counts the REAL types as solid,
+`Type.Info.isSolid`.)
 
 **Open arrays.** A formal of an open array type is passed as storage,
 offset and one `int` per open dimension, so `SUBARRAY` and the rows of a

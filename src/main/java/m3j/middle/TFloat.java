@@ -177,6 +177,17 @@ public final class TFloat {
         return true;
     }
 
+    /**
+     * Returns whether a and b are EQ and have the same sign. 0.0 and -0.0
+     * are EQ, as IEEE has it, and are not identical: they are different
+     * constants, with different bits, and 1.0 divided by the one is not 1.0
+     * divided by the other.
+     */
+    public static boolean identical(Float a, Float b) {
+        return EQ(a, b)
+            && Math.copySign(1.0, a.fraction) == Math.copySign(1.0, b.fraction);
+    }
+
     /** Returns 'a &lt; b' unless there's an overflow. */
     public static boolean LT(Float a, Float b) {
         if (a.pre != b.pre) {

@@ -272,10 +272,10 @@ final class Aggregates {
 
     /**
      * Compares two values of type t on the stack; jumps to no if they differ.
-     * Numbers of REAL types compare as numbers if numeric (0.0 = -0.0, a NaN
-     * equals nothing), else as their bits.
+     * Numbers of REAL types compare as numbers: 0.0 = -0.0, a NaN equals
+     * nothing.
      */
-    static void equalsJump(CodeBuilder cb, Type.T t, JType j, Label no, boolean numeric) {
+    static void equalsJump(CodeBuilder cb, Type.T t, JType j, Label no) {
         switch (j.typeKind()) {
             case INT -> cb.if_icmpne(no);
             case LONG -> {
@@ -283,21 +283,11 @@ final class Aggregates {
                 cb.ifne(no);
             }
             case FLOAT -> {
-                if (numeric) {
-                    cb.fcmpl();
-                } else {
-                    cb.invokestatic(ClassDesc.of("java.lang.Float"), "compare", MethodTypeDesc.of(
-                        ConstantDescs.CD_int, ConstantDescs.CD_float, ConstantDescs.CD_float));
-                }
+                cb.fcmpl();
                 cb.ifne(no);
             }
             case DOUBLE -> {
-                if (numeric) {
-                    cb.dcmpl();
-                } else {
-                    cb.invokestatic(ClassDesc.of("java.lang.Double"), "compare", MethodTypeDesc.of(
-                        ConstantDescs.CD_int, ConstantDescs.CD_double, ConstantDescs.CD_double));
-                }
+                cb.dcmpl();
                 cb.ifne(no);
             }
             default -> {
@@ -316,7 +306,7 @@ final class Aggregates {
                         cb.aload(b);
                         cb.iconst_0();
                         cb.loadConstant((int) l.slots());
-                        equalRange(cb, l, false);
+                        equalRange(cb, l);
                         cb.ifeq(no);
                     }
                     default -> cb.if_acmpne(no);
@@ -327,14 +317,14 @@ final class Aggregates {
 
     /**
      * Compares leaves: stack (a, aOffset, b, bOffset, count) -> (boolean).
-     * Leaves of REAL types compare as numbers if numeric, else as their bits.
+     * Leaves of REAL types compare as numbers.
      */
-    static void equalRange(CodeBuilder cb, Leaf l, boolean numeric) {
+    static void equalRange(CodeBuilder cb, Leaf l) {
         ClassDesc arr = l.store() == Store.A ? ConstantDescs.CD_Object.arrayType() : l.arrayDesc();
         TypeKind k = l.type().typeKind();
         boolean real = k == TypeKind.FLOAT || k == TypeKind.DOUBLE;
         cb.invokestatic(Code.RT, l.type().kind == JType.Kind.RECORD ? "equalRecords"
-                : numeric && real ? "equalNumbers" : "equal",
+                : real ? "equalNumbers" : "equal",
             MethodTypeDesc.of(ConstantDescs.CD_boolean, arr, ConstantDescs.CD_int, arr,
                 ConstantDescs.CD_int, ConstantDescs.CD_int));
     }

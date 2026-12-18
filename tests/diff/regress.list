@@ -4,7 +4,7 @@
 
 regress/word-alias tests/diff/src/regress/word-alias
 regress/new-defaults tests/diff/src/regress/new-defaults
-regress/real-fold tests/diff/src/regress/real-fold
+regress/real-fold tests/diff/src/regress/real-fold expected=hand-checked.txt
 regress/for-limits tests/diff/src/regress/for-limits
 regress/with-finally tests/diff/src/regress/with-finally
 regress/try-jumps tests/diff/src/regress/try-jumps
@@ -17,3 +17,4 @@ regress/hash-streams tests/diff/src/regress/hash-streams
 regress/rd-unget tests/diff/src/regress/rd-unget
 regress/tcp-reset tests/diff/src/regress/tcp-reset
 regress/subarray-once tests/diff/src/regress/subarray-once
+regress/regex-start tests/diff/src/regress/regex-start expected=hand-checked.txt

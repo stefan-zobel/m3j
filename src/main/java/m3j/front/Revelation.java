@@ -459,6 +459,47 @@ public final class Revelation {
         return searchListEQ(top.idents, key);
     }
 
+    /**
+     * The right-hand side of a visible full revelation of key, or null, as
+     * lookUp finds it, but without checking it or noting its use, and
+     * without the hash of key, OpaqueType.UID, which interns its name the
+     * first time: for a walk that only follows the chain of supertypes and
+     * must not change what the unit declares, nor in which order. An opaque
+     * type is one object, so that it is compared by identity.
+     */
+    public static Type.T peek(Type.T key) {
+        key = NamedType.peek(key);
+        if (key == null || key.info.class_ == Type.Class.Named) {
+            return null;
+        }
+        if ((top.hash != null)) {
+            for (Node n : top.hash) {
+                for (; n != null; n = n.next) {
+                    if (NamedType.peek(n.key) == key) {
+                        if (n.best != null) {
+                            return n.best.ident.equal ? n.best.ident.rhs : null;
+                        }
+                        Type.T x = peekList(n.contents, key);
+                        if (x != null) {
+                            return x;
+                        }
+                    }
+                }
+            }
+        }
+        return peekList(top.idents, key);
+    }
+
+    private static Type.T peekList(List l, Type.T key) {
+        for (; l != null; l = l.next) {
+            T t = l.ident;
+            if (t.equal && t.lhs != null && NamedType.peek(t.lhs) == key) {
+                return t.rhs;
+            }
+        }
+        return null;
+    }
+
     private static Type.T searchEQ(Node n, Type.T key) {
         List l;
         T t;

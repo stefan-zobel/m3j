@@ -5,7 +5,8 @@
 message, -version (the version of the file VERSION, from the manifest of
 the jar), -run (compiles in memory and runs the program with the arguments
 that follow), an option of the front end (-NoChecks), the exit status after
-an error and for an UNSAFE module, the restriction on WITH and a packed
+an error and for an UNSAFE module, the error for two opaque types revealed
+as each other's supertype (in one unit, and in two), the restriction on WITH and a packed
 element at an index known only at run time, the search for the module of an
 interface in NAMEWin32.m3 by its EXPORTS, and in the modules of a source
 package (-pkg) by their EXPORTS, without a warning for an interface of
@@ -44,6 +45,10 @@ CASES = [
     ("nochecks", ".", ["-NoChecks", "Checks.m3", "-run"], 0, "s 8\nresult 0\n",
      '"Checks.m3", line 15: warning: function may not return a value'),
     ("error", ".", ["Bad.m3"], 1, None, '"Bad.m3", line 5'),
+    ("reveal-cycle", ".", ["Reveal.m3"], 1, None,
+     '"Reveal.m3", line 12: illegal recursive supertype (2.4.8)'),
+    ("reveal-cycle-units", "reveal2", ["Main.m3", "One.i3", "One.m3", "Two.i3", "Two.m3"], 1, None,
+     '.m3", line 5: illegal recursive supertype (2.4.8)'),
     ("unsafe", ".", ["Unsafe.m3"], 1, None, "UNSAFE modules are not supported"),
     ("packed-with", ".", ["PackedWith.m3"], 1, None,
      '"PackedWith.m3", line 12: CM3 restriction: WITH cannot bind a name to a packed element'),

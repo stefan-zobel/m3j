@@ -404,6 +404,43 @@ public final class ObjectType {
         } // LOOP
     }
 
+    /**
+     * Whether the chain of supertypes from super_, through the revelations
+     * of opaque types, comes back to p, as with REVEAL V = W OBJECT ... END;
+     * W = V OBJECT ... END (or does not end within a sane bound). Where a
+     * revelation of an opaque type is visible the walk follows it, since the
+     * cycle runs through it; the declared bound would end the walk. (cm3
+     * follows it with Revelation.LookUp and Type.Strip, which also check the
+     * revelation, note its use and resolve names. The peeks of Revelation
+     * and NamedType do none of that, so that the walk does not change the
+     * code of a legal unit, nor the order of its declarations; it ends at a
+     * name not yet resolved. Of the types in a cycle, the one checked last
+     * finds the names of the others resolved, and sees the cycle.)
+     */
+    private static boolean cyclicSuper(P p, Type.T super_) {
+        Type.T s = super_;
+        for (int steps = 0; s != null; steps++) {
+            if (steps >= 1000) {
+                return true;
+            }
+            s = NamedType.peek(s);
+            if (s instanceof P sp) {
+                if (sp == p) {
+                    return true;
+                }
+                s = sp.superType;
+            } else if (s != null && s.info.class_ == Type.Class.Named) {
+                // a name for a name: one more step
+            } else if (s != null && OpaqueType.is(s)) {
+                Type.T r = Revelation.peek(s);
+                s = r != null ? r : OpaqueType.super_(s);
+            } else {
+                return false;
+            }
+        }
+        return false;
+    }
+
     private static P primaryMethodDeclaration(P p, Value.T v) {
         Method.Info method = new Method.Info();
         Type.T[] visible = new Type.T[1];
@@ -462,6 +499,10 @@ public final class ObjectType {
                 p.info.addr_align = super_info.addr_align;
                 hash[0] = super_info.hash * 37;
                 if ((super_ == p)) {
+                    Error.msg("illegal recursive supertype (2.4.8).");
+                    super_ = null;
+                    p.superType = null;
+                } else if (cyclicSuper(p, super_)) {
                     Error.msg("illegal recursive supertype (2.4.8).");
                     super_ = null;
                     p.superType = null;

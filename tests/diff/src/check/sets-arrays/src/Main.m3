@@ -7,10 +7,11 @@
    (BOOLEAN, CHAR, WIDECHAR, subranges of every size, INTEGER, LONGINT,
    REAL, LONGREAL, references, sets), fixed, open and SUBARRAY.
 
-   As cm3 compares structures: a fixed array or a record without holes
-   compares as its bits (0.0 and -0.0 differ, a NaN equals itself); the
-   fields of REAL types of a record with holes, and the elements of REAL
-   types of an open array, compare as numbers.
+   Elements and fields of REAL types compare as numbers (0.0 equals -0.0,
+   a NaN equals nothing), as the language defines. cm3 before d5.12.3
+   compared a fixed array or a record without holes as its bits, so its
+   record is wrong for those lines; the test compares with
+   hand-checked-all.txt, cm3's output with those lines corrected.
 
    With an argument, the program runs only what cm3 gets wrong (see
    HandChecked). *)
@@ -463,7 +464,7 @@ PROCEDURE Arrays () =
            & EQ(k1 = k2, k1 # k2) & EQ(g1 = g2, g1 # g2);
     Line("first     " & t);
 
-    Line("-- REAL and LONGREAL compare as their bits");
+    Line("-- REAL and LONGREAL compare as numbers");
     r2 := r1;  d2 := d1;
     r1[0] := zeroR;  r2[0] := NegZeroR();
     d1[0] := zeroL;  d2[0] := NegZeroL();

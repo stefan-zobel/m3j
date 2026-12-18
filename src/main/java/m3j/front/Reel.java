@@ -80,7 +80,10 @@ public final class Reel {
         p.info.class_ = Type.Class.Real;
         p.info.isTraced = false;
         p.info.isEmpty = false;
-        p.info.isSolid = true;
+        p.info.isSolid = false;
+        // equal floating-point values need not have equal bits (0.0 and
+        // -0.0), nor equal bits be equal values (a NaN): so a record or an
+        // array that holds one is compared field by field (EqualExpr)
         p.info.hash = 1;
     }
 

@@ -1812,32 +1812,6 @@ final class Code {
         cb.labelBinding(end);
     }
 
-    /**
-     * True if = on arrays of types a and b compares elements of a REAL type
-     * as numbers. As cm3 does: fixed arrays (without holes) compare as their
-     * bits; if one is open, the elements compare one by one (those of the
-     * fixed one, else those that are not open arrays), and an element of a
-     * REAL type compares as a number.
-     */
-    static boolean numericElements(Type.T a, Type.T b) {
-        int da = Aggregates.openDepth(a), db = Aggregates.openDepth(b);
-        if (da == 0 && db == 0) {
-            return false;
-        }
-        Type.T e;
-        if (da > 0 && db > 0) {
-            e = m3j.front.OpenArrayType.nonopenEltType(da <= db ? a : b);
-        } else {
-            Type.T[] index = new Type.T[1], elt = new Type.T[1];
-            if (!m3j.front.ArrayType.split(da == 0 ? a : b, index, elt)) {
-                return false;
-            }
-            e = elt[0];
-        }
-        TypeKind k = JType.of(e).typeKind();
-        return k == TypeKind.FLOAT || k == TypeKind.DOUBLE;
-    }
-
     private static boolean dense(List<CaseStmt.Tree> ranges) {
         long n = 0;
         for (CaseStmt.Tree r : ranges) {
@@ -2914,8 +2888,7 @@ final class Code {
             y.storage().load(cb);
             y.offset().load(cb);
             arrSlots(x).load(cb);
-            Aggregates.equalRange(cb, l, ta.kind != JType.Kind.BIGSET
-                && numericElements(x.arrayType(), y.arrayType()));
+            Aggregates.equalRange(cb, l);
             if (op == CmpOp.EQ) {
                 cb.ifne(target);
                 cb.labelBinding(differ);

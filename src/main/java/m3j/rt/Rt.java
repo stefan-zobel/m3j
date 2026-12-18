@@ -503,25 +503,6 @@ public final class Rt {
         return java.util.Arrays.equals(a, ao, ao + n, b, bo, bo + n);
     }
 
-    /** Floats compare as their bits, as cm3 compares fixed arrays (without holes). */
-    public static boolean equal(float[] a, int ao, float[] b, int bo, int n) {
-        for (int i = 0; i < n; i++) {
-            if (Float.floatToRawIntBits(a[ao + i]) != Float.floatToRawIntBits(b[bo + i])) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static boolean equal(double[] a, int ao, double[] b, int bo, int n) {
-        for (int i = 0; i < n; i++) {
-            if (Double.doubleToRawLongBits(a[ao + i]) != Double.doubleToRawLongBits(b[bo + i])) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     /** Floats compare as numbers: 0.0 = -0.0, a NaN equals nothing. */
     public static boolean equalNumbers(float[] a, int ao, float[] b, int bo, int n) {
         for (int i = 0; i < n; i++) {

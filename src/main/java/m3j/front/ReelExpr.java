@@ -80,7 +80,10 @@ public final class ReelExpr {
 
     private static boolean eqCheck(P a, Expr.T e, Type.Assumption x) {
         if (e instanceof P b) {
-            return TFloat.EQ(a.val, b.val);
+            // the same constant, which 0.0 and -0.0 are not, though they
+            // are equal: a default of the one and of the other are two
+            // types, as their fingerprints are (genFPLiteral)
+            return TFloat.identical(a.val, b.val);
         } else {
             return false;
         }
@@ -209,20 +212,15 @@ public final class ReelExpr {
 
     /** Port: VAR c is {@code c[0]}. */
     public static boolean negate(Expr.T a, Expr.T[] c) {
-        Target.Float x = new Target.Float(), zero = new Target.Float(),
-                     res = new Target.Float();
+        Target.Float x = new Target.Float();
         if (!split(a, x)) {
             return false;
         }
-        switch (TFloat.prec(x)) {
-            case Short -> zero.assign(TFloat.ZeroR);
-            case Long -> zero.assign(TFloat.ZeroL);
-            case Extended -> zero.assign(TFloat.ZeroX);
-        }
-        if (!TFloat.subtract(zero, x, res)) {
-            return false;
-        }
-        c[0] = new_(res);
+        // the value with its sign changed, which is not zero less the
+        // value: 0.0 - 0.0 is 0.0, so that the constant -0.0 was 0.0, where
+        // the same expression of a variable is -0.0
+        x.fraction = -x.fraction;
+        c[0] = new_(x);
         return true;
     }
 
@@ -387,10 +385,14 @@ public final class ReelExpr {
         }
     }
 
+    /**
+     * Whether the value is all zero bits, so that storage already zero holds
+     * it: 0.0 is; -0.0 is equal to it and is not.
+     */
     private static boolean isZeroes(P p, boolean lhs) {
-        return TFloat.EQ(TFloat.ZeroR, p.val)
-            || TFloat.EQ(TFloat.ZeroL, p.val)
-            || TFloat.EQ(TFloat.ZeroX, p.val);
+        return TFloat.identical(TFloat.ZeroR, p.val)
+            || TFloat.identical(TFloat.ZeroL, p.val)
+            || TFloat.identical(TFloat.ZeroX, p.val);
     }
 
     private static void genFPLiteral(P p, M3Buf.T buf) {
