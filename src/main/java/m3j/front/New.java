@@ -363,11 +363,21 @@ public final class New {
         for (int i = 1; i <= ce.args.length - 1; i++) {
             b = KeywordExpr.split(ce.args[i], key, value);
             AssertError.check(b, "New");
-            // Sic: field.type is used before Field.Split sets field: it is
-            // NIL in the first iteration and the previous field's type later.
-            AssignStmt.prepForEmit(field.type, value[0], true);
-            RecordType.lookUp(r, key[0], v);
-            Field.split(v[0], field);
+            // Not as in CM3: CM3 prepares the value before it looks up the
+            // field, with the type of the previous field (NIL for the
+            // first), so that an array constructor bound to any field but
+            // the first is checked against the wrong type and refused. An
+            // array constructor is prepared with the type of its own field;
+            // every other value as in CM3, which gives the same code.
+            if (ArrayExpr.arrayConstrExpr(value[0]) != null) {
+                RecordType.lookUp(r, key[0], v);
+                Field.split(v[0], field);
+                AssignStmt.prepForEmit(field.type, value[0], true);
+            } else {
+                AssignStmt.prepForEmit(field.type, value[0], true);
+                RecordType.lookUp(r, key[0], v);
+                Field.split(v[0], field);
+            }
             CG.push(ce.tmp);
             CG.boost_addr_alignment(align);
             CG.add_offset(field.offset);

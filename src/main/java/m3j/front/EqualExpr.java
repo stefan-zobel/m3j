@@ -529,14 +529,18 @@ public final class EqualExpr {
             compileArray(x1, x2, u1, u2, false_, freq);
 
         } else if ((u1_info.class_ == Type.Class.Set)) {
+            // Not as in CM3: CM3 loads a whole integer of a set smaller than
+            // an integer, which runs past a set of 32 bits or less in an
+            // array (such as an element of an open array at an offset of 4
+            // bytes) and breaks the code; a set is loaded by its own size.
             CG.push(x1);
             if ((u1_info.size <= M3.target.Integer.size)) {
-                CG.load_indirect(M3.target.Word.cg_type, 0, M3.target.Integer.size,
+                CG.load_indirect(M3.target.Word.cg_type, 0, u1_info.size,
                                  u1_info.alignment);
             }
             CG.push(x2);
             if ((u1_info.size <= M3.target.Integer.size)) {
-                CG.load_indirect(M3.target.Word.cg_type, 0, M3.target.Integer.size,
+                CG.load_indirect(M3.target.Word.cg_type, 0, u2_info.size,
                                  u2_info.alignment);
             }
             CG.set_compare(u1_info.size, M3CG.CompareOp.EQ);

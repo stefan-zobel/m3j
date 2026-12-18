@@ -9,7 +9,11 @@
    - Operations on constant small sets, folded by the front end, passed to
      a READONLY formal and, with negative elements, to a value formal.
    - Word.Divide and Long.Divide folded to a value beyond LAST(INTEGER).
-   - BITSIZE, BYTESIZE and ADRSIZE of a type of size zero under EVAL. *)
+   - BITSIZE, BYTESIZE and ADRSIZE of a type of size zero under EVAL.
+   - An array constructor bound to a field of a record in NEW, other than
+     the first binding.
+   - = and # of open arrays whose elements are sets smaller than an
+     integer. *)
 
 MODULE Main;
 
@@ -284,10 +288,62 @@ PROCEDURE Sizes () =
            & Fmt.Int(BYTESIZE(INTEGER)) & "\n");
   END Sizes;
 
+(* ------------------------------------- array constructors bound in NEW *)
+
+TYPE
+  Sample = REF RECORD
+    id: INTEGER;
+    w: ARRAY [0 .. 2] OF LONGREAL;
+    v: ARRAY [0 .. 1] OF INTEGER;
+  END;
+
+PROCEDURE News () =
+  VAR
+    s := NEW(Sample, id := 7,
+             w := ARRAY [0 .. 2] OF LONGREAL {1.5D0, 2.5D0, 3.5D0},
+             v := ARRAY [0 .. 1] OF INTEGER {4, ..});
+    t := NEW(Sample, v := ARRAY [0 .. 1] OF INTEGER {1, 2},
+             w := ARRAY [0 .. 2] OF LONGREAL {0.5D0, ..}, id := 3);
+  BEGIN
+    IO.Put(Fmt.Int(s.id) & " " & Fmt.LongReal(s.w[0] + s.w[1] + s.w[2]) & " "
+           & Fmt.Int(s.v[0] + s.v[1]) & "\n");
+    IO.Put(Fmt.Int(t.id) & " " & Fmt.LongReal(t.w[0] + t.w[1] + t.w[2]) & " "
+           & Fmt.Int(t.v[0] + t.v[1]) & "\n");
+  END News;
+
+(* ------------------------------------------ open arrays of small sets *)
+
+TYPE
+  Small = SET OF [0 .. 7];
+  Letters = SET OF ['A' .. 'Z'];
+
+PROCEDURE SetArrays () =
+  VAR
+    a := NEW(REF ARRAY OF Letters, 3);
+    b := NEW(REF ARRAY OF Letters, 3);
+    c := NEW(REF ARRAY OF Small, 5);
+    d := NEW(REF ARRAY OF Small, 5);
+  BEGIN
+    a[0] := Letters {'A'};
+    a[1] := Letters {'B', 'Z'};
+    a[2] := Letters {};
+    b^ := a^;
+    FOR i := 0 TO 4 DO c[i] := Small {i, 7 - i} END;
+    d^ := c^;
+    IO.Put(Fmt.Bool(a^ = b^) & " " & Fmt.Bool(c^ = d^) & " "
+           & Fmt.Bool(a^ # b^) & " " & Fmt.Bool(c^ # d^) & "\n");
+    b[1] := Letters {'B'};
+    d[3] := Small {};
+    IO.Put(Fmt.Bool(a^ = b^) & " " & Fmt.Bool(c^ = d^) & " "
+           & Fmt.Bool(a^ # b^) & " " & Fmt.Bool(c^ # d^) & "\n");
+  END SetArrays;
+
 BEGIN
   Packing();
   Returns();
   Sets();
   Divides();
   Sizes();
+  News();
+  SetArrays();
 END Main.
