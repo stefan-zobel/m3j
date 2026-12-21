@@ -92,6 +92,16 @@ def default_kex():
         pass
     return "curve25519-sha256"
 
+
+def no_session_limit():
+    """Options of a server that allow more than 10 sessions on a connection:
+    asyncssh 2.25 and later allow 10, like OpenSSH, earlier versions have no
+    limit and no option."""
+    import inspect
+    if "max_sessions" in inspect.signature(asyncssh.SSHServerConnectionOptions.prepare).parameters:
+        return {"max_sessions": None}
+    return {}
+
 # servers that offer only what was left out: a key exchange, a cipher, a MAC
 LEFT_OUT = [{"kex_algs": ["diffie-hellman-group1-sha1"]},
             {"kex_algs": ["diffie-hellman-group14-sha1"]},
@@ -211,6 +221,7 @@ class Server:
                 return auth.get("password", False)
 
             def validate_password(self, username, password):
+                auth["tries"] = auth.get("tries", 0) + 1
                 return username == USER and password == PASSWORD
 
             def kbdint_auth_supported(self):
@@ -220,6 +231,7 @@ class Server:
                 return "", "", "", [(auth.get("prompt", "Password: "), False)]
 
             def validate_kbdint_response(self, username, responses):
+                auth["tries"] = auth.get("tries", 0) + 1
                 return username == USER and list(responses) == [PASSWORD]
 
             def public_key_auth_supported(self):
@@ -704,26 +716,38 @@ def case_auth(env):
     m.error(m.connect(port, password=None, keyfile=nokey, known=known), "SSH.BadKey")
     m.error(m.connect(port, password=None, keyfile=env.work / "keys" / "missing", known=known), "SSH.BadKey")
     # passwords: right, wrong, a wrong user; keyboard-interactive alone
-    port = env.server.start(auth={"password": True})
+    # A wrong password is given once: servers count each try and break the
+    # connection at their limit (OpenSSH and asyncssh 2.25 after 6).
+    # Keyboard-interactive takes two tries: after the failure JSch starts a
+    # new round, and the empty answer that ends it counts as well.
+    def once(auth, what, tries, user=None, password="wrong"):
+        auth["tries"] = 0
+        m.error(m.connect(port, user=user or USER, password=password, known=known), "SSH.AuthFailed")
+        check(what + ": tries of the server", auth["tries"], tries)
+
+    auth = {"password": True}
+    port = env.server.start(auth=auth)
     known = env.known(port, "known")
     m.ok(m.connect(port, known=known))
     m.ok("close")
-    m.error(m.connect(port, password="wrong", known=known), "SSH.AuthFailed")
-    m.error(m.connect(port, user="other", known=known), "SSH.AuthFailed")
-    m.error(m.connect(port, password=None, known=known), "SSH.AuthFailed")
-    port = env.server.start(auth={"kbdint": True})
+    once(auth, "a wrong password", 1)
+    once(auth, "a wrong user", 1, user="other", password=PASSWORD)
+    once(auth, "no password", 0, password=None)
+    auth = {"kbdint": True}
+    port = env.server.start(auth=auth)
     known = env.known(port, "known")
     m.ok(m.connect(port, known=known))
     m.ok("echo", ECHO)
     m.ok("close")
-    m.error(m.connect(port, password="wrong", known=known), "SSH.AuthFailed")
+    once(auth, "keyboard-interactive, a wrong password", 2)
     # a prompt without "password:", which JSch leaves to the bridge
-    port = env.server.start(auth={"kbdint": True, "prompt": "Code: "})
+    auth = {"kbdint": True, "prompt": "Code: "}
+    port = env.server.start(auth=auth)
     known = env.known(port, "known")
     m.ok(m.connect(port, known=known))
     m.ok("echo", ECHO)
     m.ok("close")
-    m.error(m.connect(port, password="wrong", known=known), "SSH.AuthFailed")
+    once(auth, "keyboard-interactive (Code:), a wrong password", 2)
     # a key of a user and a password: the key that the server does not accept, then the password
     port = env.server.start(auth={"password": True, "keys": accepted})
     known = env.known(port, "known")
@@ -749,7 +773,7 @@ def run(m, command, maxout=16777216, timeout=0.0, data="-"):
 
 def case_exec(env):
     m = env.program()
-    port = env.server.start()
+    port = env.server.start(**no_session_limit())
     known = env.known(port, "known")
     m.ok(m.connect(port, known=known))
     none = summary_bytes(b"")

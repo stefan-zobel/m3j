@@ -70,7 +70,8 @@ TYPE
 
    The client logs in with the key of the user if there is one, then with
    the password, also as the answer of keyboard-interactive to a single
-   prompt. "keyFile" is the name of a file with the private key, "key" the
+   prompt; a password that the server refuses is not tried again.
+   "keyFile" is the name of a file with the private key, "key" the
    text of one; either in the format of OpenSSH, PEM or PKCS#8, encrypted
    with "passphrase" or not. A key of Ed25519 must be in the format of
    OpenSSH, the default of ssh-keygen. A file "keyFile-cert.pub" next to

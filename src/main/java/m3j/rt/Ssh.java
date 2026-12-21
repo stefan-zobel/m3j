@@ -24,6 +24,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -367,9 +368,14 @@ final class Ssh {
         }
     }
 
-    /** What JSch asks of a user: the password, for keyboard-interactive as well. */
+    /**
+     * What JSch asks of a user: the password, for keyboard-interactive as well, and only once. JSch asks again
+     * after each failure, until its MaxAuthTries; the same password fails again, and servers count each try:
+     * OpenSSH (MaxAuthTries 6) breaks the connection at the limit, and the failure would look like a broken
+     * connection instead of failed authentication.
+     */
     private static final class Answers implements UserInfo, UIKeyboardInteractive {
-        private final String password;
+        private String password;
 
         Answers(String password) {
             this.password = password;
@@ -408,10 +414,19 @@ final class Ssh {
         @Override
         public String[] promptKeyboardInteractive(String destination, String name, String instruction,
                                                   String[] prompt, boolean[] echo) {
+            if (prompt.length == 0) {
+                return new String[0];
+            }
             if (password == null || prompt.length > 1) {
                 return null;
             }
-            return prompt.length == 0 ? new String[0] : new String[] {password};
+            String p = password;
+            password = null;
+            if (!echo[0] && prompt[0].toLowerCase(Locale.ROOT).contains("password:")) {
+                // JSch has answered this prompt with the password itself already: it asks only after a failure
+                return null;
+            }
+            return new String[] {p};
         }
     }
 
