@@ -412,7 +412,13 @@ class KeyPairECDSA extends KeyPair {
       SignatureECDSA ecdsa = c.getDeclaredConstructor().newInstance();
       ecdsa.init();
       // https://github.com/mwiede/jsch/issues/739 : prv_array could be destroyed by ecdsa signing
-      keyCopy = Arrays.copyOf(prv_array, prv_array.length);
+      // Changed for m3j: the private value at the size of the field, as
+      // setPrvKey takes the curve from its length; leading zero bytes may be
+      // missing, and a key of nistp384 would be taken as one of nistp256
+      String curveName = Util.byte2str(name);
+      int size = curveName.equals("nistp521") ? 66 : (curveName.equals("nistp384") ? 48 : 32);
+      keyCopy = new byte[Math.max(size, prv_array.length)];
+      System.arraycopy(prv_array, 0, keyCopy, keyCopy.length - prv_array.length, prv_array.length);
       ecdsa.setPrvKey(keyCopy);
 
       ecdsa.update(data);

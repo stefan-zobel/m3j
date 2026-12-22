@@ -77,6 +77,12 @@ DROP_FILES = [
 # the field. The curve now follows from the OID, else from the size of the
 # public point, and the key size from the curve.
 #
+# ECDSA signatures: the JCE part takes the curve of the private key from the
+# length of the private value as well. A value with leading zero bytes (an
+# mpint of OpenSSH drops them, and so do some writers of PEM) made a key of
+# nistp384 one of nistp256, for about one key in 500, and its signatures
+# failed. The value is now given at the size of the field of its curve.
+#
 # Session.isAlive: disconnect closes the channels of a broken connection
 # before isConnected turns false, so that a channel that has just ended
 # could not tell a broken connection from a server that closed it.
@@ -141,6 +147,19 @@ PATCHES = [
         name = Util.str2byte(names[curve]);
       }
       key_size = curve == 2 ? 521 : (curve == 1 ? 384 : 256);
+"""),
+    ("KeyPairECDSA.java", """\
+      keyCopy = Arrays.copyOf(prv_array, prv_array.length);
+      ecdsa.setPrvKey(keyCopy);
+""", """\
+      // Changed for m3j: the private value at the size of the field, as
+      // setPrvKey takes the curve from its length; leading zero bytes may be
+      // missing, and a key of nistp384 would be taken as one of nistp256
+      String curveName = Util.byte2str(name);
+      int size = curveName.equals("nistp521") ? 66 : (curveName.equals("nistp384") ? 48 : 32);
+      keyCopy = new byte[Math.max(size, prv_array.length)];
+      System.arraycopy(prv_array, 0, keyCopy, keyCopy.length - prv_array.length, prv_array.length);
+      ecdsa.setPrvKey(keyCopy);
 """),
     ("KeyPairPKCS8.java", """\
         if (!contents[1].isOBJECT()) {

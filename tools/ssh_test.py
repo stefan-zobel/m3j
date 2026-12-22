@@ -27,8 +27,8 @@ The cases:
            "password:", which JSch answers itself) and keys made by ssh-keygen
            (Ed25519, ECDSA, RSA; OpenSSH, PEM and PKCS#8; with and without
            a passphrase) and ECDSA keys with explicit parameters of the
-           curve (made by openssl), from a file and as text, and the
-           failures
+           curve (made by openssl) or a private value shorter than the
+           field, from a file and as text, and the failures
   exec     exit status, signals, 10 MB through cat, standard output and
            error apart, limits, a broken connection, alerts, timeouts,
            many commands at the same time
@@ -656,6 +656,24 @@ def make_key(env, name, kind, fmt, passphrase):
     return path, asyncssh.read_public_key(str(path) + ".pub").public_data
 
 
+def short_ecdsa_key(env):
+    """A key of nistp384 whose private value is below 2**375: 47 bytes, the
+    first bit clear; its file in the format of OpenSSH."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    while True:
+        key = ec.generate_private_key(ec.SECP384R1())
+        if key.private_numbers().private_value < 1 << 375:
+            break
+    path = env.work / "keys" / "ecdsa_short_openssh_plain"
+    path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                                       serialization.NoEncryption()))
+    Path(str(path) + ".pub").write_bytes(
+        key.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH)
+        + b" " + path.name.encode() + b"\n")
+    return path
+
+
 def openssl(*args):
     r = subprocess.run([tool("openssl"), *args], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode:
@@ -687,6 +705,11 @@ def case_auth(env):
     openssl("pkcs8", "-topk8", "-nocrypt", "-in", str(made["ecdsa_explicit_PEM_plain"][0]), "-out", str(path))
     made[path.name] = (path, pub)
     keys.append((path.name, "ecdsa", "PKCS8", None))
+    # a key of nistp384 whose private value is shorter than the field (about
+    # one key in 500), in the format of OpenSSH, which drops the zero bytes
+    path = short_ecdsa_key(env)
+    made[path.name] = (path, asyncssh.read_public_key(str(path) + ".pub").public_data)
+    keys.append((path.name, "ecdsa", "openssh", None))
     accepted = [pub for _, pub in made.values()]
     port = env.server.start(auth={"keys": accepted})
     known = env.known(port, "known")
