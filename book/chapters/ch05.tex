@@ -196,8 +196,7 @@ procedures, and have no such restriction.
   \noindent \code|MakeCounter| returns \code|Next|, which would use the
   variable \code|count| after \code|MakeCounter| has returned.  The
   compiler warns that a nested procedure is not assignable, and assigning
-  one is a checked runtime error, which CM3 reports at the \code|RETURN|.
-  (m3j does not detect this error; the program must not rely on it.)  A
+  one is a checked runtime error, reported at the \code|RETURN|.  A
   counter that keeps its state is an object, the subject of a later
   chapter.
 \end{pitfall}

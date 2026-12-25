@@ -283,6 +283,7 @@ final class Procs {
                 return JType.PROC;
             }
             if (!p.external) {
+                u.linkedInterfaces.add(intf);
                 cb.invokedynamic(DynamicCallSiteDesc.of(Unit.bootstrap("call"), "$proc$" + Code.id(p.name),
                     MethodTypeDesc.of(iface), intf));
                 return JType.PROC;

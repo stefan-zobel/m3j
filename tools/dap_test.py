@@ -102,7 +102,6 @@ UNITS = ["Main", "Shapes", "IntStack"]
 EXPECTED_WARNINGS = [
     "warning: Open array passed by value.",
     "warning: potentially unhandled exception: Main.Oops",
-    "m3j: warning: no module of interface RT0 is compiled",
 ]
 
 

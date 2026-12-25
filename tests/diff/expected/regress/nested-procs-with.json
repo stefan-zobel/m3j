@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/diff/src/regress/nested-procs/src/Main.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "",
+  "stderr": "\n\n***\n*** runtime error:\n***    Illegal memory access\n***    pc = 0x7ff6244f13b0 = Param.Inner + 0x20 in ../src/Main.m3\n***\n\n",
+  "status": 3221225477
+ },
+ "stable": true
+}

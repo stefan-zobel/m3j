@@ -126,9 +126,9 @@ interface.
 \end{pitfall}
 
 A procedure of an interface that no module implements is an error of the
-program as a whole, not of a module.  CM3 detects it when it links the
-program and refuses to build it; m3j builds the program and stops it, with
-a Java error, when the procedure is called.
+program as a whole, not of a module.  Both compilers detect it when they
+link the program, report the procedure as ``exported, but not
+implemented'', and refuse to build the program.
 
 \section{Variables in interfaces and initialization}
 \label{sec-modules-init}

@@ -1227,6 +1227,9 @@ final class Code {
                 Loc.Arr r = freshArr(ProcType.result(Type.base(proc.signature)));
                 copyArr(a, r);
                 r.storage().load(cb);
+            } else if (result.kind == JType.Kind.PROC) {
+                // RETURN assigns: a nested procedure is a checked runtime error
+                procAssignValue(p.expr, result);
             } else {
                 exprAs(p.expr, result, true);
             }
@@ -1312,6 +1315,10 @@ final class Code {
             case RECORD -> {
                 expr(e);
                 copyRecord(t);
+            }
+            case PROC -> {
+                // the argument of RAISE is assigned (as with RETURN)
+                procAssignValue(e, jt);
             }
             default -> {
                 exprAs(e, jt, true);

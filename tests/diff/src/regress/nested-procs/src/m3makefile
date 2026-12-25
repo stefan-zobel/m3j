@@ -1,0 +1,5 @@
+% Nested procedures as values: assigning one is a checked runtime error,
+% also where the language assigns implicitly (RETURN, RAISE, WITH).
+import ("libm3")
+implementation ("Main")
+program ("nested-procs")

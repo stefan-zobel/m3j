@@ -195,7 +195,7 @@
  },
  {
   "output": {
-   "console": "--- building in JVM ---\n\nnew sources -> compiling debug.jar\n\"../src/Main.m3\", line 68: warning: Open array passed by value. (a)\n\"../src/Main.m3\", line 230: warning: potentially unhandled exception: Main.Oops\n2 warnings encountered\nm3j: warning: no module of interface RT0 is compiled (it is UNSAFE or missing): calling its procedures fails, its variables keep their initial values\n"
+   "console": "--- building in JVM ---\n\nnew sources -> compiling debug.jar\n\"../src/Main.m3\", line 68: warning: Open array passed by value. (a)\n\"../src/Main.m3\", line 230: warning: potentially unhandled exception: Main.Oops\n2 warnings encountered\n"
   }
  },
  {

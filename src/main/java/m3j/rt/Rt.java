@@ -358,6 +358,10 @@ public final class Rt {
         if (e instanceof m3.i.Java.Exception && e.arg != null) {
             sb.append("\n***    ").append(e.arg);
         }
+        if (e instanceof RuntimeError.E re && re.code == RuntimeError.BadMemoryReference && re.info != null) {
+            // the call of a procedure that no module implements
+            sb.append("\n***    ").append(re.info);
+        }
         sb.append("\n***\n\n");
         err.print(sb);
         err.flush();

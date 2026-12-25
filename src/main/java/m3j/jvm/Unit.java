@@ -64,6 +64,8 @@ final class Unit {
     final ClassDesc self;
     final String sourceFile;
     final List<String> unsupported = new ArrayList<>();
+    /** the interfaces whose procedures the unit calls or takes as values through the link table */
+    final Set<String> linkedInterfaces = new HashSet<>();
     final Frames frames;
     /** the description of the unit for a debugger */
     final DebugInfo debug;
@@ -552,6 +554,8 @@ final class Unit {
             Class<?> c = provided(intf);
             if (c != null) {
                 checkProvided(c, Code.id(p.name), Params.erased(Params.descriptor(p.signature)));
+            } else if (!p.external) {
+                linkedInterfaces.add(intf);
             }
         }
         Procs.invokeStatic(cb, p);

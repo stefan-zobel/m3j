@@ -87,10 +87,14 @@ public final class Compile {
     /**
      * What the linker needs to know of a unit. needsModule: an interface that declares procedures,
      * which a module implements; hasVariables: one that declares variables,
-     * which the interface initializes, and a module may set.
+     * which the interface initializes, and a module may set; procedures: the
+     * procedures of an interface that a module implements; implemented: the
+     * procedures of interfaces that a module implements, as INTF.NAME;
+     * linked: the interfaces whose procedures the unit calls or takes as values.
      */
     record UnitInfo(String name, boolean isInterface, ClassDesc cls, Set<String> imports,
-                    Set<String> exports, boolean needsModule, boolean hasVariables) {}
+                    Set<String> exports, boolean needsModule, boolean hasVariables,
+                    Set<String> procedures, Set<String> implemented, Set<String> linked) {}
 
     final FrontEnv env;
     final PrintStream err;
@@ -103,6 +107,12 @@ public final class Compile {
     final Set<Path> scanned = new HashSet<>();
     /** library modules, compiled if they can be (safe ones); others are skipped */
     final Set<Path> optional = new HashSet<>();
+    /**
+     * the interfaces exported by modules that were skipped (UNSAFE ones, and
+     * library modules that did not compile): the linker cannot tell which of
+     * their procedures are implemented
+     */
+    final Set<String> incomplete = new HashSet<>();
     /** the names of the files given, as given (the front end reports them so) */
     final Map<Path, String> names = new HashMap<>();
     boolean verbose;
@@ -259,6 +269,9 @@ public final class Compile {
             return 1;
         }
         c.link();
+        if (c.failed > 0) {
+            return 1;
+        }
         int bad = c.verify();
         if (bad > 0) {
             if (out != null) {
@@ -343,6 +356,9 @@ public final class Compile {
                 if (!ok && !trial) {
                     failed++;
                 }
+                if (!ok && trial && f.getFileName().toString().endsWith(".m3")) {
+                    incomplete.addAll(exportsOf(f));
+                }
             }
         } finally {
             M3Front.backEnd = null;
@@ -358,6 +374,9 @@ public final class Compile {
             if (!m.interface_ && !optional.contains(currentFile)) {
                 err.println("\"" + Host.filename + "\": UNSAFE modules are not supported");
                 failed++;
+            }
+            if (!m.interface_) {
+                incomplete.addAll(u.exports());
             }
             return;
         }
@@ -383,17 +402,30 @@ public final class Compile {
         // was found
         boolean needsModule = false;
         boolean hasVariables = false;
+        Set<String> procedures = new HashSet<>();
+        Set<String> implemented = new HashSet<>();
         if (m.interface_ && Unit.provided(u.name) == null) {
             for (m3j.front.Value.T v = m3j.front.Scope.toList(m.localScope); v != null; v = v.next) {
                 if (v instanceof m3j.front.Variable.T) {
                     hasVariables = true;
                 } else if (v instanceof m3j.front.Procedure.T p && !p.external) {
                     needsModule = true;
+                    if (!Java.isBound(p)) {
+                        procedures.add(Code.id(p.name));
+                    }
+                }
+            }
+        } else if (!m.interface_) {
+            // the procedures of the module that implement those of the interfaces it exports
+            for (m3j.front.Value.T v = m3j.front.Scope.toList(m.localScope); v != null; v = v.next) {
+                if (v instanceof m3j.front.Procedure.T p && p.intf_peer != null
+                        && m3j.front.Scope.toUnit(p.intf_peer) instanceof Module.T im) {
+                    implemented.add(Code.id(Module.name(im)) + "." + Code.id(p.intf_peer.name));
                 }
             }
         }
         UnitInfo info = new UnitInfo(u.name, u.isInterface, u.self, u.imports(), u.exports(), needsModule,
-                                     hasVariables);
+                                     hasVariables, procedures, implemented, Set.copyOf(u.linkedInterfaces));
         units.add(info);
         for (String i : info.imports()) {
             schedule(i);
@@ -699,12 +731,39 @@ public final class Compile {
                 }
             }
         }
+        // the interfaces whose procedures some unit calls or takes as values
+        Set<String> linked = new HashSet<>();
+        Set<String> implemented = new HashSet<>();
         for (UnitInfo u : units) {
-            if ((u.needsModule() || u.hasVariables() && moduleFound.contains(u.name()))
+            linked.addAll(u.linked());
+            implemented.addAll(u.implemented());
+        }
+        for (UnitInfo u : units) {
+            if ((u.needsModule() && linked.contains(u.name())
+                 || u.hasVariables() && moduleFound.contains(u.name()))
                 && !exporters.containsKey(u.name())) {
                 err.println("m3j: warning: no module of interface " + u.name() + " is compiled (it is UNSAFE"
                             + " or missing): calling its procedures fails, its variables keep their initial values");
             }
+        }
+        // as cm3's linker: a procedure of an interface that no module implements
+        List<String> missing = new ArrayList<>();
+        for (UnitInfo u : units) {
+            if (u.isInterface() && exporters.containsKey(u.name()) && !incomplete.contains(u.name())) {
+                for (String p : u.procedures()) {
+                    if (!implemented.contains(u.name() + "." + p)) {
+                        missing.add(u.name() + "." + p);
+                    }
+                }
+            }
+        }
+        if (!missing.isEmpty()) {
+            missing.sort(null);
+            for (String p : missing) {
+                err.println("m3j: " + p + ": is exported, but not implemented");
+            }
+            failed++;
+            return;
         }
         InitOrder io = new InitOrder(intfs, exporters);
         for (UnitInfo u : units) {

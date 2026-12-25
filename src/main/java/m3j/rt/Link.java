@@ -41,8 +41,31 @@ public final class Link {
                 // try the next exporter
             }
         }
-        throw new LinkageError("m3j: no module exports the procedure " + intf + "." + name
-                               + type.toMethodDescriptorString());
+        // no module implements it (its module was not compiled): calling it
+        // is a checked runtime error, as calling NIL
+        String what = intf + "." + name.substring(name.startsWith("$proc$") ? 6 : 0);
+        MethodHandle fail = MethodHandles.insertArguments(UNIMPLEMENTED, 0, what);
+        MethodHandle h = MethodHandles.foldArguments(
+            MethodHandles.throwException(type.returnType(), RuntimeException.class), fail);
+        return new ConstantCallSite(MethodHandles.dropArguments(h, 0, type.parameterList()));
+    }
+
+    private static final MethodHandle UNIMPLEMENTED;
+
+    static {
+        try {
+            UNIMPLEMENTED = MethodHandles.lookup().findStatic(Link.class, "unimplemented",
+                MethodType.methodType(RuntimeException.class, String.class));
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /** The error of a call of procedure what, which no module implements. */
+    private static RuntimeException unimplemented(String what) {
+        RuntimeException e = Rt.error(m3.i.RuntimeError.BadMemoryReference);
+        ((m3.i.RuntimeError.E) e).info = "procedure " + what + " is not implemented";
+        return e;
     }
 
     /**

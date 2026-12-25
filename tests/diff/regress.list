@@ -18,3 +18,8 @@ regress/rd-unget tests/diff/src/regress/rd-unget
 regress/tcp-reset tests/diff/src/regress/tcp-reset
 regress/subarray-once tests/diff/src/regress/subarray-once
 regress/regex-start tests/diff/src/regress/regex-start expected=hand-checked.txt
+regress/nested-procs tests/diff/src/regress/nested-procs
+regress/nested-procs-return tests/diff/src/regress/nested-procs return
+regress/nested-procs-raise tests/diff/src/regress/nested-procs raise
+regress/nested-procs-with tests/diff/src/regress/nested-procs with expected=with-hand-checked.txt
+regress/nested-procs-formal tests/diff/src/regress/nested-procs formal

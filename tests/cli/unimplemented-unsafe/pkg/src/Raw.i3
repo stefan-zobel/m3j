@@ -1,0 +1,5 @@
+INTERFACE Raw;
+
+PROCEDURE Peek (a: INTEGER): INTEGER;
+
+END Raw.

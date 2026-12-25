@@ -6,7 +6,6 @@ stubgen: Processing Test.T
 "<java>" -Xss64m -jar "<m3j>/stubgen.jar" -v2 -sno Test.U   -T.M3IMPTAB
 stubgen: Processing Test.U
 new sources -> compiling netobj.jar
-m3j: warning: no module of interface RT0 is compiled (it is UNSAFE or missing): calling its procedures fails, its variables keep their initial values
 exit 0
 $ exists nob/JVM/Test_T_v1.m3
 yes

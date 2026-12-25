@@ -1,6 +1,8 @@
+"Escape.m3", line 19: warning: Nested procedure not assignable at runtime (2.3.1). (Next)
+1 warning encountered
 ***
 *** runtime error:
 ***    An explicit or implicit NARROW() operation failed.
-***    file "../src/Escape.m3", line 19
+***    file "Escape.m3", line 19
 ***
 

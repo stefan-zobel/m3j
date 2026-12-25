@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/diff/src/regress/nested-procs/src/Main.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "assign: An explicit or implicit NARROW() operation failed.\nreturn: An explicit or implicit NARROW() operation failed.\nraise: An explicit or implicit NARROW() operation failed.\nformal: An explicit or implicit NARROW() operation failed.\nformal-return: An explicit or implicit NARROW() operation failed.\nparam 8\ntop 14\n",
+  "stderr": "",
+  "status": 0
+ },
+ "stable": true
+}

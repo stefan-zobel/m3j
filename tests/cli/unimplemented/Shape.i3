@@ -1,0 +1,6 @@
+INTERFACE Shape;
+
+PROCEDURE Area (w, h: INTEGER): INTEGER;
+PROCEDURE Perimeter (w, h: INTEGER): INTEGER;
+
+END Shape.
