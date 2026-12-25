@@ -1,0 +1,5 @@
+Ada: 555-0100, friend of Bob
+  and Bob is a friend of Ada: the cycle survived
+Bob: 555-0199, friend of Ada
+  and Ada is a friend of Bob: the cycle survived
+Eve: not in the book

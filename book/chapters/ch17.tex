@@ -1,0 +1,151 @@
+\chapter{m3j: Java and the Modern Libraries}
+\label{ch-m3j}
+
+The previous chapters described Modula-3 as both implementations accept
+it, with the library that both provide.  This chapter is about what m3j
+adds: interfaces that stand for Java classes, so that a Modula-3 program
+can use any library of the Java platform, and libraries for the tasks of
+today's programs, such as regular expressions, JSON, HTTP and
+cryptography, written in Modula-3 on top of the Java platform.  Programs
+that use them run only with m3j; the examples of this chapter are checked
+with m3j alone.
+
+\section{Interfaces for Java classes}
+\label{sec-m3j-java}
+\index{Java!classes}%
+\index{EXTERNAL@\texttt{<*EXTERNAL*>}}%
+
+An interface with the pragma \code|<*EXTERNAL "class":JAVA*>| in front of
+it stands for a Java class.  Its opaque type \code|T|, a subtype of
+\code|JavaObject.T|, is the class; its procedures are the constructors and
+methods of the class, with the object as the first parameter of an
+instance method:
+
+\unit{ch17/JArrayList.i3}
+
+\noindent \code|New| is a constructor, and the other procedures are methods
+of the same names.  The compiler looks the class and its members up when
+it compiles the interface, and reports a method that does not exist or
+whose types do not fit, at the declaration.  A single static method can
+be bound in an ordinary interface by naming the class and the method:
+
+\unit{ch17/JMath.i3}
+
+\noindent The types correspond in the obvious way: \code|LONGREAL| is
+\code|double|, \code|TEXT| is \code|String|, \code|REFANY| is
+\code|Object|, \code|BOOLEAN| is \code|boolean|, \code|INTEGER| is
+\code|long|, and the interface \code|Java| has types for the other Java
+types, such as \code|Java.Int| for \code|int|.  Arrays are passed as
+copies, and a procedure can be passed where Java expects an interface with
+a single method, such as \code|Runnable| or \code|Comparator|.
+
+\example{ch17/Interop}
+
+\index{Java!exceptions}%
+A Java exception that ends a call raises the Modula-3 exception
+\code|Java.Exception|, whose argument is the Java object of the exception;
+it need not be declared in raises sets.  Java exceptions that correspond to
+checked runtime errors, such as an index out of bounds or a
+\code|null| receiver, are those runtime errors instead.
+
+\index{m3jbind}%
+The tool m3jbind of m3j (\texttt{java -cp m3j.jar m3j.jvm.Bind}
+\emph{classes}) writes such interfaces for given classes, with all their
+public constructors, methods and constants, and names for overloaded
+methods.  An object type of Modula-3 can also have the type of a
+binding as its supertype; its objects are then objects of the Java class,
+whose methods the Modula-3 methods override.  The documentation of m3j
+describes the details.
+
+\section{The libraries of m3j}
+\label{sec-m3j-libraries}
+\index{m3j!libraries}%
+
+The libraries of m3j are packages that m3j finds by itself, like
+\code|libm3|; a program imports their interfaces, and an
+\texttt{m3makefile} imports the package.  Each is a Modula-3 interface in
+the style of the library of SRC, with exceptions in the raises sets and the
+specification in comments, built on the corresponding classes of the Java
+platform:
+
+\begin{center}
+\begin{tabular}{ll}
+\texttt{regexp} & \code|Regexp|: regular expressions in the syntax of Java \\
+\texttt{json} & \code|JsonWriter|, \code|JsonReader|: JSON as streams of
+pieces \\
+\texttt{xml} & \code|XmlReader|, \code|XmlWriter|: XML as streams of
+events \\
+\texttt{http} & clients and servers of HTTP, with cookies and forms \\
+\texttt{tls} & connections encrypted with TLS \\
+\texttt{ssh} & commands and file transfer over SSH \\
+\texttt{sql} & databases through JDBC \\
+\texttt{zip} & \code|Deflate|, \code|Zip|: compressed streams and ZIP
+archives \\
+\texttt{crypto} & digests, HMACs, encryption, signatures, UUIDs \\
+\texttt{encoding} & \code|Base64|, \code|Hex|, \code|Utf8|, \code|URI|,
+dates of RFC 3339 and 5322 \\
+\texttt{tcp}, \texttt{netobj} & connections of TCP, network objects
+\end{tabular}
+\end{center}
+
+\noindent The library \texttt{netobj} is the system of network objects of
+SRC, with which a program calls the methods of objects in another program
+as if they were local.  The library \texttt{patternmatching} of CM3 is
+there too.
+
+\index{Regexp@\texttt{Regexp}}%
+\code|Regexp.Compile| compiles a pattern; \code|Regexp.FullMatch| matches a
+whole text and \code|Regexp.Find| searches in one, and both return a
+\code|Regexp.Match|, or \code|NIL|, whose method \code|group (n)| returns
+the text of the group \code|n| of the pattern.  \code|Replace| and
+\code|Split| replace and split at the matches.  Since patterns that
+backtrack a lot can take exponential time, every search has a budget and
+raises \code|Regexp.TooComplex| when it exceeds it.
+
+\index{JsonWriter@\texttt{JsonWriter}}%
+\index{JsonReader@\texttt{JsonReader}}%
+\code|JsonWriter| writes a JSON document piece by piece: \code|object|
+and \code|array| open an object or an array, \code|end| closes it, and
+\code|text|, \code|int|, \code|real|, \code|bool| and \code|null| write
+values, each with an optional key.  \code|JsonReader| reads a document
+the same way: \code|peek| tells what comes next, \code|member| and
+\code|element| step through objects and arrays, and \code|text|, \code|int|
+and the others take values.  Neither builds a tree of the document in
+memory, so documents of any size can be processed.
+
+\index{Digest@\texttt{Digest}}%
+\code|Digest.Of (Digest.Algorithm.SHA256, t)| returns the SHA-256 digest
+of a text, as a text whose characters are its bytes; \code|Hex.Encode| and
+\code|Base64.Encode| turn such texts into printable ones.
+
+\section{Statistics of a web server}
+\label{sec-m3j-logstats}
+
+The program of this section reads the log of a web server, counts the
+requests by status and the bytes sent by path, and writes the result as a
+JSON document.  It reads the document back to check it, and writes the
+beginning of its SHA-256 digest:
+
+\example{ch17/LogStats}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch17/LogStats.in}
+
+\noindent The regular expression describes a line of the log: the address
+of the client, two fields that are not used, the time in brackets, the
+request in quotes with its method, path and protocol, the status, and the
+number of bytes, or a dash.  Its groups, numbered from 1 in the order of
+their opening parentheses, pick out the parts that the program needs.  The
+backslashes of the pattern are doubled, since a backslash in a text
+literal begins an escape.  \code|Regexp.FullMatch| returns \code|NIL| for
+the line that does not fit, which the program counts as malformed.
+
+The counts are kept in sorted tables, so that the JSON document lists the
+statuses and paths in order.  \code|ToJson| writes the document into a text
+writer, with an indentation of two blanks.  \code|SumOfStatus| reads it
+back with a \code|JsonReader|: it steps through the members of the
+outermost object, descends into \code|"status"|, and skips the values of
+the other members.  The exceptions of the libraries that cannot occur
+here, such as \code|Regexp.Error| for a valid pattern, are declared
+\code|<*FATAL*>|; those that report errors in the data are handled.

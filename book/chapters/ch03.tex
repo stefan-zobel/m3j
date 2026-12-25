@@ -1,0 +1,320 @@
+\chapter{Declarations}
+\label{ch-decls}
+
+Every name in a Modula-3 program, except the reserved ones, is introduced
+by a declaration.  This chapter describes the declarations of constants,
+types and variables, the rules that say where a name is visible, and how
+long a variable lives.  It also explains what it means for two types to be
+the same, which in Modula-3 is decided by their structure, not by their
+names.  Procedures, exceptions and the declarations of interfaces have
+chapters of their own.
+
+\section{Blocks and declarations}
+\label{sec-decls-blocks}
+\index{block}%
+\index{declaration}%
+
+Declarations stand at the beginning of a \term{block}.  A block is a
+sequence of declarations followed by \code|BEGIN|, a sequence of
+statements, and \code|END|.  The body of a module is a block, the body of a
+procedure is a block, and a block can also stand as a statement among
+other statements.  The declarations introduce names for
+
+\begin{itemize}
+\item constants, with \code|CONST|;
+\item types, with \code|TYPE|;
+\item variables, with \code|VAR|;
+\item procedures, with \code|PROCEDURE|;
+\item exceptions, with \code|EXCEPTION|, but only in modules and interfaces,
+  not in procedures;
+\item and the representation of opaque types, with \code|REVEAL|, also only
+  in modules and interfaces.
+\end{itemize}
+
+\noindent The keywords \code|CONST|, \code|TYPE|, \code|VAR| and
+\code|EXCEPTION| introduce a group of declarations of their kind, each
+ended by a semicolon; the groups can come in any order and as often as
+needed.
+
+\index{scope}%
+The \term{scope} of a name, the part of the program in which it can be
+used, is the whole block in which it is declared, including the
+declarations that come before it.  The order of declarations does not
+matter, except for the order in which variables are initialized:
+
+\example{ch03/Order}
+
+\noindent The constant \code|Area| uses \code|Width| and \code|Height|,
+which are declared after it, and the procedures \code|IsEven| and
+\code|IsOdd| call each other, although each of them comes before the other
+one in one of the calls.  A name may be declared at most once in a block.
+
+\begin{comparison}
+  In C, C++ and Pascal a name must be declared before its first use, so
+  that two procedures that call each other need a forward declaration (a
+  prototype in C).  Modula-3 needs none: like Java, which lets the methods
+  of a class call each other in any order, it reads all declarations of a
+  block before it checks their uses.
+\end{comparison}
+
+\section{Constants}
+\label{sec-decls-const}
+\index{CONST@\texttt{CONST}}%
+\index{constant}%
+
+A constant declaration gives a name to the value of a constant expression:
+
+\begin{lstlisting}
+CONST
+  Width = 20;
+  Limit: CARDINAL = 1000;
+  Greeting = "Hello";
+  Weekend = Day.Sat;
+  Squares = ARRAY [1 .. 5] OF INTEGER {1, 4, 9, 16, 25};
+\end{lstlisting}
+
+\noindent Without a type, the constant has the type of its value; with a
+type, as \code|Limit|, the value must be a member of the type.  The value
+must be a constant expression (Section~\ref{sec-basic-exprs}): literals,
+other constants, operators and some predeclared procedures.  Calls of
+procedures of one's own or of the library are not constant expressions:
+\code|CONST Pi = Math.Pi| is legal, because \code|Math.Pi| is a constant
+of the interface \code|Math|, but \code|CONST Root2 = Math.sqrt (2.0D0)| is
+an error.  Besides
+numbers, characters, Booleans and enumerations, constants can be texts,
+arrays and records, as \code|Squares| shows, and sets.
+
+A constant has no address and cannot be changed; using it is the same as
+writing its value.  Named constants make a program easier to read and to
+change; numbers in the statements, other than 0 and 1, are better given a
+name.
+
+\section{Variables}
+\label{sec-decls-var}
+\index{VAR@\texttt{VAR}}%
+\index{variable}%
+\index{initial value}%
+
+A variable declaration has a type, an initial value, or both:
+
+\begin{lstlisting}
+VAR
+  count: CARDINAL;
+  total := 0;
+  limit: CARDINAL := 100;
+  x, y: LONGREAL := 0.0D0;
+\end{lstlisting}
+
+\noindent Without a type, the variable has the type of its initial value:
+\code|total| is an \code|INTEGER|.  With both, the value must be assignable
+to the type.  Several variables can share one declaration, as \code|x| and
+\code|y|.
+
+\index{initialization}%
+The initial value is not part of the variable: it is assigned to it when
+the block begins to execute, as if the assignment were the first statement
+of the block.  A variable of a procedure is therefore initialized at every
+call, and the initial value can be any expression, also one that calls
+procedures or uses the parameters of the procedure.  The variables of a
+block are initialized in the order in which they are declared.
+
+\begin{pitfall}
+  When several variables share one initial value, the expression is
+  evaluated once for each of them:
+
+  \example{ch03/Twice}
+
+  \noindent \code|VAR a, b := Next ()| is short for
+  \code|VAR a := Next (); b := Next ()|.  For a literal or a constant this
+  makes no difference, but for a call it does.
+\end{pitfall}
+
+A variable without an initial value has an arbitrary value of its type
+until something is assigned to it.  The value is arbitrary, but it is a
+value of the type: an uninitialized \code|[1 .. 31]| holds a number from 1
+to 31, and an uninitialized reference is \code|NIL| or a valid reference.
+Reading an uninitialized variable is therefore not unsafe, only wrong.  It
+is good practice to give every variable an initial value, unless the
+statements that follow assign one on every path.
+
+\section{Types}
+\label{sec-decls-types}
+\index{TYPE@\texttt{TYPE}}%
+\index{type equality}%
+\index{structural equivalence}%
+
+A type declaration gives a name to a type:
+
+\begin{lstlisting}
+TYPE
+  Count = CARDINAL;
+  Day = {Mon, Tue, Wed, Thu, Fri, Sat, Sun};
+  Point = RECORD x, y: INTEGER END;
+\end{lstlisting}
+
+\noindent Wherever a type is needed, a type name or a type expression such
+as \code|[1 .. 31]| or \code|RECORD x, y: INTEGER END| can be written.  The
+name of a type is an abbreviation of its definition, and two types are the
+same if their definitions are the same when all names are replaced by what
+they stand for.  This is called \term{structural equivalence}.
+\code|Count| and \code|CARDINAL| are the same type, and so are two record
+types with the same fields of the same types, whatever their names.
+
+\begin{pitfall}
+  Two names for the same type do not make two types:
+
+  \example{ch03/Temperatures}
+
+  \noindent \code|Celsius| and \code|Fahrenheit| are both \code|REAL|, so the
+  compiler accepts a temperature in Fahrenheit where one in Celsius is
+  expected.  The names document the intent, but the compiler does not check
+  it.
+\end{pitfall}
+
+To make types that the compiler keeps apart, their structures must differ.
+Records with different field names are different types:
+
+\example{ch03/Distinct}
+
+\noindent \code|Fahrenheit {102.0}| is a \term{record constructor}, a value
+of the record type with the given fields.  The call of \code|ToFahrenheit|
+with a \code|Fahrenheit| is now an error.  For references and objects, the
+keyword \code|BRANDED| makes a type different from every other type, even
+one of the same structure; the chapters on references and objects explain
+it.
+
+\begin{comparison}
+  Pascal, Modula-2, C (for structures), Java and C\# use name equivalence:
+  two types are the same only if they have the same name, or one is
+  declared as the other.  In Modula-3 a \code|TYPE| declaration is like a
+  \texttt{typedef} in C or a type alias in Rust or Go
+  (\texttt{type A = B}), never like a new \texttt{struct} or class.
+  Structural equivalence allows two modules that know nothing of each
+  other to exchange values of a type that they both write as
+  \code|ARRAY OF CHAR| or \code|RECORD x, y: INTEGER END|, without a common
+  interface that declares it.
+\end{comparison}
+
+\section{Subtypes and assignment}
+\label{sec-decls-assign}
+\index{subtype}%
+\index{assignable}%
+
+Besides equality, types have a \term{subtype} relation: a type \code|T| is a
+subtype of \code|U| if every value of \code|T| is also a value of \code|U|.
+For ordinal types, \code|[1 .. 31]| is a subtype of \code|INTEGER|, and
+\code|[Day.Mon .. Day.Fri]| a subtype of \code|Day|; the chapters on
+references and objects add the subtypes of those types.
+
+An assignment \code|v := e| requires that the type of \code|e| be
+\term{assignable} to the type of \code|v|.  For most types this means that
+it is a subtype; for ordinal types it is enough that the two types have a
+value in common, and the program checks the value when the assignment
+happens.  So an \code|INTEGER| can be assigned to a \code|[1 .. 31]|, and a
+\code|[0 .. 9]| to a \code|[5 .. 20]|; if the value is outside the range,
+that is a checked runtime error (Section~\ref{sec-basic-subranges}).  If the
+compiler can see that a value never fits, as in \code|day := 40| for a
+\code|[1 .. 31]|, it warns, and the program stops when it executes the
+assignment.  The same rules apply to the passing of arguments to
+parameters, to the values that a procedure returns, and to initial values.
+
+\section{Scope and nested blocks}
+\label{sec-decls-scope}
+\index{scope!nested}%
+\index{block statement}%
+
+Blocks nest: a procedure is declared in a module, a block statement can
+stand in a procedure, and the body of a procedure can contain other
+procedures.  A name declared in an outer block is visible in the inner
+ones, unless an inner block declares the same name again, which then
+\emph{hides} the outer one for the inner block:
+
+\example{ch03/Blocks}
+
+\noindent The block statement in \code|P| begins with its declarations
+and has no keyword of its own; \code|VAR n := 3; BEGIN ... END| is a
+statement like any other.  \code|FOR| and \code|WITH| declare their own
+names too, whose scope is the body of the statement: the \code|n| of the
+\code|FOR| in the body of the module hides the variable \code|n| of the
+module, which keeps its value.
+
+A block statement is useful to declare a variable where it is needed, as
+\code|InWords| does in the larger example at the end of this chapter.
+Hiding a name, on the other hand, makes a program harder to read; the
+example shows the rules, not good style.
+
+\section{The lifetime of variables}
+\label{sec-decls-lifetime}
+\index{lifetime}%
+\index{variable!global}%
+\index{variable!local}%
+
+The variables of a module exist as long as the program runs.  They are
+initialized when the module is initialized, before its body runs.  The
+variables of a procedure exist only during a call: every call has its own
+set of them, initialized when the call begins and gone when it returns.
+A recursive procedure therefore has one set of variables for each call
+that is active.
+
+\example{ch03/Lifetime}
+
+\noindent Modula-3 has no static variables of a procedure, like those of C
+that keep their values between calls; a value that must survive a call is
+kept in a variable of the module, as \code|total| is.  The variables of a
+module are private to it unless an interface declares them, so this is not
+the same as a global variable of C, which is visible in the whole
+program.
+
+\section{Recursive declarations}
+\label{sec-decls-recursive}
+\index{recursive declaration}%
+
+Since the scope of a name is the whole block, a declaration can refer to
+itself, directly or through other declarations.  Procedures can be
+recursive without restriction, as \code|IsEven| and \code|IsOdd| are.  A
+type can refer to itself only through a reference or an object type:
+
+\begin{lstlisting}
+TYPE List = REF RECORD head: INTEGER; tail: List END;
+\end{lstlisting}
+
+\noindent declares a list whose elements refer to the next element.  A
+record that contained itself directly, without the \code|REF|, would be
+infinite, and is an error.  Constants and initial values cannot be
+recursive, since their values must be computed: \code|CONST A = B; B = A|
+is an error.
+
+\section{Numbers in words}
+\label{sec-decls-words}
+
+The program of this section writes numbers in English words, as they are
+written on checks.  It uses constants for the names of the numbers,
+subrange types for the numbers that its procedures accept, and a block
+statement:
+
+\example{ch03/Words}
+
+\noindent The constants \code|SmallNames|, \code|DecadeNames| and
+\code|ScaleNames| are arrays of texts.  Their index types are subranges, so
+\code|DecadeNames| has the indexes 2 to 9 and \code|DecadeNames[n DIV 10]|
+is the name of the tens of \code|n| for any \code|n| from 20 to 99 without
+any arithmetic on the index.  \code|Examples| is an array constant whose
+length is the number of its elements; \code|FIRST (Examples)| and
+\code|LAST (Examples)| are its first and last index.
+
+\code|Below1000| accepts only the numbers from 1 to 999, which its
+parameter type says.  Its variables are initialized from the parameter:
+\code|hundreds| and \code|rest| are \code|INTEGER|, computed when the
+procedure is called.
+
+\code|InWords| takes the number apart into groups of three digits, from
+the right, and puts the words for each group, followed by its scale
+(\texttt{thousand}, \texttt{million}, \ldots), in front of the words of the
+groups to its right.  The type of its parameter, \code|Number|, leaves out
+the smallest integer, \code|FIRST (INTEGER)|: its negation does not fit
+into an \code|INTEGER|, so \code|InWords (-n)| would overflow, wrap around
+and call itself forever.  With the subrange type, a call with
+\code|FIRST (INTEGER)| stops at once with a checked runtime error.  The
+block statement in the loop declares \code|words| where it is needed, for
+one group.  \code|Text.Length (result) > 0| tests whether \code|result| is
+empty; the chapter on texts explains why \code|result # ""| would be wrong.

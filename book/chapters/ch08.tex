@@ -1,0 +1,257 @@
+\chapter{References}
+\label{ch-refs}
+
+The values of the previous chapters live in variables: they come into
+existence when their block is entered and disappear when it is left, and
+their size is fixed by their type.  References allow a program to allocate
+values whose number and lifetime it decides when it runs: records that are
+linked into lists and trees, and arrays whose size is computed.  This
+chapter describes references, allocation with \code|NEW|, the garbage
+collector that reclaims what is no longer used, and the type
+\code|REFANY| with the operations that find out the type of a reference at
+run time.
+
+\section{References and NEW}
+\label{sec-refs-new}
+\index{reference}%
+\index{REF@\texttt{REF}}%
+\index{NEW@\texttt{NEW}}%
+\index{^@\texttt{\^}}%
+
+A reference type \code|REF T| holds references to values of type \code|T|,
+which live on the \term{heap}, a part of memory that does not belong to any
+block.  \code|NEW (REF T)| allocates a new value of type \code|T| on the heap
+and returns a reference to it.  If \code|r| is a reference,
+\code|r^| is the value it refers to, its \term{referent}, which can be read
+and assigned like a variable.  The constant \code|NIL| is a reference that
+refers to nothing; it is a value of every reference type.
+
+\example{ch08/Refs}
+
+\noindent For a reference to a record, \code|NEW| can give values to the
+fields, as in \code|NEW (PointRef, x := 3, y := 4)|; fields that are not
+given get their default values.  The fields of a referenced record are
+selected as \code|p^.x|, or, shorter, as \code|p.x|: Modula-3 dereferences
+a reference to a record implicitly when a field is selected, and a
+reference to an array when it is indexed.
+
+The program shows the difference between a reference and its referent.
+\code|m := n| copies a reference, so \code|m| and \code|n| refer to the same
+integer, and changing \code|m^| changes \code|n^|.  \code|q^ := p^| copies a
+record from one referent into the other; the two references stay
+different.  \code|=| on references compares the references, not the
+referents: \code|p = q| is \code|FALSE| after the copy, but
+\code|p^ = copy| compares two records and is \code|TRUE|.
+
+\begin{pitfall}
+  Dereferencing \code|NIL|, explicitly with \code|^| or implicitly by
+  selecting a field or an element, is a checked runtime error:
+
+  \example{ch08/NilRef}
+
+  \noindent \code|list.next.next| is the \code|next| of the second node,
+  which \code|NEW| left \code|NIL|.  The message of CM3, which m3j copies,
+  speaks of an illegal memory location, since CM3 detects the error when
+  the hardware refuses the access.
+\end{pitfall}
+
+\section{Garbage collection}
+\label{sec-refs-gc}
+\index{garbage collection}%
+\index{DISPOSE@\texttt{DISPOSE}}%
+
+A program allocates with \code|NEW| but never frees: when no variable,
+record or array that the program can still reach refers to a value on the
+heap, the \term{garbage collector} reclaims its memory.  In the program
+above, the record to which \code|q| referred first is garbage after
+\code|q := p|.  The program cannot free memory explicitly, so it can neither
+free a value twice nor use a value after it was freed: these errors of C
+and C++ do not exist in safe Modula-3.  (\code|DISPOSE| frees a value
+explicitly, but only in unsafe modules.)
+
+Garbage collection makes references cheap to use and data structures easy
+to share.  A program still has to drop the references it no longer needs,
+by setting them to \code|NIL| or letting their variables go out of scope;
+a reference that is kept by mistake, in a table for example, keeps its
+referent and everything that the referent refers to.
+
+\begin{implnote}
+  CM3 has a garbage collector of its own.  m3j translates references into
+  references of the Java virtual machine and uses its garbage collector.
+\end{implnote}
+
+\section{Arrays of computed size}
+\label{sec-refs-arrays}
+\index{array!allocated}%
+\index{REF ARRAY OF@\texttt{REF ARRAY OF}}%
+
+The size of an array variable is fixed by its type.  A reference to an
+open array, \code|REF ARRAY OF T|, refers to an array whose size is given
+when it is allocated: \code|NEW (REF ARRAY OF INTEGER, n)| allocates an
+array of \code|n| integers.  Its referent \code|a^| is an open array, with
+the indexes 0 to \code|NUMBER (a^) - 1|, which can be passed to an open
+array parameter; \code|a[i]| is short for \code|a^[i]|.  An array of arrays
+is allocated with one size for each dimension:
+\code|NEW (REF ARRAY OF ARRAY OF INTEGER, rows, columns)|.
+
+An allocated array cannot change its size.  An array that must grow is
+replaced by a larger one, into which the elements are copied.  Doubling the
+size each time keeps the cost of the copies small in total:
+
+\example{ch08/Growing}
+
+\noindent \code|SUBARRAY (bigger^, 0, count) := primes^| assigns the old
+array to the first part of the new one, which has the same size; the
+assignment copies all elements at once.  The old array becomes garbage.
+The library has a generic sequence type that grows by itself, which the
+chapter on generics describes; for an array of \code|TEXT|, it is
+\code|TextSeq.T|.
+
+\section{Lists and trees}
+\label{sec-refs-lists}
+\index{list}%
+\index{recursive type}%
+
+A record that contains a reference to its own type is the building block of
+linked data structures.  The declaration
+
+\begin{lstlisting}
+TYPE List = REF RECORD head: INTEGER; tail: List END;
+\end{lstlisting}
+
+\noindent is recursive, which is allowed because the record contains only a
+reference to a record, not the record itself
+(Section~\ref{sec-decls-recursive}).  A list is \code|NIL|, the empty list,
+or a reference to a record with the first element and the rest of the list:
+
+\example{ch08/Lists}
+
+\noindent \code|Cons| puts an element in front of a list; the name comes
+from Lisp.  \code|Length| is recursive, as the definition of a list is.
+\code|Reverse| reverses the list in place: it takes the nodes off the list
+one by one and puts them in front of the result, changing their
+\code|tail| fields.  It saves the rest of the list in a variable
+\code|next| before it changes \code|l.tail|; a \code|WITH| would not do,
+since \code|WITH next = l.tail| names the field, which changes with the
+next statement (Section~\ref{sec-stmts-with}).
+
+\section{REFANY and the types of references}
+\label{sec-refs-refany}
+\index{REFANY@\texttt{REFANY}}%
+\index{NULL@\texttt{NULL}}%
+\index{allocated type}%
+
+Every reference that \code|NEW| returns records the type with which it was
+allocated, its \term{allocated type}.  The type \code|REFANY| contains all
+these references, whatever their type; every reference type, including
+\code|TEXT|, is a subtype of \code|REFANY|.  A reference of any type can be
+assigned to a \code|REFANY| variable, and a \code|REFANY| can be assigned to
+a variable of a more specific type when its allocated type fits.  The type
+\code|NULL| contains only \code|NIL|.
+
+\index{NARROW@\texttt{NARROW}}%
+\index{ISTYPE@\texttt{ISTYPE}}%
+\index{TYPECASE@\texttt{TYPECASE}}%
+Three operations look at the allocated type:
+
+\begin{itemize}
+\item \code|ISTYPE (x, T)| tells whether the reference \code|x| is a
+  member of the type \code|T|;
+\item \code|NARROW (x, T)| returns \code|x| as a value of type \code|T|;
+  it is a checked runtime error if \code|x| is not a member of \code|T|;
+\item the statement \code|TYPECASE| executes the branch for the first type
+  of which its reference is a member, and can bind the reference, with that
+  type, to a name.
+\end{itemize}
+
+\example{ch08/Things}
+
+\noindent The branch \code|IntRef (i) => ...| is taken when \code|x| is an
+\code|IntRef|, and in it \code|i| is \code|x| as an \code|IntRef|, so
+that \code|i^| is an integer.  The types of the branches are tried in their
+order.  \code|NIL| is a member of every reference type, so the branch for
+\code|NULL| must come first, or \code|NIL| would be taken for an
+\code|IntRef|; for the same reason, the loop at the end tests
+\code|things[i] # NIL| besides \code|ISTYPE|.  An \code|ELSE| branch takes
+all references that no other branch takes; without one, such a reference
+is a checked runtime error, as in \code|CASE|.
+
+An assignment of a \code|REFANY| to a more specific type is an implicit
+\code|NARROW|, and fails as the explicit one does:
+
+\example{ch08/Narrow}
+
+\begin{comparison}
+  \code|REFANY| corresponds to \texttt{Object} in Java and \texttt{object}
+  in C\#, \code|ISTYPE| to \texttt{instanceof}, \code|NARROW| to a cast, and
+  \code|TYPECASE| to Java's \texttt{switch} with type patterns.  Integers
+  and other non-reference values are not members of \code|REFANY|; a
+  program that stores them as \code|REFANY| wraps them in a reference, as
+  \code|Int| and \code|Real| do, like the boxing of Java.
+\end{comparison}
+
+\section{Branded references}
+\label{sec-refs-branded}
+\index{BRANDED@\texttt{BRANDED}}%
+\index{brand}%
+
+By structural equivalence, two reference types \code|REF T| are the same
+when their referent types are.  Sometimes that is not wanted: a reference
+type that an interface uses as a handle for its own data should not be the
+same as some other \code|REF RECORD| of a client that happens to have the
+same fields.  The keyword \code|BRANDED| makes a reference type distinct
+from every other type:
+
+\begin{lstlisting}
+TYPE
+  Handle = BRANDED REF RECORD id: INTEGER END;
+  Key = BRANDED "Key" REF RECORD id: INTEGER END;
+\end{lstlisting}
+
+\noindent \code|Handle| and \code|Key| are different types, and neither is
+the same as \code|REF RECORD id: INTEGER END|.  A brand can be given
+explicitly as a text constant, as for \code|Key|; it must then be unique in
+the whole program.  Without one, the compiler invents a unique brand.
+Object types can be branded too, and opaque types must be; the chapters on
+objects and opaque types come back to brands.
+
+\section{Counting words}
+\label{sec-refs-wordfreq}
+
+The program of this section counts how often each word occurs in its input.
+It stores the words in a binary search tree, whose nodes are records on the
+heap, and then copies the nodes into an allocated array to sort them by
+their counts:
+
+\example{ch08/WordFreq}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch08/WordFreq.in}
+
+\noindent The type \code|Tree| is a reference to a \code|Node|, whose fields
+\code|left| and \code|right| are \code|Tree|s again; the two declarations
+refer to each other, which is allowed because declarations can be in any
+order.  The fields \code|count|, \code|left| and \code|right| have defaults,
+so that \code|NEW (Tree, word := word)| makes a complete leaf.
+
+\code|Count| takes the tree as a \code|VAR| parameter.  When it reaches an
+empty subtree, it assigns the new node to the parameter, and since the
+parameter is the field \code|left| or \code|right| of the parent, or the
+variable \code|root|, this links the node into the tree.  A
+\code|CASE| on the result of \code|Text.Compare| chooses the subtree; it
+covers all three results, so it needs no \code|ELSE|.
+
+\code|CountWords| collects the letters of each word in a text writer, in
+small letters, and \code|TextWr.ToText| returns the word and empties the
+writer for the next one.  The main program reads its input line by line
+with \code|IO.GetLine|, as the program \code|Wc| in the first chapter did.
+
+When all words are counted, the program knows how many different words
+there are, and allocates an array of exactly that size.  \code|Collect|
+fills it by an in-order traversal of the tree, which visits the nodes in
+alphabetical order, as the first line of the output shows.  The array holds
+references to the nodes, not copies, so sorting it moves only references.
+\code|SortByCount| sorts by insertion, which keeps the alphabetical order
+among words with the same count: the words that occur three times are in
+alphabetical order.

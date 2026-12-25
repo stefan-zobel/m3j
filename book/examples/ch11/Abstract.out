@@ -1,0 +1,9 @@
+Woof
+
+
+***
+*** runtime error:
+***    A NIL-valued method was invoked.
+***    file "Abstract.m3", line 22
+***
+

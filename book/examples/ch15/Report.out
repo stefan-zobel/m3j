@@ -1,0 +1,11 @@
+Sales.csv, line 8: not a number, skipped
+sales by region
+  East        347.00
+  North        49.90
+  South        79.70
+  West        188.50
+sales by product
+  gadget      172.10
+  gizmo       298.00
+  widget      195.00
+total         665.10

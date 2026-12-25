@@ -1,0 +1,6 @@
+A generic interface is an interface with parameters,
+and a generic module is a module with parameters.
+The parameters are interfaces, and an instance
+names the interfaces that it passes as arguments:
+an instance of a generic interface is an interface,
+and an instance of a generic module is a module.

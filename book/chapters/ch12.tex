@@ -1,0 +1,225 @@
+\chapter{Opaque Types and Revelations}
+\label{ch-opaque}
+
+The interface \code|Gregorian| of Chapter~\ref{ch-modules} declared its
+record type in the open, so that any client could make an invalid date
+without calling \code|New|.  An \term{opaque type} solves this: the
+interface declares only that the type exists, and the module that
+implements it \term{reveals} what it is.  Combined with objects, opaque
+types let an interface show some methods to every client and the fields
+and other details only to the modules that need them.  This chapter
+describes opaque types, complete and partial revelations, and the patterns
+in which the library uses them.
+
+\section{Opaque types}
+\label{sec-opaque-types}
+\index{opaque type}%
+\index{<:@\texttt{<:}}%
+
+An opaque type is declared with \code|<:| instead of \code|=|:
+
+\begin{lstlisting}
+TYPE T <: REFANY;
+\end{lstlisting}
+
+\noindent This says that \code|T| is some reference type, without saying
+which.  A client of the interface can declare variables of type \code|T|,
+pass them around, compare them, assign \code|NIL| to them and pass them to
+the procedures of the interface, but it cannot dereference them, select
+fields or allocate them with \code|NEW|, since it does not know what they
+refer to.  The type after \code|<:| can be \code|REFANY|, \code|ROOT| or any
+other reference or object type, which the opaque type is then known to be
+a subtype of.
+
+\unit{ch12/IntStack.i3}
+
+\noindent The interface describes stacks entirely by their procedures.  How
+a stack stores its elements is the business of the module.
+
+\section{Revelations}
+\label{sec-opaque-reveal}
+\index{revelation}%
+\index{REVEAL@\texttt{REVEAL}}%
+
+A \term{revelation} tells what an opaque type is.  The module that
+implements the interface gives the \term{complete revelation}:
+
+\unit{ch12/IntStack.m3}
+
+\noindent \code|REVEAL T = ...| says that \code|T| is a reference to the
+record with the fields \code|elements| and \code|size|.  The type in a
+complete revelation must be a branded reference or object type
+(Section~\ref{sec-refs-branded}), so that it is different from every other
+type, and a program must contain exactly one complete revelation for each
+opaque type.  In the scope of the revelation, here the module
+\code|IntStack|, \code|T| is that type, and the procedures use its fields
+as for any reference to a record.  The stack grows by doubling, as the
+array of primes did in Section~\ref{sec-refs-arrays}.
+
+\example{ch12/Postfix}
+
+\noindent The client evaluates expressions in postfix notation, in which
+an operator follows its operands: \code|3 4 + 2 *| is $(3+4) \cdot 2$.  It
+uses the stacks only through the interface.  In the block for an operator,
+\code|b| is popped before \code|a|, since the variables of a block are
+initialized in their order; the right operand is on top of the stack.  The
+procedure \code|Evaluate| turns the exception \code|IntStack.Empty| of a
+missing operand into its own exception \code|Bad|.
+
+\begin{pitfall}
+  Outside the scope of the revelation, the representation is not
+  accessible, also when the client knows it:
+
+  \example{ch12/Peek}
+
+  \noindent This is the point of an opaque type: the module can change the
+  representation of stacks, say to a linked list, and no client is affected
+  or has to be compiled again.
+\end{pitfall}
+
+\begin{comparison}
+  An opaque reference type corresponds to an incomplete \texttt{struct}
+  type in C, declared as \texttt{struct stack;} in a header and defined only
+  in the implementation file, so that clients can handle only pointers to
+  it.  In Modula-3 the compiler checks the use, and the garbage collector
+  frees the stacks.  In Java the corresponding tool is a class with private
+  fields.
+\end{comparison}
+
+\section{Opaque object types}
+\label{sec-opaque-objects}
+\index{opaque type!object}%
+\index{Public@\texttt{Public} (convention)}%
+
+An opaque type that is a subtype of an object type has the methods of
+that object type.  This gives the most common pattern of Modula-3
+interfaces: the interface declares an object type \code|Public| with the
+methods that clients may call, and an opaque type \code|T| that is a
+subtype of it.
+
+\unit{ch12/Account.i3}
+
+\noindent Clients can allocate accounts with \code|NEW (Account.T)|, which
+the interface allows because \code|T| is known to be an object type, call
+the methods of \code|Public|, and declare subtypes of \code|Account.T|.
+They cannot see any field: the balance is only accessible through the
+methods \code|deposit|, \code|withdraw| and \code|balance|.  The method
+\code|init| returns an \code|Account.T|, so that
+\code|NEW (Account.T).init ("Ada")| is an account.
+
+The module reveals the type as a branded subtype of \code|Public| with
+fields, and gives the procedures of the methods in its
+\code|OVERRIDES|.  In the account example, the fields come from a second
+interface, as the next section explains.
+
+\section{Partial revelations}
+\label{sec-opaque-partial}
+\index{revelation!partial}%
+
+The implementation of a subtype in another module sometimes needs to see
+more of its supertype than an ordinary client.  A \term{partial
+revelation}, \code|REVEAL T <: U|, reveals a supertype of an opaque type
+without revealing the type itself.  It is usually put into a separate
+interface, which only the modules that need it import:
+
+\unit{ch12/AccountRep.i3}
+
+\noindent A module that imports \code|AccountRep| knows that every
+\code|Account.T| is a \code|Private|, and can use the fields \code|name| and
+\code|cents|; a module that imports only \code|Account| cannot.  A program
+can contain any number of partial revelations for an opaque type, and they
+must be consistent: the types revealed as supertypes must form a chain of
+subtypes, and they must all be supertypes of the type of the complete
+revelation.  The module \code|Account| builds its complete revelation on
+\code|Private|:
+
+\unit{ch12/Account.m3}
+
+\noindent The subtype \code|Savings.T| adds interest and charges a fee for
+each withdrawal.  Its interface is a client of \code|Account| like any
+other; its module imports \code|AccountRep| to add interest to the field
+\code|cents| directly:
+
+\unit{ch12/Savings.i3}
+
+\unit{ch12/Savings.m3}
+
+\noindent \code|Withdraw| overrides the method of \code|Account.T| and
+calls it with the fee added, through \code|Account.T.withdraw|, as in
+Section~\ref{sec-objects-subtypes}.  The client uses both kinds of accounts
+through \code|Account.T|:
+
+\example{ch12/Bank}
+
+\noindent The library uses this pattern for its central types.  The
+interface \code|Rd| declares the readers that clients use; \code|RdClass|
+reveals their buffers and the methods that a new kind of reader must
+implement; and each kind of reader, such as \code|FileRd| or
+\code|TextRd|, imports \code|RdClass| to implement them.  The interfaces
+\code|Wr| and \code|WrClass| do the same for writers.  The name of such an
+interface usually ends in \code|Class| or \code|Rep|.
+
+\section{The result of init}
+\label{sec-opaque-init}
+\index{init@\texttt{init} method!result type}%
+
+An \code|init| method that returns its object has one weakness: its result
+type is the type that declares it.  \code|NEW (Savings.T).init ("Bob")|
+calls the \code|init| of \code|Account.T|, whose result is an
+\code|Account.T|, so the expression cannot be assigned to a
+\code|Savings.T| variable, and a variable initialized with it is an
+\code|Account.T| on which \code|addInterest| cannot be called.  There are
+two remedies: the program \code|Bank| narrows the result,
+
+\begin{lstlisting}
+savings := NARROW (NEW (Savings.T).init ("Bob"), Savings.T);
+\end{lstlisting}
+
+\noindent which is checked at run time and cannot fail here; or the
+program allocates into a variable of the subtype first and calls
+\code|init| as a statement, \code|EVAL s.init (...)|, as the example below
+does.  A subtype can also declare an \code|init| method of its own with
+its own result type, which hides the inherited one
+(Section~\ref{sec-objects-subtypes}); its procedure then calls the
+\code|init| of the supertype through the supertype's name.
+
+\section{A priority queue}
+\label{sec-opaque-pqueue}
+
+The interface of this section declares priority queues as an opaque object
+type.  The specification of each method is a comment after it, which says
+what the method does in terms of the items and their priorities:
+
+\unit{ch12/PQueue.i3}
+
+\noindent The module implements the queue as a binary heap, an array in
+which each entry has a smaller priority than the entries below it, so that
+the smallest one is always at the top:
+
+\unit{ch12/PQueue.m3}
+
+\noindent \code|Insert| puts the new entry at the end of the array and moves
+it up past every parent that is greater; \code|DeleteMin| takes the top,
+moves the last entry to the top, and moves it down past every child that
+is smaller.  Both take time proportional to the logarithm of the number of
+entries.  The array grows by doubling.  The field \code|serial| numbers the
+insertions, so that entries with equal priorities come out in the order in
+which they came in, as the interface promises; a heap alone does not keep
+that order.  \code|DeleteMin| clears the item of the entry it vacates, so
+that the queue does not keep a reference to an item it no longer holds,
+which would keep the item from being collected (Section~\ref{sec-refs-gc}).
+The record type \code|Entry| and the procedures \code|Less| and \code|Swap|
+are private to the module.
+
+The client stores tasks as items, and defines a subtype of the queue that
+records the largest size the queue reached.  Its procedure
+\code|CountingInsert| calls the \code|insert| method of \code|PQueue.T|,
+then updates its own field.  The subtype needs no access to the fields of
+the queue, and the client does not import anything but \code|PQueue|:
+
+\example{ch12/Scheduler}
+
+\noindent The items are \code|REFANY|, so the client narrows the result of
+\code|deleteMin| to a \code|Task|.  Since the queue holds only tasks, the
+\code|NARROW| cannot fail.  A generic interface, the subject of the next
+chapter, would give a queue of tasks whose items need no narrowing.

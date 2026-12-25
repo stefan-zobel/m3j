@@ -15,6 +15,9 @@
 # releases (dist.sh)
 /dist/
 
+# the PDF and HTML of the book and their intermediate files (book/build.sh)
+/book/build/
+
 # programs built with cm3 to record expected outputs (tools/fpdump,
 # tools/middump)
 /tools/*/AMD64_NT/

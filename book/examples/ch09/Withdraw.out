@@ -1,0 +1,4 @@
+withdrew 30, balance 70
+cannot withdraw 100: 30 missing
+withdrew 70, balance 0
+the account is frozen

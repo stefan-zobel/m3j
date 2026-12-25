@@ -11,7 +11,7 @@ GROUP is one of
   backend   m3tests (p0-p2, r0, the compile tests c0 and c1), split_test,
             lvt_test, cli_test, dump_test fingerprint and middle
   programs  diff_test: test programs, examples and Rosetta Code against
-            the results of cm3
+            the results of cm3; book_test: the examples of the book
   tools     programs compiled by m3j: m3front_test, stubgen_test,
             bundle_test, build_test (quake, cases), bind_test, lsp_test,
             dap_test
@@ -66,6 +66,7 @@ GROUPS = {
     ],
     "programs": [
         ("diff", tool("diff_test.py")),
+        ("book", tool("book_test.py")),
     ],
     "tools": [
         ("m3front", tool("m3front_test.py")),

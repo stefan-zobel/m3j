@@ -1,0 +1,124 @@
+\chapter{Tools}
+\label{app-tools}
+
+This appendix describes the commands of the two implementations that the
+book uses, and the statements of the \texttt{m3makefile} that describe a
+package.  The documentation of each implementation describes the rest.
+
+\section{The command m3j}
+\label{app-tools-m3j}
+\index{m3j (command)}%
+
+The command \texttt{m3j} in the directory \texttt{bin} of a release of m3j
+compiles a program:
+
+\begin{lstlisting}[style=shell]
+m3j [OPTION]... FILE...
+\end{lstlisting}
+
+\noindent The files are the interfaces and modules of the program, one of
+which exports \code|Main|.  The compiler finds the interfaces of the
+library, and of the generic units, by itself.  The options are:
+
+\begin{center}
+\begin{tabular}{ll}
+\texttt{-run} \emph{args} & run the program, with the arguments that follow \\
+\texttt{-d} \emph{file}\texttt{.jar} & write the program to a jar file \\
+\texttt{-d} \emph{dir} & write its classes to a directory \\
+\texttt{-I} \emph{dir} & add a directory with sources \\
+\texttt{-pkg} \emph{dir} & add a package, of m3build or of CM3 \\
+\texttt{-cp} \emph{path} & the class path for bindings of Java classes \\
+\texttt{-cm3} \emph{dir} & add the packages of an installation of CM3 \\
+\texttt{-version} & the version of m3j
+\end{tabular}
+\end{center}
+
+\noindent A program written to a jar runs with the runtime of m3j:
+
+\begin{lstlisting}[style=shell]
+java -cp m3j-runtime.jar:prog.jar m3.Main
+\end{lstlisting}
+
+\noindent (with \texttt{;} instead of \texttt{:} on Windows).  Compilation prints the errors and warnings of
+the program, each with its file and line, and the program is not written
+if there is an error.
+
+\section{Packages and the m3makefile}
+\label{app-tools-m3makefile}
+\index{m3makefile}%
+\index{package}%
+
+A package is a directory with a subdirectory \texttt{src} that contains its
+sources and a file \texttt{m3makefile}, which describes the package in the
+language \emph{quake}.  Both implementations read the same
+\texttt{m3makefile}.  The statements that the programs of this book need
+are:
+
+\begin{center}
+\begin{tabular}{ll}
+\texttt{import ("}\emph{pkg}\texttt{")} & use the library package \emph{pkg} \\
+\texttt{module ("}\emph{M}\texttt{")} & the interface \emph{M}\texttt{.i3} and the module \emph{M}\texttt{.m3} \\
+\texttt{interface ("}\emph{I}\texttt{")} & an interface without a module \\
+\texttt{implementation ("}\emph{M}\texttt{")} & a module without an interface of its name \\
+\texttt{generic\_interface ("}\emph{G}\texttt{")} & a generic interface \emph{G}\texttt{.ig} \\
+\texttt{generic\_implementation ("}\emph{G}\texttt{")} & a generic module \emph{G}\texttt{.mg} \\
+\texttt{Table ("}\emph{N}\texttt{", "}\emph{K}\texttt{", "}\emph{V}\texttt{")} & the instance \emph{N}\texttt{Tbl} of \code|Table (K, V)| \\
+\texttt{Sequence ("}\emph{N}\texttt{", "}\emph{E}\texttt{")} & the instance \emph{N}\texttt{Seq} of \code|Sequence (E)| \\
+\texttt{program ("}\emph{name}\texttt{")} & build a program \\
+\texttt{library ("}\emph{name}\texttt{")} & build a library
+\end{tabular}
+\end{center}
+
+\noindent The packages of the library that the book uses are
+\texttt{libm3} and, with m3j, those of Chapter~\ref{ch-m3j}, such as
+\texttt{regexp}, \texttt{json}, \texttt{crypto} and \texttt{encoding}.
+In a library, the interfaces that \texttt{module}, \texttt{interface} and
+the generic statements name are private to the library; the variants with
+a capital letter, \texttt{Module}, \texttt{Interface},
+\texttt{Generic\_interface} and so on, make them visible to the packages
+that import it (Section~\ref{sec-modules-packages}).
+
+\section{Building packages: cm3 and m3build}
+\label{app-tools-build}
+\index{cm3 (command)}%
+\index{m3build (command)}%
+
+CM3 builds a package with the command \texttt{cm3}, given in the directory
+of the package; m3j with the command \texttt{m3build}, which is the
+interpreter of quake of CM3, compiled by m3j, with the compiler of m3j in
+place of the back ends of CM3.  The two take the same main options:
+
+\begin{center}
+\begin{tabular}{ll}
+(none), \texttt{-build} & build the package \\
+\texttt{-ship} & install the built package, so that others can import it \\
+\texttt{-clean} & remove what was built \\
+\texttt{-realclean} & remove the directory of the build
+\end{tabular}
+\end{center}
+
+\noindent CM3 builds into a directory named after the platform, such as
+\texttt{AMD64\_LINUX} or \texttt{AMD64\_NT}; m3build into the directory
+\texttt{JVM}, where a program is a jar with scripts that run it (the
+script \texttt{JVM/}\emph{name} on Unix, \texttt{JVM/}\emph{name}\texttt{.cmd}
+on Windows).  m3build finds the packages of an installation of m3j given
+with \texttt{-root}, the packages that m3j brings, and those of an
+installation of CM3; a library is installed as its sources, from which m3j
+compiles the programs that use it.
+
+\section{The editor and the debugger}
+\label{app-tools-editor}
+\index{Visual Studio Code}%
+\index{language server}%
+\index{debugger}%
+
+m3j comes with a \term{language server} for Modula-3, the one of CM3
+compiled by m3j, which gives an editor the errors and warnings of a file
+while it is edited, the declarations and types of names, an outline, and
+completion.  Its extension for Visual Studio Code also colors Modula-3 and
+contains a debugger, which shows a running program in terms of Modula-3:
+breakpoints in modules, interfaces and generic units, stepping, the call
+stack with the names of the procedures, the threads, and the values of
+variables by their types.  Other editors that speak the Language Server
+Protocol and the Debug Adapter Protocol, such as Neovim and Emacs, can use
+both too.

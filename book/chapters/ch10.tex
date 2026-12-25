@@ -1,0 +1,272 @@
+\chapter{Interfaces and Modules}
+\label{ch-modules}
+
+Chapter~\ref{ch-intro} introduced interfaces and modules with a small
+example.  This chapter describes them in full: what an interface may
+declare, how a module implements one, the forms of imports, how the
+compiler checks that modules and interfaces agree, the order in which the
+modules of a program are initialized, and how programs and libraries of
+several modules are built.
+
+\section{Interfaces}
+\label{sec-modules-interfaces}
+\index{interface}%
+\index{INTERFACE@\texttt{INTERFACE}}%
+
+An interface is a compilation unit that contains declarations only:
+
+\unit{ch10/Counter.i3}
+
+\noindent An interface can declare constants, types, variables,
+exceptions and procedures, and it can import other interfaces.  For a
+procedure, it gives only the heading; the body is in a module.  A variable
+in an interface can have an initial value only if the value is a constant.
+An interface has no body and executes nothing.
+
+An interface is the contract between the module that implements it and
+the modules that use it, its \term{clients}.  The declarations say what the
+clients can use, and the comments say what it does: by convention, the
+comment after a procedure heading specifies the procedure, in terms that a
+client understands without reading the module.  The interfaces of the
+library of SRC, which this book uses, are written in this style, and are
+the best documentation of the library.
+
+The file of an interface has the name of the interface and the extension
+\texttt{.i3}.  Interfaces cannot import each other in a cycle: if
+\code|A| imports \code|B|, \code|B| cannot import \code|A|, directly or
+through other interfaces.
+
+\section{Modules}
+\label{sec-modules-modules}
+\index{module}%
+\index{MODULE@\texttt{MODULE}}%
+\index{EXPORTS@\texttt{EXPORTS}}%
+
+A module \term{exports} the interfaces that it implements.
+\code|MODULE M EXPORTS I, J;| exports \code|I| and \code|J|; without
+\code|EXPORTS|, a module exports the interface of its own name:
+
+\unit{ch10/Counter.m3}
+
+\noindent In the module, all names declared in its exported interfaces are
+visible without the name of the interface, and the module declares each
+procedure of the interface again, with its body.  The module can declare
+more: constants, types, variables and procedures of its own, which are
+private to it.  The variable \code|count| is invisible to the clients, who
+can change it only through the procedures of the interface.  The body of
+the module, between \code|BEGIN| and \code|END|, initializes the module;
+here it is empty, since the initial value of \code|count| is given in its
+declaration.
+
+\example{ch10/Counting}
+
+\noindent A program consists of the modules that implement the interfaces
+it uses and a module that exports \code|Main|.  The three files of this
+program are compiled together:
+
+\begin{lstlisting}[style=shell]
+$ m3j Counting.m3 Counter.i3 Counter.m3 -run
+\end{lstlisting}
+
+A module that keeps its data in its own variables, as \code|Counter| does,
+is a \term{singleton}: there is exactly one counter.  When a program needs
+several counters, the interface declares a type, and the clients create
+values of it; the chapters on objects and opaque types show how to hide
+the representation of such a type as well as \code|Counter| hides its
+variable.
+
+\section{Imports}
+\label{sec-modules-imports}
+\index{IMPORT@\texttt{IMPORT}}%
+\index{FROM IMPORT@\texttt{FROM IMPORT}}%
+
+There are three forms of imports:
+
+\begin{itemize}
+\item \code|IMPORT I| makes the interface \code|I| available; its names are
+  written with \code|I.| in front, as in \code|IO.Put|;
+\item \code|IMPORT I AS J| does the same under the local name \code|J|,
+  as in \code|J.Put|;
+\item \code|FROM I IMPORT x, y| makes the names \code|x| and \code|y| of
+  \code|I| available without the name of the interface.
+\end{itemize}
+
+\example{ch10/Imports}
+
+\noindent Qualified names make clear where a name comes from, and they
+cannot clash: \code|Text.Length| and \code|Rd.Length| are two different
+procedures.  \code|FROM ... IMPORT| saves writing for names that are used
+often, at the price of hiding their origin, and two imported names must
+not be the same.  The Modula-3 code of SRC and CM3 uses qualified names
+almost everywhere, and so does this book.  The order of the imports does
+not matter.
+
+\section{Checking a module against its interface}
+\label{sec-modules-check}
+\index{interface!checking}%
+
+The compiler checks every use of an interface against its declarations,
+whether the interface comes from the same set of files or from a library.
+It also checks that a module implements its interfaces correctly: each
+procedure that the module declares again must have the signature of the
+interface.
+
+\begin{pitfall}
+  A procedure in a module whose signature differs from the interface does
+  not implement the interface's procedure; it clashes with it:
+
+  \example{ch10/Rooms}
+
+  \noindent The module declares the parameters as \code|CARDINAL|, the
+  interface as \code|INTEGER|.  The compiler reports that \code|Area| is
+  declared twice, once by the interface and once, differently, by the
+  module.  The signatures must have the same parameter types and modes
+  and the same result type; the names of the parameters and the defaults
+  may differ, though it is clearer to repeat them.
+\end{pitfall}
+
+A procedure of an interface that no module implements is an error of the
+program as a whole, not of a module.  CM3 detects it when it links the
+program and refuses to build it; m3j builds the program and stops it, with
+a Java error, when the procedure is called.
+
+\section{Variables in interfaces and initialization}
+\label{sec-modules-init}
+\index{initialization!of modules}%
+\index{module!initialization order}%
+
+A variable declared in an interface belongs to the module that exports the
+interface, and every client can read and assign it:
+
+\unit{ch10/Config.i3}
+
+\noindent Interface variables are simple, but every client can change
+them at any time, which makes it hard to know who did; procedures that
+read and set the value keep the module in control.  The library uses
+interface variables sparingly, for values that are set once, such as
+\code|Stdio.stdout|.
+
+The body of a module runs before the program starts, to initialize the
+module.  When a module uses an interface that another module exports, the
+body of the other module runs first, so that a module can rely on the
+modules it uses being initialized.  The body of the module that exports
+\code|Main| is the program itself, and runs last.
+
+\unit{ch10/Config.m3}
+
+\unit{ch10/Log.m3}
+
+\example{ch10/Startup}
+
+\noindent \code|Startup| uses \code|Log| and \code|Config|, and
+\code|Config| uses \code|Log|, so \code|Log| is initialized first, then
+\code|Config|, and \code|Startup| last.  When two modules use each other,
+directly or through others, the order between them is not defined; their
+bodies should not depend on each other.
+
+\section{Several interfaces and modules}
+\label{sec-modules-several}
+
+A module can export several interfaces.  A module that exports an
+interface and also \code|Main| is a program and an implementation at
+once: \code|MODULE Tool EXPORTS Tool, Main|.  More commonly, a module
+exports a public interface and a second interface for a few trusted
+clients, with operations that ordinary clients should not use; the
+chapter on opaque types shows the typical case.
+
+An interface can also be exported by several modules, each of which
+implements some of its procedures.  A large interface can so be
+implemented in parts.  Each procedure of the interface must be
+implemented by exactly one module.
+
+\section{Packages and libraries}
+\label{sec-modules-packages}
+\index{package}%
+\index{m3makefile}%
+\index{library}%
+
+For a program of a few files, a command line such as
+\code|m3j Counting.m3 Counter.i3 Counter.m3 -run| is enough.  Larger
+programs are organized as \term{packages}, as Section~\ref{sec-intro-running}
+introduced: a directory with a subdirectory \texttt{src} for the sources and
+a file \texttt{src/m3makefile} that describes them.  The program
+\code|Counting| would have this \texttt{m3makefile}:
+
+\begin{lstlisting}[style=shell]
+import ("libm3")
+module ("Counter")
+implementation ("Counting")
+program ("counting")
+\end{lstlisting}
+
+\noindent \texttt{module} names an interface and its module of the same
+name, \texttt{implementation} a module without an interface of its own, and
+\texttt{interface} an interface without a module.  \texttt{program} builds a
+program, and \texttt{library} builds a library instead, which other
+packages can import:
+
+\begin{lstlisting}[style=shell]
+import ("libm3")
+Module ("Counter")
+library ("counter")
+\end{lstlisting}
+
+\noindent The capital letter of \texttt{Module} makes the interface visible
+to the packages that import the library; with \texttt{module}, it would be
+private to the library, for the use of its other modules.  A package that
+says \texttt{import ("counter")} can then import the interface
+\code|Counter|.  CM3 builds a package with the command
+\texttt{cm3}, m3j with the command \texttt{m3build}; both read the same
+\texttt{m3makefile} and install a library with the option
+\texttt{-ship}, so that other packages find it.
+Appendix~\ref{app-tools} describes the commands and the statements of the
+\texttt{m3makefile} in more detail.
+
+\section{An interface for dates}
+\label{sec-modules-dates}
+
+The example of this section is an interface for dates of the Gregorian
+calendar, with a module that implements it and a client.  The interface
+declares a record type for dates, an exception for invalid ones, and
+procedures to make, convert and format dates:
+
+\unit{ch10/Gregorian.i3}
+
+\noindent The comments say what each procedure does, in terms of the
+dates, without a word about how.  The record type \code|T| is visible to
+clients, who can read and write its fields; a client could therefore make a
+date such as February 30 without \code|New|.  The chapter on opaque types
+shows how an interface can prevent that.  The constant
+\code|WeekDayNames| belongs to the interface, since clients need it to
+write a day of the week.
+
+\unit{ch10/Gregorian.m3}
+
+\noindent \code|ToDays| and \code|FromDays| convert between dates and a
+count of days with integer arithmetic only.  They count the year from the
+first of March, so that February, with its leap day, is the last month of
+the year, and the length of a month no longer depends on the year: the
+expression \code|(153 * m + 2) DIV 5| gives the number of days before the
+month \code|m|, counted from March.  The years are grouped into eras of 400
+years, after which the calendar repeats.  The rounding down of \code|DIV|
+and \code|MOD| makes the formulas work for dates before 1970 and even
+before the year 0, without any special case.
+
+\code|Parse| splits the text at its dashes, converts the parts with
+\code|Scan.Int|, and turns the exceptions of \code|Scan| into the
+\code|Error| of the interface, so that its clients need to know only one
+exception.  It checks the month and the day before it passes them to
+\code|New|, whose parameters have subrange types; passing a 13 would be a
+checked runtime error, not an exception.  Within the module, the names of
+the interface, such as \code|T|, \code|Month| and \code|Error|, are used
+without qualification.  \code|IsLeap|, \code|Length| and \code|MonthNames|
+are private to the module.
+
+\example{ch10/Dates}
+
+\noindent The client knows only the interface.  It handles
+\code|Gregorian.Error| for the dates it parses, and uses the pragma
+\code|<*FATAL Gregorian.Error*>| for the two calls of \code|New| with
+dates that are known to be valid.  1582-10-15 is the first day of the
+Gregorian calendar; the program, like most software, extends the calendar
+into the past, which historians call the proleptic Gregorian calendar.

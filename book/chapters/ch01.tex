@@ -1,0 +1,502 @@
+\chapter{Introduction}
+\label{ch-intro}
+
+This chapter introduces Modula-3: what kind of language it is, where it
+comes from, and what a few small programs look like.  It also shows how to
+run the programs with the two implementations.  The programs are explained
+only as far as needed to read them; the following chapters take each
+feature in turn.
+
+\section{What kind of language Modula-3 is}
+
+A Modula-3 program looks like a program in Pascal or Modula-2: it has
+procedures, \code|IF|, \code|WHILE| and \code|FOR| statements, assignments
+written \code|:=|, and declarations that give every variable a type.  The
+reserved words are written in capitals, and every structured statement is
+closed by an \code|END|.  The language is statically typed, and the
+compiler checks every use of every name.
+
+Unlike Pascal, Modula-3 is meant for large programs, and most of its
+features serve that purpose:
+
+\begin{itemize}
+\item A program consists of \term{modules} and \term{interfaces}.  An
+  interface declares what a module offers to the rest of the program; the
+  module implements it.  Everything that the interface does not declare is
+  private to the module.  The compiler checks every use of an interface
+  against its declarations, also when the module and its users are
+  compiled separately.
+\item \term{Objects} are records with methods.  An object type can be
+  declared as a subtype of another one, inheriting its fields and methods
+  and overriding some of them.  Objects are always references; there is
+  single inheritance, not multiple inheritance.
+\item An \term{opaque type} is a type whose representation an interface
+  hides.  Combined with objects, it allows a type to show some of its fields
+  and methods to all its users and others only to a few.
+\item \term{Generic} interfaces and modules have interfaces as parameters,
+  so that one module can implement, for example, tables of any key and value
+  types.
+\item \term{Exceptions} report errors.  Every procedure declares the
+  exceptions it can raise, and an exception that nobody handles stops the
+  program.
+\item \term{Threads} run concurrently in one program and share its memory;
+  mutexes and condition variables synchronize them.
+\item Memory is reclaimed by a \term{garbage collector}.  The language is
+  \term{safe}: no error in a program can corrupt the memory of the
+  program.  The few operations that could, such as converting between
+  arbitrary types or freeing storage explicitly, are allowed only in
+  modules that are explicitly labeled \code|UNSAFE|.
+\end{itemize}
+
+Besides objects and references, Modula-3 has ordinary values: integers,
+characters, enumerations, records and arrays are stored where they are
+declared, in variables, in other records and in arrays, and assigning one
+copies it.  This is what makes the language efficient without special
+tricks, and it is one of the differences between Modula-3 and Java, in
+which every structured value is an object on the heap.
+
+The language is small.  The Report describes it in about fifty pages; its
+designers set themselves that limit on purpose \cite{m3-report}.
+
+\section{Where Modula-3 comes from}
+\index{Modula-3!history}%
+
+The Report itself tells where Modula-3 comes from, in its introduction and
+its acknowledgments \cite{m3-report}; this section is based on them.
+
+Modula-3 descends from Modula-2, which Niklaus Wirth designed at ETH
+Z\"urich at the end of the 1970s as the successor of Pascal
+\cite{wirth-modula2}.  At the Systems Research Center (SRC) of Digital
+Equipment Corporation in Palo Alto, Paul Rovner, Roy Levin, John Wick,
+Andrew Birrell, Butler Lampson and Garret Swart extended Modula-2 into
+Modula-2+, with ideas taken mostly from the languages Mesa and Cedar of
+Xerox PARC \cite{rovner86}.  SRC used Modula-2+ to build the Topaz
+system.
+
+On 6 November 1986, Maurice Wilkes wrote to Wirth and proposed that Modula-2+ be revised and standardized as
+a successor of Modula-2.  Wirth gave the project his blessing, and a
+committee of SRC and Olivetti designed the new language: Luca Cardelli, Jim
+Donahue, Mick Jordan, Bill Kalsow and Greg Nelson, with Paul Rovner as a
+founding member.  At its first meeting, the committee agreed to select
+simple, safe and proven features rather than to experiment with untried
+ideas of its own.  Wirth reviewed the design as it evolved; the
+committee notes that none of his many suggestions was an addition.  Some
+features of Modula-2 were removed, among them variant records and the
+built-in unsigned numeric type.
+
+The Report, written by Lucille Glassman and Greg Nelson, was published in
+August 1988, and implementations began at both companies at once.  In
+January 1989 the committee revised the language to reflect their
+experience; the revised Report appeared in November 1989, and with a few
+final revisions in 1991 as a chapter of \emph{Systems Programming with
+Modula-3} \cite{spwm3}, together with descriptions of the libraries of
+SRC.  Samuel Harbison wrote a textbook of the language, \emph{Modula-3}
+\cite{harbison}.
+
+SRC Modula-3, the compiler of SRC, was written by Bill Kalsow and Eric
+Muller and distributed under a liberal license; Olivetti had a compiler of
+its own.  The compiler of SRC was later developed further by the company
+Critical Mass as CM3, whose version 5.1 was its first open-source
+release \cite{cm3-history}.  CM3 is still maintained, and it is one of the two
+implementations used in this book.
+
+\section{Modula-3 and today's languages}
+\index{Modula-3!and other languages}%
+
+Many features of Modula-3 have become common since.  The Python tutorial
+describes the classes of Python as a mixture of the class mechanisms of
+C++ and Modula-3 \cite{python-tutorial}.  Barbara Liskov names Modula-3 among
+the languages that CLU influenced \cite{liskov-history}.  Whatever the
+paths of influence were in detail, a programmer today will recognize much
+of Modula-3:
+
+\begin{itemize}
+\item modules with explicit interfaces that separate what a module offers
+  from how it does it, as in Go, Rust, or the modules of Java;
+\item objects that are always references, with single inheritance and
+  garbage collection, as in Java and C\#;
+\item a safe language whose unsafe operations are confined to code that is
+  labeled as unsafe, as in C\# and Rust;
+\item exceptions that are declared in the heading of a procedure, as the
+  checked exceptions of Java;
+\item threads that share memory and synchronize with mutexes and
+  condition variables, as in Java, Go or POSIX threads;
+\item a type system in which two types are equal when they have the same
+  structure, as the interfaces of Go, with a way to make a type distinct by
+  giving it a brand.
+\end{itemize}
+
+\noindent Other things a modern programmer may expect are missing:
+Section~\ref{sec-intro-missing} lists them.
+
+\section{A first program}
+\index{Main@\texttt{Main}}%
+\index{IO@\texttt{IO}!Put@\texttt{Put}}%
+
+The first program writes one line:
+
+\example{ch01/Hello}
+
+The text between \code|(*| and \code|*)| is a comment; comments can span
+several lines and can be nested.  The program is a module named
+\code|Hello|.  It \emph{exports} the interface \code|Main|: in Modula-3, a
+program is the module that implements \code|Main|, and running the program
+means executing the body of that module, the statements between
+\code|BEGIN| and \code|END|.  The module ends with its name and a period,
+\code|END Hello.|; repeating the name is required.
+
+\code|IMPORT IO| makes the interface \code|IO| of the library available in
+the module.  The names that an interface declares are used with the name
+of the interface in front of them: \code|IO.Put| is the procedure
+\code|Put| of the interface \code|IO|.  \code|IO.Put| writes a text to the
+standard output.  Texts are written in double quotes, and \code|\n| in a
+text stands for the end of a line; \code|IO.Put| does not add one by
+itself.
+
+The semicolon separates statements.  The one after the last statement of a
+sequence is allowed but not needed; this book writes it, so that a
+statement can be added without touching the line before it.
+
+\begin{comparison}
+  In Java the program would be a class with a method \texttt{main}:
+
+\begin{lstlisting}[language=Java,basicstyle=\ttfamily\small,keywordstyle=\bfseries\color{MKeyword}]
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, world!");
+    }
+}
+\end{lstlisting}
+
+  A Modula-3 module is not a class: there are no objects of it, and its
+  procedures and variables exist once, like the static members of a Java
+  class.  \code|IO.Put| corresponds to calling a static method; the
+  interface \code|IO| plays the part of the class, and \code|IMPORT IO| that
+  of an \texttt{import} declaration, with the difference that an imported
+  name is always written with its interface.
+\end{comparison}
+
+\section{Running programs}
+\label{sec-intro-running}
+\index{m3j (command)}%
+\index{cm3 (command)}%
+\index{m3build (command)}%
+\index{Visual Studio Code}%
+
+The file of a module has the name of the module and the extension
+\texttt{.m3}: the module \code|Hello| is in the file \texttt{Hello.m3}.
+An interface is in a file with the extension \texttt{.i3}.
+
+\subsection*{m3j}
+
+m3j is a set of Java programs.  Its release has a directory \texttt{bin}
+with the command \texttt{m3j}, the compiler.  Given the files of a program
+and the option \texttt{-run}, \texttt{m3j} checks the program, translates
+it and runs it:
+
+\begin{lstlisting}[style=shell]
+$ m3j Hello.m3 -run
+Hello, world!
+\end{lstlisting}
+
+Arguments after \texttt{-run} are passed to the program.  If the program
+has errors, \texttt{m3j} reports them, each with the file name and the
+line, and does not run it (Section~\ref{sec-intro-table} shows an
+example).  Instead of running the program, \texttt{m3j} can write it to a
+jar file with the option \texttt{-d}; the jar runs with the runtime of
+m3j, \texttt{m3j-runtime.jar} in the directory of the release:
+
+\begin{lstlisting}[style=shell]
+$ m3j Hello.m3 -d hello.jar
+$ java -cp m3j-runtime.jar:hello.jar m3.Main
+Hello, world!
+\end{lstlisting}
+
+\noindent (On Windows, the separator of a class path is \texttt{;} instead
+of \texttt{:}.)
+
+\subsection*{CM3}
+
+CM3 builds programs from a \term{package}: a directory with a subdirectory
+\texttt{src} that holds the sources and a file \texttt{m3makefile}, which
+says what the package consists of.  For the first program it reads
+
+\begin{lstlisting}[style=shell]
+import ("libm3")
+implementation ("Hello")
+program ("hello")
+\end{lstlisting}
+
+\noindent \texttt{import} names the libraries that the program uses,
+\texttt{libm3} being the library that has \code|IO| and most other
+interfaces of this book.  \texttt{implementation} names a module, and
+\texttt{program} the program to build.  The command \texttt{cm3}, given in
+the directory of the package, builds the program into a directory named
+after the platform, \texttt{AMD64\_LINUX} on Linux for example:
+
+\begin{lstlisting}[style=shell]
+$ cm3
+$ AMD64_LINUX/hello
+Hello, world!
+\end{lstlisting}
+
+\noindent m3j builds the same package with its command \texttt{m3build},
+which reads the same \texttt{m3makefile} and writes the program, with a
+script that runs it, into the directory \texttt{JVM}:
+
+\begin{lstlisting}[style=shell]
+$ m3build
+$ JVM/hello
+Hello, world!
+\end{lstlisting}
+
+\noindent For programs of one or a few files, \texttt{m3j -run} is
+quicker; for larger programs and libraries, a package and its
+\texttt{m3makefile} are the usual way with both implementations.
+
+\subsection*{The editor}
+
+m3j comes with an extension for the editor Visual Studio Code.  It colors
+Modula-3 programs, shows errors while a program is typed, shows the
+declaration of a name when the mouse rests on it, completes names, and
+debugs programs in terms of Modula-3: with breakpoints, stepping, and the
+values of variables.
+
+\section{A table of numbers}
+\label{sec-intro-table}
+\index{FOR@\texttt{FOR}}%
+\index{Fmt@\texttt{Fmt}!Int@\texttt{Int}}%
+\index{Fmt@\texttt{Fmt}!Pad@\texttt{Pad}}%
+
+The second program writes a small table:
+
+\example{ch01/Squares}
+
+The \code|FOR| statement runs its body once for each integer from 1 to 10.
+It declares the variable \code|n| itself, as an integer, and the body
+cannot assign to it.  \code|n * n| is the product of two integers;
+Modula-3 has no operator for powers of integers.
+
+\code|IO.Put| writes only texts, so the numbers must be turned into texts
+first.  \code|Fmt.Int| does that: \code|Fmt.Int (16)| is the text
+\code|"16"|.  \code|Fmt.Pad| pads a text with blanks on its left to the
+given width, and the operator \code|&| concatenates two texts.  The
+interface \code|Fmt| has more procedures for numbers of all kinds.
+
+A call is written with a space between the name and the parenthesis, as
+in \code|Fmt.Int (n)|.  The space is not required, but it is the custom of
+the libraries of SRC and CM3, and this book follows it.
+
+\begin{pitfall}
+  Modula-3 converts nothing by itself.  Passing an integer where a text is
+  expected is an error, which the compiler reports:
+
+  \example{ch01/Mixed}
+
+  The message says that the actual argument cannot be assigned to the
+  formal parameter \code|txt| of \code|IO.Put|, which is passed by value;
+  2.3.2 is the number of the section of the Report on procedure calls.  The program must write
+  \code|IO.Put (Fmt.Int (n * n))|.
+\end{pitfall}
+
+\section{Procedures}
+\index{PROCEDURE@\texttt{PROCEDURE}}%
+
+The third program has a procedure.  The Collatz sequence of a number $n$
+halves $n$ if it is even and replaces it by $3n+1$ if it is odd, until $n$
+is 1.  Nobody knows whether this happens for every starting number, but it
+does for all numbers that have been tried.  The program counts the steps
+for each start below 1000:
+
+\example{ch01/Collatz}
+
+The heading \code|PROCEDURE Steps (n: INTEGER): INTEGER| says that
+\code|Steps| takes one argument, an integer named \code|n|, and returns an
+integer.  After the \code|=| come the declarations of the procedure, here
+the variable \code|count|, and its body between \code|BEGIN| and \code|END|.
+Like a module, a procedure ends with its name.  The declaration
+\code|VAR count := 0| gives the variable no type: its type is that of its
+initial value, \code|INTEGER|.  \code|RETURN count| ends the procedure and
+returns the value of \code|count|.
+
+The argument \code|n| is a variable of the procedure like any other, so
+the procedure can assign to it.  This does not change anything in the
+caller: \code|n| is passed by value.  (Modula-3 can also pass a variable
+itself, so that the procedure can change it; the chapter on procedures
+explains how.)
+
+\code|#| means ``not equal''.  \code|n DIV 2| is the quotient of the integer
+division of \code|n| by 2, and \code|n MOD 2| its remainder; \code|/| is
+the division of real numbers only.  \code|INC (count)| increments
+\code|count| by one; Modula-3 has no operators \texttt{++} or
+\texttt{+=}.  The \code|IF| statement has a \code|THEN| part and an
+\code|ELSE| part, and is closed by its own \code|END|.
+
+The variables \code|bestStart| and \code|bestSteps| are declared in the
+module, outside every procedure: they exist as long as the program runs.
+In the body of the module, the statement
+
+\begin{lstlisting}
+WITH s = Steps (n) DO ... END
+\end{lstlisting}
+
+\noindent gives the name \code|s| to the result of \code|Steps (n)| for the
+statements between \code|DO| and \code|END|.  \code|s| is not a variable:
+it cannot be assigned.  \code|WITH| is the usual way in Modula-3 to give a
+name to an intermediate result.
+
+\section{Reading input}
+\index{IO@\texttt{IO}!GetLine@\texttt{GetLine}}%
+\index{IO@\texttt{IO}!EOF@\texttt{EOF}}%
+\index{TRY@\texttt{TRY}}%
+\index{input}%
+
+The last program of this chapter reads text from its standard input and
+counts lines, words and characters, like the Unix program \texttt{wc}:
+
+\example{ch01/Wc}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch01/Wc.in}
+
+\code|IO.EOF ()| tells whether the input is at its end, and
+\code|IO.GetLine ()| reads the next line, without its end.  The empty
+parentheses are needed: a procedure without arguments is called with
+\code|()|.  (Both procedures read the standard input when they are given no
+argument; they can also read any other input.)  \code|IO.GetLine| raises
+the exception \code|IO.Error| when it cannot read a line.  The statement
+
+\begin{lstlisting}
+TRY ... EXCEPT IO.Error => ... END
+\end{lstlisting}
+
+\noindent handles it: if \code|IO.Error| is raised by any statement between
+\code|TRY| and \code|EXCEPT|, those statements are left, and the statement
+after \code|=>| is executed.  Without the \code|TRY|, the compiler would
+warn that the exception might not be handled, and the program would stop
+if it were raised.  Exceptions have a chapter of their own.
+
+In \code|CountWords|, \code|Text.Length (s)| is the number of characters
+of the text \code|s|, and \code|Text.GetChar (s, i)| its character at
+index \code|i|, counted from 0.  Character literals are written in single
+quotes, and \code|'\t'| is the tab character.  \code|OR| is the
+conditional ``or'': it evaluates its right operand only if the left one is
+\code|FALSE|; \code|AND| and \code|NOT| are ``and'' and ``not''.  The
+\code|IF| statement has an \code|ELSIF| part.  \code|INC (words, n)|
+increments \code|words| by \code|n|.
+
+\section{Interfaces and modules}
+\label{sec-intro-interfaces}
+\index{INTERFACE@\texttt{INTERFACE}}%
+\index{interface}%
+
+The programs so far had one module.  A larger program is divided into
+modules, and each module that offers something to the others does so
+through an interface.  Here is an interface for Roman numerals:
+
+\unit{ch01/Roman.i3}
+
+An interface contains only declarations.  For a procedure, it gives the
+heading, and the comment after it says what the procedure does; the body is
+in a module.  The type of the argument, \code|[1 .. 3999]|, is a
+\term{subrange} of the integers: \code|Numeral| accepts only integers from
+1 to 3999, and passing any other number is an error that the program
+detects when it happens.
+
+The module \code|Roman| implements the interface \code|Roman|; a module
+implements the interface of its own name unless it says otherwise:
+
+\unit{ch01/Roman.m3}
+
+\code|Values| and \code|Symbols| are constants, arrays of integers and of
+texts.  \code|FIRST (Values)| and \code|LAST (Values)| are the first and the
+last index of the array, 0 and 12.  The procedure \code|Numeral| works on a
+copy of \code|n|, the variable \code|rest|, because \code|n| is of the
+subrange type and could not become 0.  The module has an empty body, which
+would initialize the module's variables if it had any.
+
+The program uses the interface as it used \code|IO| and \code|Fmt|:
+
+\example{ch01/Years}
+
+\noindent The three files are compiled together:
+
+\begin{lstlisting}[style=shell]
+$ m3j Years.m3 Roman.i3 Roman.m3 -run
+\end{lstlisting}
+
+\noindent The program sees only what the interface declares.  It cannot use
+\code|Values| or \code|Symbols|, which are private to the module, and the
+module can change its algorithm without any change to the program.  The
+compiler checks that the module implements the interface as it declares
+it, and that the program uses the interface correctly.
+
+\begin{comparison}
+  An interface is close to a header file in C, but it is checked: the
+  compiler makes sure that the module and its users agree with it, and an
+  interface cannot be changed by the code that imports it, as a header can
+  by macros.  It is also close to a Java interface that only one class
+  implements, without the need for objects: \code|Roman.Numeral| is called
+  directly.  Go's packages and Rust's modules separate public and private
+  names too, but they do not separate the declarations from the
+  implementation into two files.
+\end{comparison}
+
+\section{What Modula-3 does not have}
+\label{sec-intro-missing}
+\index{overloading}%
+\index{closure}%
+
+Some things that a programmer coming from a current language takes for
+granted are not part of Modula-3.  Knowing them in advance saves searching
+for them:
+
+\begin{itemize}
+\item \textbf{No overloading.}  Two procedures in the same scope cannot have
+  the same name, and the operators have fixed meanings for the predeclared
+  types; a program cannot define \code|+| for a type of its own.
+\item \textbf{No implicit conversions.}  Not from integers to reals, not
+  from numbers to texts, and not between \code|INTEGER| and \code|LONGINT|.
+\item \textbf{No closures.}  Procedures can be nested, and a nested
+  procedure can use the variables of the procedures around it; it can be
+  passed as an argument, but it cannot be stored in a variable or returned,
+  since the variables it uses would no longer exist.
+\item \textbf{No constructors.}  A new object or record gets the default
+  values of its fields, or values given to \code|NEW|; a procedure or
+  method that initializes it further is a convention, not a feature of the
+  language.
+\item \textbf{No multiple inheritance and no Java-like interfaces.}  An
+  object type has one supertype.  The word ``interface'' in Modula-3 means
+  the interface of a module.
+\item \textbf{No generic procedures and no type inference for generics.}
+  Generics are interfaces and modules with interfaces as parameters, and
+  every instance is declared explicitly.
+\item \textbf{No unsigned integer types.}  The interface \code|Word| treats
+  integers as unsigned numbers where that is needed.
+\item \textbf{No \texttt{break} out of a loop at any level, and no
+  \texttt{continue}.}  \code|EXIT| leaves the innermost \code|LOOP|,
+  \code|WHILE|, \code|REPEAT| or \code|FOR|; anything else is done with
+  exceptions or \code|RETURN|.
+\item \textbf{No \texttt{printf}.}  Numbers are turned into texts by the
+  procedures of \code|Fmt|; \code|Fmt.F| puts texts into a format string,
+  but it does not format numbers itself.
+\end{itemize}
+
+\section{How this book is organized}
+
+The next chapters describe the basic types (Chapter~\ref{ch-basic}),
+declarations (Chapter~\ref{ch-decls}), statements (Chapter~\ref{ch-stmts})
+and procedures (Chapter~\ref{ch-procs}): the part of Modula-3 that it
+shares, with changes, with Pascal and Modula-2.  Then come arrays, records
+and sets (Chapter~\ref{ch-structured}), texts (Chapter~\ref{ch-texts}),
+references (Chapter~\ref{ch-refs}) and exceptions
+(Chapter~\ref{ch-exceptions}).  Interfaces and modules
+(Chapter~\ref{ch-modules}), objects (Chapter~\ref{ch-objects}), opaque types
+(Chapter~\ref{ch-opaque}) and generics (Chapter~\ref{ch-generics}), the tools
+for structuring large programs, follow, and after them threads
+(Chapter~\ref{ch-threads}).  The last chapters are about input and output
+(Chapter~\ref{ch-io}), the rest of the library (Chapter~\ref{ch-library}),
+what m3j adds (Chapter~\ref{ch-m3j}), and a larger program that puts
+everything together (Chapter~\ref{ch-case}).  The appendices are for
+reference.

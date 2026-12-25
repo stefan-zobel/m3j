@@ -1,0 +1,105 @@
+\chapter{The Implementations}
+\label{app-impls}
+
+The programs of this book were checked with two implementations of
+Modula-3, m3j and CM3.  This appendix describes how they differ: in what
+they implement, in the values that the Report leaves to the
+implementation, and in the few places where they differ from each other or
+from the Report.
+
+\section{CM3}
+\label{app-impls-cm3}
+\index{CM3}%
+
+CM3 is the descendant of SRC Modula-3, the compiler of the Systems
+Research Center of DEC, developed further by Critical Mass and, since its
+release as open source, by its community \cite{cm3-history}.  It compiles
+Modula-3 to machine code, through its own back end or through C, for
+Linux, Windows, macOS and other systems, and it implements the whole
+language, including unsafe modules.  Its library is the library of SRC
+with extensions, among them the user interface toolkit Trestle and the
+network objects.  The examples of this book were checked with CM3 5.12 for
+Windows on 64-bit Intel processors (\texttt{AMD64\_NT}), with the back end
+through C.
+
+\section{m3j}
+\label{app-impls-m3j}
+\index{m3j}%
+
+m3j compiles Modula-3 to the bytecode of the Java virtual machine; it
+needs Java 25 or later and runs wherever Java runs.  Its front end is a
+translation of the front end of CM3 into Java, so it accepts the same
+language and reports errors with the same messages.  Its runtime maps the
+types of Modula-3 to the types of Java: integers to \texttt{long},
+\code|TEXT| to \texttt{String}, references and objects to Java objects,
+threads to Java threads, and the garbage collector is that of Java.  Its
+library contains the safe parts of the libraries \code|m3core| and
+\code|libm3| of CM3, with modules rewritten where the original is unsafe,
+and the libraries of Chapter~\ref{ch-m3j}.
+
+m3j implements the safe language.  It does not compile unsafe modules,
+and it does not provide the unsafe operations (\code|LOOPHOLE|,
+\code|ADR|, \code|DISPOSE| and the arithmetic on \code|ADDRESS|).  Programs
+that use the unsafe parts of the library of CM3, such as its interfaces to
+the operating system or Trestle, therefore do not run with m3j.
+
+\section{Values that the implementation chooses}
+\label{app-impls-values}
+
+The Report leaves some properties of the language to the implementation.
+In both implementations they are:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|INTEGER|, \code|LONGINT| & 64 bits \\
+\code|REAL| & 32 bits, IEEE single precision \\
+\code|LONGREAL|, \code|EXTENDED| & 64 bits, IEEE double precision \\
+\code|CHAR| & 8 bits, ISO Latin-1 \\
+\code|WIDECHAR| & 16 bits, the characters of Unicode up to \texttt{U+FFFF} \\
+integer overflow & ignored: the result wraps around \\
+\code|FloatMode.RoundDefault| & \code|NearestElseEven|
+\end{tabular}
+\end{center}
+
+\noindent The epoch of \code|Time.T| differs: m3j counts from 1
+January 1970, CM3 on Windows from 1 January 1601
+(Section~\ref{sec-library-time}).
+
+\section{Differences}
+\label{app-impls-differences}
+
+The examples of this book produce the same output with both
+implementations, except those of Chapter~\ref{ch-m3j}, which use the
+libraries of m3j.  Writing them turned up these differences, which the
+chapters mention where they occur:
+
+\begin{itemize}
+\item \textbf{Nested procedures as values.}  Assigning a nested procedure,
+  or returning it, is a checked runtime error in CM3, as the Report
+  requires.  m3j warns at compile time, like CM3, but does not detect the
+  error at run time (Section~\ref{sec-procs-nested}).
+\item \textbf{Procedures without a module.}  CM3 refuses to link a program
+  in which a procedure of an interface has no implementation; m3j builds
+  the program and stops it when the procedure is called
+  (Section~\ref{sec-modules-check}).
+\item \textbf{Messages.}  The texts of \code|OSError.E| and of the failures
+  of readers and writers come from the operating system with CM3 and from
+  Java with m3j (Section~\ref{sec-io-files}).  The messages of checked
+  runtime errors are the same; m3j imitates those of CM3.  A program whose
+  stack overflows stops in both, with different messages.
+\item \textbf{Math.}  m3j does not provide the Bessel functions,
+  \code|erf|, \code|erfc|, \code|gamma| and \code|cabs| of the interface
+  \code|Math|.
+\item \textbf{Pickles.}  m3j warns about the internal interface
+  \code|RT0| when it compiles a program that uses \code|Pickle|; the
+  warning is harmless (Section~\ref{sec-library-pickles}).
+\item \textbf{Generic units.}  CM3 compiles the generic units that a
+  package lists in its \texttt{m3makefile}; m3j, given files on its command
+  line, finds them by itself in the directory of the program or in one that
+  \texttt{-I} names (Section~\ref{sec-generics-instances}).
+\end{itemize}
+
+\noindent Both implementations differ from the Report in one point: when a
+floating-point number lies exactly between two integers, \code|ROUND|
+rounds it away from zero instead of by \code|FloatMode.RoundDefault|
+(Section~\ref{sec-basic-reals}).  Newer versions of CM3 follow the Report.

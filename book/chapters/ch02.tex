@@ -1,0 +1,614 @@
+\chapter{Basic Types and Expressions}
+\label{ch-basic}
+
+This chapter describes the building blocks of every Modula-3 program: the
+lexical elements of which programs are made, the basic types (integers,
+floating-point numbers, Booleans, characters, enumerations and subranges),
+and the expressions that combine values of these types.  Texts, the strings
+of Modula-3, have a chapter of their own; this chapter uses them only to
+write its results.
+
+\section{Lexical elements}
+\label{sec-basic-lexis}
+\index{lexical elements}%
+\index{identifier}%
+\index{reserved word}%
+
+A program is a sequence of \term{tokens}: identifiers, reserved words,
+literals, operators and delimiters.  Blanks, tabs, ends of lines and
+comments separate tokens and are otherwise ignored, so a program can be laid
+out freely.
+
+An \term{identifier} is a letter followed by letters, digits and
+underscores: \code|count|, \code|Text|, \code|max_length|,
+\code|x2|.  Upper and lower case are different, so \code|count| and
+\code|Count| are two identifiers.  By convention, the names of types,
+procedures, constants, modules and interfaces begin with a capital letter,
+and the names of variables with a small one; names of several words are
+written in ``camel case'' (\code|bestStart|, \code|GetLine|) rather than
+with underscores.
+
+The \term{keywords} of Modula-3, such as \code|BEGIN|, \code|IF| and
+\code|PROCEDURE|, are written in capitals, and so are the
+\term{reserved identifiers}, the names of the predeclared types, constants
+and procedures, such as \code|INTEGER|, \code|TRUE| and \code|ABS|.  Neither
+can be used as a name of one's own: a program cannot declare a variable
+named \code|END| or \code|TEXT|.  \code|begin| or \code|Text|, on the other
+hand, are ordinary identifiers.  Appendix~\ref{app-syntax} lists all
+keywords and reserved identifiers.
+
+A \term{comment} is any text between \code|(*| and \code|*)|.  Comments can
+span several lines, and they nest: a comment can contain another comment, so
+a part of a program that contains comments can be commented out as a whole.
+
+\begin{lstlisting}
+(* A comment.  (* A nested comment. *)  Still the first comment. *)
+\end{lstlisting}
+
+\index{pragma}%
+A \term{pragma} is a text between \code|<*| and \code|*>|.  Pragmas are hints
+to the compiler; they do not change the meaning of a correct program.  The
+pragmas that the two implementations understand, such as
+\code|<*ASSERT ...*>| and \code|<*FATAL ...*>|, are explained where they
+are used; a pragma that a compiler does not know is ignored, with a
+warning.
+
+\subsection*{Literals}
+\index{literal}%
+
+Literals are constants written in the program: numbers, characters and
+texts.  The following program shows literals of each kind; the sections
+on the types explain them.
+
+\example{ch02/Literals}
+
+\section{Integers}
+\label{sec-basic-integers}
+\index{INTEGER@\texttt{INTEGER}}%
+\index{integer}%
+
+The type \code|INTEGER| holds the integers that the machine represents
+directly.  Both implementations of this book use 64 bits:
+\code|FIRST (INTEGER)|, the smallest integer, is $-2^{63}$, and
+\code|LAST (INTEGER)|, the largest, is $2^{63}-1$.  The Report leaves the
+size to the implementation, so a program that needs to know it asks
+\code|FIRST|, \code|LAST| or \code|BITSIZE (INTEGER)|.
+
+\index{literal!integer}%
+An integer literal is a sequence of decimal digits, such as \code|255|.  A
+literal in another base is written with the base, from 2 to 16, and an
+underscore in front of the digits: \code|16_FF|, \code|2_11111111| and
+\code|8_377| are all 255.  The digits above 9 are the letters \code|A| to
+\code|F|.  There are no negative literals: \code|-5| is the operator
+\code|-| applied to the literal \code|5|.
+
+\index{DIV@\texttt{DIV}}%
+\index{MOD@\texttt{MOD}}%
+\index{ABS@\texttt{ABS}}%
+\index{MIN@\texttt{MIN}}%
+\index{MAX@\texttt{MAX}}%
+The operations on integers are:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|+|, \code|-|, \code|*| & sum, difference, product \\
+\code|-x|, \code|+x| & negation, identity \\
+\code|x DIV y| & quotient, rounded down \\
+\code|x MOD y| & remainder, \code|x - y * (x DIV y)| \\
+\code|ABS (x)| & absolute value \\
+\code|MIN (x, y)|, \code|MAX (x, y)| & the smaller and the greater of two \\
+\code|=|, \code|#|, \code|<|, \code|<=|, \code|>|, \code|>=| & comparisons
+\end{tabular}
+\end{center}
+
+\noindent \code|/| is not among them: it divides only floating-point numbers
+(and sets).  \code|x DIV y| is the largest integer that is not greater than
+the exact quotient, so the quotient is rounded down, toward minus infinity,
+not toward zero.  \code|x MOD y| is defined to match: for a positive
+\code|y| it lies between 0 and \code|y - 1|, whatever the sign of \code|x|.
+
+\example{ch02/Division}
+
+\noindent This is what one wants in most programs that divide negative
+numbers: \code|x MOD 2 = 1| tests whether \code|x| is odd also for
+negative \code|x|, and \code|x MOD 7| is a day of the week also for a day
+before the first one.
+
+\begin{comparison}
+  C, C++, Java, C\# and Go round the quotient toward zero, so that in Java
+  \texttt{-7 / 2} is \texttt{-3} and \texttt{-7 \% 2} is \texttt{-1}.
+  Python's \texttt{//} and \texttt{\%} round down and agree with
+  \code|DIV| and \code|MOD|.  Java's \texttt{Math.floorDiv} and
+  \texttt{Math.floorMod} correspond to \code|DIV| and \code|MOD|.
+\end{comparison}
+
+Dividing by zero with \code|DIV| or \code|MOD| is a \term{checked runtime
+error}: the program stops with a message that names the file and the line.
+Checked runtime errors are errors that the implementation must detect when
+they happen; a subrange value that goes out of its range
+(Section~\ref{sec-basic-subranges}) is another one.
+
+\index{overflow}%
+\begin{pitfall}
+  When the result of an integer operation does not fit into an
+  \code|INTEGER|, it wraps around: the program goes on with a wrong value,
+  without any message.  The factorials show it:
+
+  \example{ch02/Factorials}
+
+  \noindent $21!$ is about $5.1 \cdot 10^{19}$, more than $2^{63}$.  A
+  program that may compute such numbers must check the operands before the
+  operation, or compute with floating-point numbers.
+\end{pitfall}
+
+\begin{implnote}
+  The Report lets the implementation decide what happens on overflow; the
+  interface \code|FloatMode| can tell a program what that is.  Both
+  implementations ignore integer overflow, as above.  Overflow in a
+  constant expression, which the compiler computes, is an error in both.
+\end{implnote}
+
+\index{CARDINAL@\texttt{CARDINAL}}%
+\code|CARDINAL| is the type of the integers from 0 to \code|LAST (INTEGER)|.
+It is not an unsigned type with its own arithmetic but a subrange of
+\code|INTEGER| (Section~\ref{sec-basic-subranges}): it is computed with
+like \code|INTEGER|, and assigning a negative value to a \code|CARDINAL|
+variable is a checked runtime error.  Lengths and counts are usually
+declared as \code|CARDINAL|.
+
+\section{Long integers}
+\index{LONGINT@\texttt{LONGINT}}%
+\index{LONGCARD@\texttt{LONGCARD}}%
+\index{literal!LONGINT@\texttt{LONGINT}}%
+
+The type \code|LONGINT| is a second integer type that is at least as large
+as \code|INTEGER|.  It has the same operations, and its literals end with
+the letter \code|L|: \code|0L|, \code|12345678901234567L|,
+\code|16_FFL|.  \code|LONGCARD| is its subrange of the integers from
+\code|0L| to \code|LAST (LONGINT)|.
+
+\code|INTEGER| and \code|LONGINT| are different types that do not mix: the
+operands of \code|+| must both be \code|INTEGER| or both \code|LONGINT|, and
+neither can be assigned to the other.  \code|VAL| converts between them
+(\code|VAL (n, LONGINT)|, \code|VAL (l, INTEGER)|; the second is a checked
+runtime error if the value does not fit), and \code|Fmt.LongInt| formats a
+\code|LONGINT|.
+
+\begin{implnote}
+  \code|LONGINT| is not in the Report of 1989; CM3 added it so that
+  programs on machines with 32-bit integers have a 64-bit type.  On the
+  64-bit machines of today, and in both implementations, \code|LONGINT| and
+  \code|INTEGER| have the same range.  Programs need \code|LONGINT| mainly
+  where an interface uses it, such as positions and lengths of files.
+\end{implnote}
+
+\section{Unsigned arithmetic}
+\label{sec-basic-word}
+\index{Word@\texttt{Word}}%
+\index{unsigned arithmetic}%
+
+Modula-3 has no unsigned integer types.  Where a program needs to compute
+with the bits of a word, for hash functions, checksums or bit masks, the
+interface \code|Word| of the library interprets the bits of an
+\code|INTEGER| as an unsigned number.  \code|Word.T| is \code|INTEGER|, and
+\code|Word| has procedures that compute modulo $2^{64}$, never with an
+overflow: \code|Plus|, \code|Times|, \code|Minus|, \code|Divide| and
+\code|Mod|; comparisons of unsigned numbers: \code|LT|, \code|LE|,
+\code|GT| and \code|GE|; and operations on bits: \code|And|, \code|Or|,
+\code|Xor|, \code|Not|, \code|Shift|, \code|Rotate|, \code|Extract| and
+\code|Insert|.  The interface \code|Long| has the same procedures for
+\code|LONGINT|.
+
+The following program computes the 64-bit FNV-1a hash of a few texts, a
+simple hash function that is defined by unsigned multiplications and
+exclusive ors:
+
+\example{ch02/Fnv}
+
+\noindent The constant \code|Offset| is greater than \code|LAST (INTEGER)|.
+A literal with an explicit base may be as large as $2^{64}-1$; its bits are
+taken as they are, so as an \code|INTEGER| it is negative, as the first line
+of the output shows.  \code|Fmt.Unsigned| formats an integer as an unsigned
+number, in base 16 unless it is given another base, and \code|Fmt.Pad| with
+the third argument \code|'0'| pads with zeros instead of blanks.  The type
+of \code|h| in \code|Hash| is \code|INTEGER|, the type of its initial value
+\code|Offset|; the result type \code|Word.T| says to the reader that the
+result is meant as a word.
+
+\section{Floating-point numbers}
+\label{sec-basic-reals}
+\index{REAL@\texttt{REAL}}%
+\index{LONGREAL@\texttt{LONGREAL}}%
+\index{EXTENDED@\texttt{EXTENDED}}%
+\index{floating-point number}%
+
+Modula-3 has three floating-point types: \code|REAL|, \code|LONGREAL| and
+\code|EXTENDED|.  In both implementations they are the single and double
+precision numbers of the IEEE standard, the \texttt{float} and
+\texttt{double} of C and Java; \code|EXTENDED| is the same as
+\code|LONGREAL|.  Most programs use \code|LONGREAL|.
+
+\index{literal!floating-point}%
+A floating-point literal has digits before and after the decimal point, and
+an optional exponent introduced by a letter that also gives the type:
+\code|E| for \code|REAL|, \code|D| for \code|LONGREAL|, and \code|X| for
+\code|EXTENDED|.  Without an exponent, the literal is a \code|REAL|.  So
+\code|2.5| and \code|6.022E23| are \code|REAL|, \code|0.1D0| and
+\code|1.0D-9| are \code|LONGREAL|.  \code|1.| and \code|.5| are not
+literals; they must be written \code|1.0| and \code|0.5|.
+
+The operations are \code|+|, \code|-|, \code|*| and \code|/|, the
+comparisons, \code|ABS|, \code|MIN| and \code|MAX|, and \code|MOD|, which is
+\code|x - y * FLOOR (x / y)| as for integers.  The operands of an operation
+must have the same type: \code|REAL| and \code|LONGREAL| do not mix any more
+than \code|INTEGER| and \code|REAL|.
+
+\index{Fmt@\texttt{Fmt}!Real@\texttt{Real}}%
+\index{Fmt@\texttt{Fmt}!LongReal@\texttt{LongReal}}%
+\example{ch02/Reals}
+
+\code|Fmt.Real| and \code|Fmt.LongReal| format a number with as many digits
+as are needed to distinguish it from all other numbers of its type, so
+the \code|REAL| one third has 8 digits and the \code|LONGREAL| one 16.  The
+second line shows that 0.1 and 0.2 have no exact binary representation,
+which is why floating-point numbers are rarely compared with \code|=|.  A
+second argument chooses a style: \code|Fmt.Style.Fix| writes the given
+number of digits after the decimal point, \code|Fmt.Style.Sci| writes the
+number in scientific notation with the given number of digits after the
+point.  The scientific style pads the sign and the exponent to fixed widths,
+so that numbers line up in a table, which explains the blank and the
+exponent \code|-001|.  The default style, \code|Fmt.Style.Auto|, chooses
+between the two and leaves out trailing zeros and a decimal point that no
+digit follows.
+
+\index{infinity}%
+Floating-point division by zero is not an error: \code|1.0 / 0.0| is
+infinity, which \code|Fmt.Real| writes as \texttt{Infinity}, and
+\code|0.0 / 0.0| is not a number, \texttt{NaN}.
+
+\begin{pitfall}
+  Integers and floating-point numbers do not mix in expressions:
+
+  \example{ch02/Average}
+
+  \noindent The integer must be converted first: \code|FLOAT (sum) / 3.0|.
+\end{pitfall}
+
+\subsection*{Conversions}
+\index{FLOAT@\texttt{FLOAT}}%
+\index{TRUNC@\texttt{TRUNC}}%
+\index{FLOOR@\texttt{FLOOR}}%
+\index{CEILING@\texttt{CEILING}}%
+\index{ROUND@\texttt{ROUND}}%
+
+\code|FLOAT (n)| converts an integer to a \code|REAL|, and
+\code|FLOAT (n, LONGREAL)| to a \code|LONGREAL|; the second argument is a
+type.  \code|FLOAT| also converts between the floating-point types:
+\code|FLOAT (x, LONGREAL)| for a \code|REAL| \code|x|.  In the other
+direction, four procedures convert a floating-point number to an integer,
+which differ in the way they round:
+
+\example{ch02/Rounding}
+
+\noindent \code|TRUNC| rounds toward zero, \code|FLOOR| down,
+\code|CEILING| up, and \code|ROUND| to the nearest integer.  All four
+return an \code|INTEGER|, or, with a second argument
+\code|LONGINT|, a \code|LONGINT|.
+
+\begin{implnote}
+  When a number lies exactly between two integers, the Report lets the
+  constant \code|RoundDefault| of the interface \code|FloatMode| decide,
+  which is \code|NearestElseEven| in both implementations: \code|ROUND (2.5)|
+  should be 2.  Both implementations round away from zero instead, so
+  \code|ROUND (2.5)| is 3 and \code|ROUND (-2.5)| is $-3$; newer versions of
+  CM3 round to the even integer, as the Report says.  A program that
+  depends on the rounding of ties should round itself, with
+  \code|FLOOR (x + 0.5)| for example.
+\end{implnote}
+
+\section{Booleans}
+\index{BOOLEAN@\texttt{BOOLEAN}}%
+\index{AND@\texttt{AND}}%
+\index{OR@\texttt{OR}}%
+\index{NOT@\texttt{NOT}}%
+
+The type \code|BOOLEAN| has the two values \code|FALSE| and \code|TRUE|.
+Comparisons produce Booleans, and \code|IF| and \code|WHILE| test them.  The
+operators on Booleans are \code|NOT|, \code|AND| and \code|OR|.  \code|AND|
+and \code|OR| are \term{conditional}: they evaluate their right operand only
+if the left one does not determine the result already.  In
+
+\begin{lstlisting}
+IF i < Text.Length (t) AND Text.GetChar (t, i) = ' ' THEN ...
+\end{lstlisting}
+
+\noindent \code|Text.GetChar| is called only when \code|i| is a valid index.
+\code|=| and \code|#| compare Booleans too; \code|a # b| is the exclusive
+or of \code|a| and \code|b|.
+
+\code|BOOLEAN| is an enumeration (Section~\ref{sec-basic-enums}) whose first
+value is \code|FALSE|, so \code|ORD (FALSE)| is 0, \code|ORD (TRUE)| is 1,
+and \code|FALSE < TRUE|.  \code|Fmt.Bool| turns a Boolean into the text
+\code|"TRUE"| or \code|"FALSE"|.
+
+\section{Characters}
+\label{sec-basic-chars}
+\index{CHAR@\texttt{CHAR}}%
+\index{character}%
+\index{literal!character}%
+
+The type \code|CHAR| holds the 256 characters of ISO Latin-1, whose first
+128 are the characters of ASCII.  A character literal is a character in
+single quotes, \code|'a'|, or an escape sequence in single quotes:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|'\n'|, \code|'\t'|, \code|'\r'|, \code|'\f'| & new line, tab,
+carriage return, form feed \\
+\code|'\\'|, \code|'\''|, \code|'\"'| & backslash, apostrophe, double
+quote \\
+\code|'\101'| & the character with the octal code 101, \code|'A'| \\
+\code|'\x41'| & the character with the hexadecimal code 41, \code|'A'|
+\end{tabular}
+\end{center}
+
+\noindent The same escape sequences are used in text literals, as in
+\code|"tab:\t"|.  An octal escape has exactly three digits, a hexadecimal one
+exactly two.
+
+\index{ORD@\texttt{ORD}}%
+\index{VAL@\texttt{VAL}}%
+Characters are not numbers, but they are ordered, and \code|ORD| and
+\code|VAL| convert between a character and its code: \code|ORD ('A')| is
+65, and \code|VAL (66, CHAR)| is \code|'B'|.  Arithmetic on characters goes
+through their codes, as in this program, which applies the old letter
+cipher ROT13 twice:
+
+\index{IO@\texttt{IO}!PutChar@\texttt{PutChar}}%
+\example{ch02/Rot13}
+
+\noindent \code|IO.PutChar| writes one character.  Because the letters
+\code|'a'| to \code|'z'| have consecutive codes, \code|ORD (c) - ORD ('a')|
+is the position of the letter \code|c| in the alphabet.
+
+\index{WIDECHAR@\texttt{WIDECHAR}}%
+The type \code|WIDECHAR| holds Unicode characters.  Its literals are written
+with a \code|W| in front, \code|W'x'|, and can also use the escapes
+\code|\x| with four hexadecimal digits and \code|\u| with six:
+\code|W'\x20AC'| is the euro sign.  A text literal with a \code|W| in front,
+\code|W"..."|, may contain such characters.  Most programs never need
+\code|WIDECHAR|: texts hold Unicode characters anyway, and the chapter on
+texts explains how.
+
+\begin{implnote}
+  \code|WIDECHAR| is an extension of CM3.  In both implementations of this
+  book it has 16 bits, so it holds the characters of Unicode up to
+  \texttt{U+FFFF}; newer versions of CM3 can be configured to give it the
+  whole range of Unicode.
+\end{implnote}
+
+\section{Enumerations}
+\label{sec-basic-enums}
+\index{enumeration}%
+
+An \term{enumeration} type is a type whose values are listed in its
+declaration:
+
+\begin{lstlisting}
+TYPE Day = {Mon, Tue, Wed, Thu, Fri, Sat, Sun};
+\end{lstlisting}
+
+\noindent The values are named with the type in front of them:
+\code|Day.Mon|, \code|Day.Fri|.  The names of two enumerations can therefore
+be the same without a conflict, and \code|Mon| alone means nothing.  The
+values are ordered as they are listed; \code|ORD| gives the position of a
+value, from 0, and \code|VAL| the value at a position.  \code|FIRST (Day)|
+and \code|LAST (Day)| are the first and the last value, and
+\code|NUMBER (Day)| is the number of values, 7.
+
+\index{NUMBER@\texttt{NUMBER}}%
+\example{ch02/Days}
+
+\noindent The \code|FOR| statement runs through all values of the
+enumeration.  There is no operation that gives the next value of an
+enumeration; \code|Next| computes it from the position, wrapping around
+after Sunday.  Writing the name of a value needs a table of names: the
+constant \code|Names| is an array with one text for each day, indexed by
+the days themselves, and \code|Names[d]| is the text for the day
+\code|d|.  Arrays have a chapter of their own.
+
+\begin{comparison}
+  An enumeration in Modula-3 is what it is in Pascal or C: a set of named
+  values, without methods, fields or names that can be printed.  A Java
+  \texttt{enum} is a class whose values are objects.  The
+  \code|ARRAY Day OF TEXT| plays the part of the method \texttt{name()} of
+  Java, and arrays indexed by an enumeration replace the fields of an
+  \texttt{enum} in general.
+\end{comparison}
+
+\section{Subranges}
+\label{sec-basic-subranges}
+\index{subrange}%
+
+A \term{subrange} type is a range of values of another type, given by its
+first and last value:
+
+\begin{lstlisting}
+TYPE
+  DayOfMonth = [1 .. 31];
+  Workday = [Day.Mon .. Day.Fri];
+  Digit = ['0' .. '9'];
+\end{lstlisting}
+
+\noindent The type of the bounds is the \term{base type} of the subrange:
+\code|INTEGER| for \code|DayOfMonth|, \code|Day| for \code|Workday|.  A
+subrange has the operations of its base type, and its values mix freely
+with those of the base type: \code|day + 1| for a \code|DayOfMonth| is an
+\code|INTEGER|.  When a value is assigned to a variable of a subrange type,
+or passed to a parameter of one, the program checks that it lies in the
+subrange; if not, that is a checked runtime error:
+
+\example{ch02/Range}
+
+\noindent The program stops at the assignment.  m3j writes the message in
+the form of CM3; its last lines name the file and the line.
+
+A subrange documents the values that a variable may have, and the checks
+find an error where it happens, not later where its consequences show.
+\code|CARDINAL| is the subrange \code|[0 .. LAST (INTEGER)]|.
+
+\section{Ordinal types}
+\label{sec-basic-ordinal}
+\index{ordinal type}%
+\index{INC@\texttt{INC}}%
+\index{DEC@\texttt{DEC}}%
+\index{FIRST@\texttt{FIRST}}%
+\index{LAST@\texttt{LAST}}%
+
+Integers, enumerations, subranges and the types \code|BOOLEAN|, \code|CHAR|
+and \code|WIDECHAR| are the \term{ordinal types}: their values are ordered
+and can be counted.  All ordinal types have the same set of operations:
+
+\begin{itemize}
+\item the comparisons \code|=|, \code|#|, \code|<|, \code|<=|, \code|>|,
+  \code|>=|;
+\item \code|ORD (x)|, the position of \code|x| (for an integer, the integer
+  itself), and \code|VAL (n, T)|, the value of type \code|T| at the position
+  \code|n|;
+\item \code|FIRST (T)|, \code|LAST (T)| and \code|NUMBER (T)|, the first and
+  the last value and the number of values of the type \code|T|;
+\item \code|INC (v)| and \code|DEC (v)|, which make the variable \code|v|
+  the next or the previous value, and \code|INC (v, n)| and
+  \code|DEC (v, n)|, which move it by \code|n| positions; for an
+  enumeration or a subrange, it is a checked runtime error if the result
+  is not a value of the type;
+\item \code|MIN| and \code|MAX|.
+\end{itemize}
+
+\noindent A \code|FOR| loop can run through any ordinal type, a
+\code|CASE| statement can choose by the value of one, and arrays can be
+indexed by them.  Floating-point numbers and texts are not ordinal types.
+
+\section{Expressions}
+\label{sec-basic-exprs}
+\index{expression}%
+\index{precedence}%
+
+An expression is built from operands and operators.  The operators bind in
+this order, from strongest to weakest:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|x.a|, \code|f (x)|, \code|a[i]|, \code|p^| & selection, call,
+indexing, dereferencing \\
+\code|+|, \code|-| (prefix) & identity, negation \\
+\code|*|, \code|/|, \code|DIV|, \code|MOD| & multiplication and division
+\\
+\code|+|, \code|-|, \code|&| & addition, subtraction, concatenation \\
+\code|=|, \code|#|, \code|<|, \code|<=|, \code|>|, \code|>=|, \code|IN|
+& comparisons, membership \\
+\code|NOT| & negation \\
+\code|AND| & conjunction \\
+\code|OR| & disjunction
+\end{tabular}
+\end{center}
+
+\noindent All infix operators are left associative: \code|a - b - c| is
+\code|(a - b) - c|.  Since the comparisons bind more strongly than
+\code|NOT|, \code|AND| and \code|OR|, conditions need no parentheses:
+
+\begin{lstlisting}
+IF x >= 0 AND x < n OR NOT done THEN ...
+\end{lstlisting}
+
+\noindent means \code|((x >= 0) AND (x < n)) OR (NOT done)|.
+
+\begin{comparison}
+  In Pascal and Modula-2, \code|AND| binds like \code|*| and \code|OR| like
+  \code|+|, so that \code|x >= 0 AND x < n| is an error there and must be
+  written with parentheses.  Modula-3 changed the precedences to those of C
+  and Java, in which \texttt{\&\&} and \texttt{||} bind more weakly than
+  the comparisons.  \code|&| is not ``and'' but the concatenation of texts.
+\end{comparison}
+
+\index{constant expression}%
+An expression whose operands are all literals and constants, combined with
+operators and with predeclared procedures such as \code|ORD|, \code|FIRST|
+or \code|NUMBER|, is a \term{constant expression}.  The compiler computes
+its value, and only constant expressions can be the values of constants,
+the bounds of subranges and the labels of \code|CASE| statements:
+
+\begin{lstlisting}
+CONST
+  Width = 20;
+  Half = Width DIV 2;
+  Bits = BITSIZE (INTEGER);
+\end{lstlisting}
+
+\noindent \code|BITSIZE (T)| and \code|BYTESIZE (T)| are the sizes of the
+values of a type in bits and in bytes.
+
+\section{Conversions to and from texts}
+\label{sec-basic-fmt}
+\index{Fmt@\texttt{Fmt}}%
+\index{Scan@\texttt{Scan}}%
+
+The interface \code|Fmt| turns values into texts, and the interface
+\code|Scan| turns texts into values:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|Fmt.Int (n)|, \code|Fmt.Int (n, base)| & an integer \\
+\code|Fmt.LongInt (n)|, \code|Fmt.Unsigned (n)| & a \code|LONGINT|, an
+unsigned integer \\
+\code|Fmt.Real (x)|, \code|Fmt.LongReal (x, style, digits)| & a
+floating-point number \\
+\code|Fmt.Bool (b)|, \code|Fmt.Char (c)| & a Boolean, a character \\
+\code|Fmt.Pad (t, n)| & the text \code|t|, padded to \code|n| characters \\
+\code|Scan.Int (t)|, \code|Scan.LongReal (t)| & the number written in the
+text \code|t| \\
+\code|Scan.Bool (t)| & the Boolean written in \code|t|
+\end{tabular}
+\end{center}
+
+\noindent \code|Scan.Int ("42")| is 42, and \code|Scan.Int ("ff", 16)| is
+255; blanks around the number are allowed.  When the text is not a number,
+\code|Scan| raises the exception \code|Lex.Error|, and when it is a number
+that does not fit, \code|FloatMode.Trap|; the chapter on exceptions shows
+how to handle them.  Appendix~\ref{app-library} lists the procedures of both
+interfaces.
+
+\section{A calendar}
+\label{sec-basic-calendar}
+
+The last program of this chapter writes the calendar of a month, as the
+Unix program \texttt{cal} does.  It uses enumerations for the months and
+the days of the week, subranges for the years and the days of a month, and
+integer arithmetic to compute the day of the week on which a month begins:
+
+\example{ch02/Calendar}
+
+\code|Year| is a subrange that begins with 1583, the first full year of the
+Gregorian calendar, whose rule for leap years \code|IsLeap| implements.
+The parameters of the procedures have subrange types, so a call with a
+day 0 or a year 1200 stops the program at once.  \code|Length| returns the
+number of days of a month.
+
+\code|WeekDay| uses Zeller's congruence, a formula for the day of the week
+of a date.  The formula treats January and February as the months 13 and 14
+of the previous year, so the procedure works on copies of the month and the
+year.  The copy \code|year| is declared as an \code|INTEGER|, not as a
+\code|Year|: for January 1583, it becomes 1582, which is not a \code|Year|.
+The formula uses \code|DIV| and \code|MOD| several times, and with them
+the declaration \code|WITH| names its intermediate results \code|k|,
+\code|j| and \code|h|; a \code|WITH| can name several values at once,
+separated by commas.  Zeller's formula numbers the days from Saturday,
+the enumeration \code|Day| from Sunday; \code|(h + 6) MOD 7| converts
+between the two.
+
+\code|PutMonth| writes the title, centered over the 20 columns of the
+calendar, the names of the days, and the days in seven columns.
+\code|column| is the column of the next day, from 0 for Sunday to 6 for
+Saturday; it starts at the weekday of the first day, as an integer.  Every
+day but the first in a line is preceded by a blank, and the line ends after
+Saturday.

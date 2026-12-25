@@ -1,0 +1,12 @@
+"Unlisted.m3", line 9: warning: CASE statement does not handle all possible values
+1 warning encountered
+one
+a few
+
+
+***
+*** runtime error:
+***    No handler specified for the current CASE value.
+***    file "Unlisted.m3", line 12
+***
+

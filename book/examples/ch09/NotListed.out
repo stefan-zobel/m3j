@@ -1,0 +1,10 @@
+"NotListed.m3", line 18: warning: potentially unhandled exception: NotListed.Empty
+1 warning encountered
+A
+
+***
+*** runtime error:
+***    Exception "NotListed.Empty" not in RAISES list
+***    file "NotListed.m3", line 12
+***
+

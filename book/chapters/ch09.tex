@@ -1,0 +1,233 @@
+\chapter{Exceptions}
+\label{ch-exceptions}
+
+An exception is a way for a procedure to report that it cannot do what it
+was asked to, without returning a special value that every caller must
+test.  Modula-3 was one of the first languages in which every procedure
+declares the exceptions it can raise.  This chapter describes how
+exceptions are declared, raised and handled, how the declarations are
+checked, the statement \code|TRY FINALLY| that cleans up on every way out
+of a block, and the exceptions of the library.
+
+\section{Declaring and raising exceptions}
+\label{sec-exceptions-raise}
+\index{exception}%
+\index{EXCEPTION@\texttt{EXCEPTION}}%
+\index{RAISE@\texttt{RAISE}}%
+\index{RAISES@\texttt{RAISES}}%
+
+An exception is declared with \code|EXCEPTION|, in a module or an
+interface, not in a procedure.  It can have an argument, whose type is
+given in parentheses:
+
+\begin{lstlisting}
+EXCEPTION
+  Insufficient (CARDINAL);
+  Frozen;
+\end{lstlisting}
+
+\noindent The statement \code|RAISE Frozen| raises an exception;
+\code|RAISE Insufficient (30)| raises one with an argument.  Raising an
+exception leaves the statement that raised it, and the procedure, and its
+caller, and so on, until a \code|TRY| statement is found that handles the
+exception.
+
+\index{raises set}%
+Every procedure declares the exceptions it can raise, its \term{raises
+set}, with \code|RAISES| at the end of its heading:
+
+\begin{lstlisting}
+PROCEDURE Withdraw (amount: CARDINAL) RAISES {Insufficient, Frozen} =
+\end{lstlisting}
+
+\noindent A procedure without a \code|RAISES| clause raises no exception,
+and \code|RAISES ANY| allows it to raise any exception.  The raises set
+includes the exceptions that come out of the procedures it calls, unless
+the procedure handles them.
+
+\section{Handling exceptions}
+\label{sec-exceptions-try}
+\index{TRY@\texttt{TRY}}%
+\index{EXCEPT@\texttt{EXCEPT}}%
+\index{handler}%
+
+The statement \code|TRY S EXCEPT handlers END| executes \code|S|.  If an
+exception is raised in \code|S|, or in a procedure called from \code|S|,
+that one of the handlers names, \code|S| is left and that handler is
+executed; then the program continues after the \code|TRY|.  A handler is
+written like a branch of a \code|CASE| statement, with the exceptions
+instead of the labels:
+
+\example{ch09/Withdraw}
+
+\noindent The handler \code|Insufficient (missing) => ...| declares a
+variable \code|missing| for the handler, which holds the argument of the
+exception.  A handler that does not name the argument can list several
+exceptions, separated by commas.  An \code|ELSE| at the end handles every
+exception that the other handlers do not name.
+
+An exception that the handlers do not name passes through the \code|TRY|
+to the statements around it, and to the caller.  If nobody handles it,
+the program stops:
+
+\example{ch09/Unhandled}
+
+\noindent The compiler warns about the two calls in the body of the
+module, which can raise \code|Negative| but are in no \code|TRY| that
+handles it.
+
+\section{Checking the raises sets}
+\label{sec-exceptions-check}
+\index{RAISES@\texttt{RAISES}!checking}%
+
+The raises set of a procedure is a promise to its callers.  The compiler
+checks it as far as it can and warns when a procedure may raise an
+exception that its raises set does not contain.  The promise is also
+checked at run time: when an exception tries to leave a procedure whose
+raises set does not contain it, that is a checked runtime error, even if a
+caller further up would handle it.
+
+\example{ch09/NotListed}
+
+\noindent \code|Initial| calls \code|First|, which can raise \code|Empty|,
+but its heading promises no exceptions at all.  The compiler warns, and
+when \code|Empty| is raised, the program stops at the border of
+\code|Initial| with a message that names the exception.  The fix is either
+to handle \code|Empty| in \code|Initial| or to add it to its raises set.
+
+\begin{comparison}
+  The raises sets correspond to the \texttt{throws} clauses of Java's
+  checked exceptions.  Java rejects a program whose method may throw a
+  checked exception that it does not declare; Modula-3 only warns, and
+  checks at run time instead.  Java's unchecked exceptions, such as
+  \texttt{NullPointerException}, correspond to Modula-3's checked runtime
+  errors, which are not exceptions and cannot be handled: they stop the
+  program.  C++ and C\# have no declared exceptions.
+\end{comparison}
+
+\index{FATAL@\texttt{<*FATAL*>}}%
+Some exceptions can be raised by a procedure in general but cannot be
+raised by a particular call: writing to a text writer never fails, though
+\code|Wr.PutText| declares \code|Wr.Failure|.  The pragma
+\code|<*FATAL Wr.Failure, Thread.Alerted*>| says that these exceptions are
+not handled in the scope that contains the pragma, which can be the whole
+module or a block, and that they should stop the program if they are raised
+anyway.  The compiler then does not warn about them.  \code|<*FATAL ANY*>|
+covers all exceptions.  The pragma is a deliberate decision, and should be
+used only where the exceptions are truly impossible or truly fatal.
+
+\section{TRY FINALLY}
+\label{sec-exceptions-finally}
+\index{FINALLY@\texttt{FINALLY}}%
+
+The statement \code|TRY S FINALLY C END| executes \code|S| and then
+\code|C|, whichever way \code|S| ends: normally, by an exception, or by a
+\code|RETURN| or \code|EXIT| that leaves \code|S|.  If \code|S| ended by
+an exception, the exception continues after \code|C|; if it ended by a
+\code|RETURN| or an \code|EXIT|, so does the procedure or the loop.
+\code|C| is the place for cleaning up: closing a file, releasing a lock,
+restoring a variable.
+
+\example{ch09/Finally}
+
+\noindent The Report defines \code|RETURN| and \code|EXIT| as exceptions
+that the procedure and the loop handle, which explains why
+\code|FINALLY| runs for them too.  In the \code|EXIT| case, the inner
+\code|TRY FINALLY| runs its cleanup when the \code|EXIT| leaves it, and the
+outer one when the procedure ends.
+
+\code|TRY FINALLY| does not handle exceptions; to handle an exception and
+clean up, the two statements are nested:
+\code|TRY TRY ... EXCEPT ... END FINALLY ... END|.  The statement
+\code|LOCK|, which the chapter on threads describes, is a \code|TRY FINALLY|
+that releases a mutex.
+
+\section{Exceptions as control flow}
+\label{sec-exceptions-control}
+
+Exceptions are cheap enough to be used for exits that statements do not
+offer, such as leaving several nested loops at once:
+
+\example{ch09/Search}
+
+\noindent The exception \code|Found| is raised and handled in the same
+block; it carries no argument, since the variables hold the result.  This
+use should stay local: an exception that escapes into a caller is part of
+the interface of a procedure and should mean that something did not
+work.
+
+\section{The exceptions of the library}
+\label{sec-exceptions-library}
+\index{Lex@\texttt{Lex}!Error@\texttt{Error}}%
+\index{FloatMode@\texttt{FloatMode}!Trap@\texttt{Trap}}%
+\index{Rd@\texttt{Rd}!Failure@\texttt{Failure}}%
+\index{Wr@\texttt{Wr}!Failure@\texttt{Failure}}%
+\index{Thread@\texttt{Thread}!Alerted@\texttt{Alerted}}%
+
+The library reports errors with exceptions that are declared in its
+interfaces.  The most common are:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|IO.Error| & \code|IO| could not read what was asked for \\
+\code|Rd.Failure (AtomList.T)| & a reader failed, for example on a
+read error \\
+\code|Rd.EndOfFile| & a reader is at its end \\
+\code|Wr.Failure (AtomList.T)| & a writer failed, for example on a full
+disk \\
+\code|OSError.E (AtomList.T)| & the operating system refused a request \\
+\code|Lex.Error| & a text or reader does not contain what was expected \\
+\code|FloatMode.Trap (Flag)| & an arithmetic error, such as an overflow \\
+\code|Thread.Alerted| & another thread asked this one to stop
+\end{tabular}
+\end{center}
+
+\noindent The arguments of type \code|AtomList.T| are lists of atoms,
+unique texts, that describe the error; the chapter on input and output
+shows how to turn them into a message.  \code|Scan| raises
+\code|Lex.Error| and \code|FloatMode.Trap|:
+
+\example{ch09/Numbers}
+
+\noindent A handler lists the exceptions it handles; the procedure
+\code|Convert| handles all exceptions that \code|Scan.Int| declares, so it
+needs no raises set of its own.
+
+\section{A calculator}
+\label{sec-exceptions-calc}
+
+The program of this section evaluates arithmetic expressions with
+integers, the four operations and parentheses.  It is a recursive-descent
+parser: each rule of the grammar, written in the comments, is a procedure
+that calls the procedures of the rules it uses.  Errors are reported with
+an exception whose argument tells where and what went wrong:
+
+\example{ch09/Calc}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch09/Calc.in}
+
+\noindent The argument of the exception \code|Failed| is a record with the
+position and the message of the error.  \code|Fail| raises it; all
+procedures that may call \code|Fail|, directly or indirectly, list
+\code|Failed| in their raises sets.  \code|Peek| raises nothing, and says
+so by having no \code|RAISES| clause.
+
+The three procedures \code|Expression|, \code|Term| and \code|Factor| are
+mutually recursive, since a factor can be an expression in parentheses.
+\code|Expression| and \code|Term| loop over their operators; the
+\code|CASE| with an \code|ELSE| that exits ends the loop at any character
+that is not an operator of the rule.  \code|Term| remembers the position of
+a \code|/| before it reads the divisor, so that the error message points to
+the operator.  \code|Factor| checks that a number fits into an
+\code|INTEGER| before it multiplies by 10, since an overflow would go
+unnoticed (Section~\ref{sec-basic-integers}).  Division rounds down, as
+\code|DIV| does.
+
+\code|Evaluate| handles the exception for one line, so that an error in
+one expression does not stop the program.  The handler writes a caret
+under the position of the error with \code|Fmt.Pad|.  The constant
+\code|Digits| and its type \code|Chars| are declared after the procedures
+that use them, which is allowed, though declaring them first would be
+clearer.

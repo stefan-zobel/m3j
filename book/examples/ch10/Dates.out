@@ -1,0 +1,8 @@
+1970-01-01 is a Thursday, day 0; 1000 days later is 1972-09-27
+2000-02-29 is a Tuesday, day 11016; 1000 days later is 2002-11-25
+1969-07-20 is a Sunday, day -165; 1000 days later is 1972-04-15
+1582-10-15 is a Friday, day -141427; 1000 days later is 1585-07-11
+error: February 2026 has no day 29
+error: there is no month 13
+error: "Christmas" is not of the form YYYY-MM-DD
+13568 days from 1989-11-01 to 2026-12-25

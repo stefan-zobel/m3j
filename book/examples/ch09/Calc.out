@@ -1,0 +1,13 @@
+2 + 3 * 4 = 14
+(1 + 2) * (3 + 4) = 21
+-7 / 2 = -4
+10 / (5 - 5)
+   ^ division by zero
+2 * (3 + 4
+          ^ ')' expected
+12 $ 4
+   ^ operator expected
+99999999999999999999 + 1
+^ number too large
+3 4
+  ^ operator expected

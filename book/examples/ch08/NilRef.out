@@ -1,0 +1,9 @@
+1 2
+
+
+***
+*** runtime error:
+***    Attempt to reference an illegal memory location.
+***    file "NilRef.m3", line 13
+***
+

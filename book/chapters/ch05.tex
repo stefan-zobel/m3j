@@ -1,0 +1,288 @@
+\chapter{Procedures}
+\label{ch-procs}
+
+Procedures are the unit of abstraction in every Modula-3 program, also in
+those that use objects, whose methods are procedures too.  This chapter
+describes how procedures are declared and called, the three ways of
+passing parameters, default values and keyword arguments, recursion,
+nested procedures, and procedures as values.  The exceptions that a
+procedure can raise are the subject of a later chapter.
+
+\section{Declaring and calling procedures}
+\label{sec-procs-decl}
+\index{PROCEDURE@\texttt{PROCEDURE}}%
+\index{procedure!declaration}%
+\index{signature}%
+
+A procedure declaration consists of a heading, an equals sign, and a block
+whose \code|END| repeats the name of the procedure:
+
+\begin{lstlisting}
+PROCEDURE Max3 (a, b, c: INTEGER): INTEGER =
+  BEGIN
+    RETURN MAX (a, MAX (b, c));
+  END Max3;
+\end{lstlisting}
+
+\noindent The heading gives the name and the \term{signature}: the formal
+parameters in parentheses, separated by semicolons, and after a colon the
+type of the result.  Parameters of the same kind can share a declaration,
+as \code|a, b, c| do.  A procedure without a result type is a \term{proper
+procedure}, called as a statement; one with a result type is a
+\term{function procedure}, called in expressions
+(Section~\ref{sec-stmts-calls}).  The result can be of any type except an
+open array: a function procedure can return a record or an array of
+fixed size as well as a number.
+
+A call gives the arguments in parentheses after the name.  The parentheses
+are needed also when there are no arguments, as in \code|IO.EOF ()|.
+The arguments are evaluated in an unspecified order before the procedure
+starts, so a call such as \code|F (Next (), Next ())| should not depend on
+which \code|Next| is called first.
+
+\section{Parameter modes}
+\label{sec-procs-modes}
+\index{parameter mode}%
+\index{VALUE@\texttt{VALUE}}%
+\index{VAR@\texttt{VAR}!parameter}%
+\index{READONLY@\texttt{READONLY}}%
+
+Each parameter has one of three \term{modes}, written in front of its
+name: \code|VALUE|, \code|VAR| or \code|READONLY|.
+
+\subsection*{VALUE}
+
+A \code|VALUE| parameter, the default when no mode is written, is a local
+variable of the procedure that is initialized with the value of the
+argument.  The procedure may change it, without effect on the caller.  The
+argument can be any expression assignable to the type of the parameter, so
+an \code|INTEGER| can be passed to a \code|CARDINAL| parameter, with a check
+of its value.  All parameters in the previous chapters were of this kind.
+
+\subsection*{VAR}
+
+A \code|VAR| parameter is another name for the variable that the caller
+passes: assigning to the parameter assigns to that variable.  Procedures
+use \code|VAR| parameters to change variables of their callers, and to
+return more than one result:
+
+\example{ch05/Exchange}
+
+\noindent The argument of a \code|VAR| parameter must be a variable, or a
+field or element of one, not an expression: \code|Swap (x, 3)| is an error.
+
+\begin{pitfall}
+  The variable passed to a \code|VAR| parameter must have the same type as
+  the parameter, not only an assignable one:
+
+  \example{ch05/VarType}
+
+  \noindent A \code|CARDINAL| is not an \code|INTEGER|, although every
+  \code|CARDINAL| value is one: \code|Double| could store a negative number
+  into \code|count|, which the type of \code|count| forbids.  The program
+  must copy the value into an \code|INTEGER| variable, or \code|Double|
+  must take a \code|VAR n: CARDINAL|.
+\end{pitfall}
+
+\subsection*{READONLY}
+
+A \code|READONLY| parameter cannot be changed by the procedure.  When the
+argument is a variable of the type of the parameter, the parameter is
+another name for it, like a \code|VAR| parameter, so nothing is copied;
+otherwise, it is a copy, like a \code|VALUE| parameter.  \code|READONLY| is
+the mode for large records and arrays that a procedure only reads:
+
+\example{ch05/Vectors}
+
+\noindent Passing \code|v| to \code|Length| as a \code|VALUE| parameter
+would copy its three numbers at every call, which matters little for
+three numbers but much for an array of a million.  \code|Scale| changes
+the vector and takes it as a \code|VAR| parameter.  \code|Math.sqrt| is
+the square root, from the interface \code|Math|.
+
+\begin{comparison}
+  \code|VAR| parameters correspond to the reference parameters of C++
+  (\texttt{int\&}), to \texttt{ref} parameters of C\#, and to \texttt{var}
+  parameters of Pascal; \code|READONLY| to \texttt{const T\&} in C++ and
+  \texttt{in} in C\#.  Java has only value parameters, so a Java method that
+  must return two results returns an object or an array.
+\end{comparison}
+
+\section{Default values and keyword arguments}
+\label{sec-procs-defaults}
+\index{default value}%
+\index{keyword argument}%
+
+A \code|VALUE| or \code|READONLY| parameter can have a \term{default
+value}, a constant expression after \code|:=|.  A call may leave out an
+argument for such a parameter, and the parameter gets its default.  If the
+type of the parameter is omitted, it is the type of the default, as for a
+variable.
+
+An argument can also be given by the name of its parameter, as a
+\term{keyword argument}: \code|title := "Results"|.  Keyword arguments
+can come in any order, after all arguments that are given by position.
+Together, defaults and keywords make it possible to leave out any
+argument with a default, not only the last ones:
+
+\example{ch05/Defaults}
+
+\noindent The library uses defaults much: \code|Fmt.Pad| has the
+parameters \code|text|, \code|length|, \code|padChar| with the default
+\code|' '|, and \code|align| with the default \code|Fmt.Align.Right|, and
+\code|Fmt.Int| has a \code|base| that defaults to 10.  A call that sets
+only one of several defaulted parameters names it, as in the last line.
+Keyword arguments also make calls with several arguments of the same type
+easier to read.
+
+\section{Recursion}
+\label{sec-procs-recursion}
+\index{recursion}%
+
+A procedure can call itself, directly or through other procedures.  Each
+call has its own parameters and variables
+(Section~\ref{sec-decls-lifetime}).  The towers of Hanoi are the classic
+example: to move $n$ discs from one peg to another, move $n-1$ discs out of
+the way onto the third peg, move the largest disc, and move the $n-1$ discs
+onto it.
+
+\example{ch05/Hanoi}
+
+\noindent Recursion is as efficient in Modula-3 as any other call.  It is
+limited by the size of the stack: a recursion that goes millions of calls
+deep, such as a recursive traversal of a long list, overflows it.
+
+\begin{implnote}
+  Both implementations stop a program whose stack overflows.  CM3 uses the
+  stack of the operating system; m3j uses the stack of the Java thread,
+  whose size the option \texttt{-Xss} of \texttt{java} sets.
+\end{implnote}
+
+\section{Nested procedures}
+\label{sec-procs-nested}
+\index{procedure!nested}%
+\index{procedure!local}%
+
+A procedure can be declared in the declarations of another procedure.  The
+inner procedure is local to the outer one, and it can use the parameters
+and variables of the outer one, including those that change after it was
+declared.  A nested procedure can be passed as an argument to another
+procedure, which can call it:
+
+\example{ch05/Perfect}
+
+\noindent A perfect number is the sum of its divisors.
+\code|ForEachDivisor| knows how to find the divisors of a number but not
+what to do with them; it calls its parameter \code|visit| for each one.
+\code|SumOfDivisors| passes its nested procedure \code|Add|, which adds each
+divisor to the variable \code|sum| of \code|SumOfDivisors|.  The type
+\code|Visitor| of the parameter \code|visit| is a procedure type; the next
+section describes them.
+
+\index{top-level procedure}%
+A nested procedure exists only as long as the call of the procedure around
+it, because the variables it uses exist only that long.  It can therefore
+be passed as an argument, which is used during the call, but it cannot be
+stored in a variable or returned as a result, where it could outlive the
+call.  Procedures declared directly in a module are \term{top-level}
+procedures, and have no such restriction.
+
+\begin{pitfall}
+  A nested procedure that is assigned to a variable or returned is not a
+  closure:
+
+  \program{ch05/Escape}
+
+  \noindent \code|MakeCounter| returns \code|Next|, which would use the
+  variable \code|count| after \code|MakeCounter| has returned.  The
+  compiler warns that a nested procedure is not assignable, and assigning
+  one is a checked runtime error, which CM3 reports at the \code|RETURN|.
+  (m3j does not detect this error; the program must not rely on it.)  A
+  counter that keeps its state is an object, the subject of a later
+  chapter.
+\end{pitfall}
+
+\section{Procedure types}
+\label{sec-procs-types}
+\index{procedure type}%
+\index{procedure!as value}%
+
+Procedures are values.  A procedure type is written as the keyword
+\code|PROCEDURE| followed by a signature:
+
+\begin{lstlisting}
+TYPE
+  Op = PROCEDURE (a, b: INTEGER): INTEGER;
+  Visitor = PROCEDURE (d: CARDINAL);
+\end{lstlisting}
+
+\noindent A variable of a procedure type holds a procedure or \code|NIL|,
+and calling it calls that procedure.  A procedure matches a procedure type
+if it has the same number of parameters, with the same types and modes,
+and the same result type; the names of the parameters do not matter.  The
+name of a top-level procedure is a constant of its type, so tables of
+procedures can be constants:
+
+\example{ch05/Operators}
+
+\noindent \code|Ops[k] (2, 5)| calls the procedure stored in the element
+\code|k| of the array.  Procedure values can be compared with \code|=| and
+\code|#|, and \code|NIL| is the procedure that is not there; calling it is
+a checked runtime error.
+
+\begin{implnote}
+  The names and the default values of the parameters are part of a
+  procedure type, but not of a procedure value.  When a procedure is
+  called through a variable, the defaults and keywords of the type of the
+  variable apply, not those of the declaration of the procedure.  It is
+  clearest to avoid defaults in procedure types.
+\end{implnote}
+
+\begin{comparison}
+  A procedure type is what a function pointer is in C, without the risk of
+  calling a pointer of the wrong type, and what a functional interface such
+  as \texttt{IntBinaryOperator} is in Java.  Java's lambdas and C\#'s
+  delegates capture variables and can outlive the method that made them;
+  Modula-3's procedure values do not, and the corresponding tool is an
+  object with a method.
+\end{comparison}
+
+\section{Numerical methods}
+\label{sec-procs-numerics}
+\index{ASSERT@\texttt{<*ASSERT*>}}%
+\index{Math@\texttt{Math}}%
+
+The program of this section finds roots of functions and computes their
+integrals.  The functions are procedures, passed as arguments to procedures
+that know nothing about them:
+
+\example{ch05/Numerics}
+
+\noindent \code|Root| finds a root by bisection: it halves the interval
+from \code|lo| to \code|hi| until it is shorter than \code|Tolerance|,
+keeping the half at whose ends the function has different signs.  The
+\code|WITH| binds two names, and the second one, \code|fMid|, uses the
+first; a \code|WITH| with several bindings is the same as nested
+\code|WITH| statements.  \code|Integral| uses Simpson's rule, which
+weights the values of the function at the points of the intervals
+alternately by 4 and 2.  Its parameter \code|n| has a default value, so
+that a caller who does not care about the number of intervals can leave it
+out.
+
+The pragma \code|<* ASSERT ... *>| states a condition that must hold at its
+place.  If it does not, the program stops with a checked runtime error that
+names the place.  Both implementations check assertions; the pragma
+documents the requirements of a procedure for the reader and finds the
+calls that violate them.
+
+\code|Solve| finds the \code|x| at which \code|f| has the value \code|y|.
+It uses \code|Root| on the difference \code|f (x) - y|, which is a nested
+procedure, since it needs the parameters \code|f| and \code|y| of
+\code|Solve|.  This is the typical use of a nested procedure: it adapts a
+procedure to a signature that another procedure expects, with values that
+come from the procedure around it.  \code|Cumulative| shows that the
+procedures can be combined freely: the last line solves an equation whose
+function computes an integral with each call.  \code|Math.sin| is passed
+like the procedures of the program; it is a procedure of the interface
+\code|Math|, which contains the usual mathematical functions on
+\code|LONGREAL| numbers and the constant \code|Math.Pi|.

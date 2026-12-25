@@ -1,0 +1,7 @@
+The program reads its input line by line and splits each line into words.
+A word is a sequence of letters; the program ignores the case of the
+letters, so that "The" and "the" are the same word. It counts each word in
+a binary search tree, whose nodes are records that the program allocates
+with NEW. The tree keeps the words in alphabetical order, so the program
+can write them in order. At the end, the program copies the nodes into an
+array and sorts it by the counts, to find the words that occur most often.

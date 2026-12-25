@@ -1,0 +1,221 @@
+\chapter{Generics}
+\label{ch-generics}
+
+The stack of integers in the previous chapter works for integers only.  A
+stack of texts would repeat the same code with another element type, and
+so would a stack of tasks.  Generics avoid the repetition: a generic
+interface and a generic module are written once, with an interface as a
+parameter that supplies the element type, and are instantiated for each
+element type a program needs.  This chapter shows how to write generics
+and how to instantiate them, and describes the generic tables, sequences,
+lists and sorting procedures of the library, which most programs use.
+
+\section{Generic interfaces and modules}
+\label{sec-generics-units}
+\index{generic}%
+\index{GENERIC@\texttt{GENERIC}}%
+\index{formal import}%
+
+A generic interface names its parameters after its name.  The parameters
+are interfaces, called \term{formal imports}; the body uses them as if it
+had imported interfaces of these names:
+
+\unit{ch13/Stack.ig}
+
+\noindent The stack uses \code|Elem.T|, the type of its elements, and
+nothing else of \code|Elem|.  The comment after the heading says what the
+generic requires of its parameter: here, that \code|Elem.T| is a type that
+is not an open array.  The generic module has the same parameter, and
+implements the generic interface:
+
+\unit{ch13/Stack.mg}
+
+\noindent The files of generic units have the extensions \texttt{.ig} and
+\texttt{.mg}.  A generic unit is not compiled by itself; it is a template
+for its instances, and the compiler checks it each time it is
+instantiated.
+
+\section{Instances}
+\label{sec-generics-instances}
+\index{instance}%
+
+An \term{instance} binds the formal imports to actual interfaces.  An
+instance of a generic interface is an interface, and an instance of a
+generic module is a module, each of which is a line in a file of its own:
+
+\begin{lstlisting}
+INTERFACE IntegerStack = Stack (Integer) END IntegerStack.
+MODULE IntegerStack = Stack (Integer) END IntegerStack.
+\end{lstlisting}
+
+\noindent The interface \code|IntegerStack| is the interface \code|Stack|
+with \code|Elem| replaced by the interface \code|Integer|, in whose place
+\code|Elem.T| is \code|Integer.T|, which is \code|INTEGER|.  The library
+has such interfaces for the basic types, for use as actual parameters:
+\code|Integer|, \code|Char|, \code|Boolean|, \code|Real|,
+\code|LongReal| and others, which declare a type \code|T| together with a
+\code|Brand|, and the procedures \code|Equal|, \code|Compare| and
+\code|Hash| that many generics require.  \code|Text| has them too, and any
+interface of one's own that declares them can be a parameter.
+
+\example{ch13/Stacks}
+
+\noindent The two instances are two distinct interfaces with distinct
+types: \code|IntegerStack.T| and \code|TextStack.T| have nothing to do with
+each other, as if they had been written separately.  The brand in the
+revelation of \code|Stack.mg| is not given explicitly, so the compiler makes
+a different one for each instance.
+
+To compile the program with m3j, the instances are given with the program,
+and the generic files must be in the same directory, or in one that
+\texttt{-I} names:
+
+\begin{lstlisting}[style=shell]
+$ m3j Stacks.m3 IntegerStack.i3 IntegerStack.m3 TextStack.i3 TextStack.m3 -run
+\end{lstlisting}
+
+\noindent In an \texttt{m3makefile}, the generic units are listed with
+\texttt{generic\_interface ("Stack")} and
+\texttt{generic\_implementation ("Stack")}, and the instances as modules.
+For the generics of the library there are shorter forms: the line
+\texttt{Table ("TextIntSeq", "Text", "IntSeq")} in an \texttt{m3makefile}
+creates the instance \code|TextIntSeqTbl| of the generic \code|Table|
+without any file of its own.
+
+\begin{comparison}
+  Modula-3's generics are instantiated explicitly, each instance once, as
+  the generic packages of Ada.  Unlike the templates of C++, an instance is
+  named and compiled as a unit of its own, and a program contains each
+  instance once, however many modules use it.  Unlike the generics of Java,
+  an instance works with the actual type, also with \code|INTEGER| and
+  records, without boxing.  There are no generic procedures, and the
+  compiler infers nothing: every instance is declared.
+\end{comparison}
+
+\section{Tables}
+\label{sec-generics-tables}
+\index{Table@\texttt{Table}}%
+\index{TextIntTbl@\texttt{TextIntTbl}}%
+\index{hash table}%
+
+The generic interface \code|Table (Key, Value)| of the library declares
+tables, maps from keys to values that are implemented as hash tables.  Its
+parameter \code|Key| must declare \code|Equal| and \code|Hash|, both
+parameters a \code|Brand|.  The library contains instances for the
+combinations of the key and value types \code|Integer|, \code|Text|,
+\code|Atom| and \code|Refany| (\code|IntIntTbl|, \code|TextIntTbl|,
+\code|TextRefTbl|, \code|IntTextTbl| and so on), named after the two
+types.  A table type \code|T| has these methods:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|get (k, VAR v)| & sets \code|v| to the value of \code|k|, and tells
+whether there is one \\
+\code|put (k, v)| & makes \code|v| the value of \code|k|, and tells whether
+\code|k| had one \\
+\code|delete (k, VAR v)| & removes \code|k|, sets \code|v| to its value,
+and tells whether it was there \\
+\code|size ()| & the number of keys \\
+\code|iterate ()| & an iterator over all keys and values
+\end{tabular}
+\end{center}
+
+\noindent The type \code|Default| is the hash table that implements them;
+\code|NEW (TextIntTbl.Default).init ()| makes an empty one.
+
+\example{ch13/Tables}
+
+\noindent \code|put| and \code|delete| return Booleans that a program often
+does not need, hence the \code|EVAL|s.  An iterator returns the entries one
+by one from its method \code|next|, which returns \code|FALSE| when there
+are no more.  The order of the entries is that of the hash table, which
+depends on the hash codes and is not meant to be relied on, so the program
+sorts the keys before it writes them.  The generic \code|SortedTable|, with
+instances such as \code|SortedTextIntTbl|, is a table whose iterators
+return the keys in order.
+
+\section{Sequences and lists}
+\label{sec-generics-sequences}
+\index{Sequence@\texttt{Sequence}}%
+\index{TextSeq@\texttt{TextSeq}}%
+\index{List@\texttt{List}}%
+
+The generic \code|Sequence (Elem)| declares sequences: arrays that grow and
+shrink at both ends.  The library has the instances \code|IntSeq|,
+\code|TextSeq|, \code|RefSeq|, \code|CharSeq| and \code|AtomSeq|.  A
+sequence is an object with the methods \code|addhi| and \code|addlo|,
+which add an element at the end or the beginning, \code|remhi| and
+\code|remlo|, which remove one there and return it, \code|get (i)| and
+\code|put (i, x)| for the element with the index \code|i|, \code|gethi| and
+\code|getlo| for the last and the first element, and \code|size|.  All of
+them take constant time, those that add an element on the average.
+
+\example{ch13/Sequences}
+
+\noindent \code|init| makes an empty sequence, \code|fromArray| one with the
+elements of an array.  A sequence is the usual replacement for the growing
+arrays of Section~\ref{sec-refs-arrays}, and for queues and stacks.
+
+The generic \code|List (Elem)| declares the linked lists of Lisp, with the
+instances \code|IntList|, \code|TextList|, \code|RefList| and
+\code|AtomList|.  A list is a reference to a record with the fields
+\code|head| and \code|tail|, as the list of Section~\ref{sec-refs-lists};
+the interface adds procedures such as \code|Cons|, \code|Length|,
+\code|Nth|, \code|Append|, \code|Reverse| and \code|Member|.  The library
+uses \code|AtomList.T| for the arguments of the exceptions of readers and
+writers.
+
+\section{Sorting}
+\label{sec-generics-sorting}
+\index{ArraySort@\texttt{ArraySort}}%
+\index{sorting}%
+
+The generic \code|ArraySort (Elem)| sorts arrays.  Its parameter must
+declare \code|Compare|, and its instances \code|IntArraySort| and
+\code|TextArraySort| are in the library.  \code|Sort (a)| sorts an open
+array \code|a| in place by \code|Elem.Compare|, and \code|Sort (a, cmp)|
+by a comparison procedure of the program's choice, which returns $-1$, 0
+or 1:
+
+\example{ch13/Sorting}
+
+\noindent \code|Descending| reverses the order of \code|Integer.Compare|;
+\code|ByLength| sorts words by their lengths and words of the same length
+alphabetically.  \code|ListSort| sorts lists in the same way.
+
+\section{A concordance}
+\label{sec-generics-concord}
+
+The program of this section writes a concordance of its input: for each
+word, the numbers of the lines on which it occurs.  It needs a table from
+words to sequences of line numbers, a type that the library does not have,
+so it instantiates the generic \code|Table| itself:
+
+\begin{lstlisting}
+INTERFACE TextIntSeqTbl = Table (Text, IntSeq) END TextIntSeqTbl.
+MODULE TextIntSeqTbl = Table (Text, IntSeq) END TextIntSeqTbl.
+\end{lstlisting}
+
+\noindent The actual parameter \code|IntSeq| is itself an instance of a
+generic interface, and it qualifies as the parameter \code|Value| of
+\code|Table| because it declares a type \code|T| and a \code|Brand|.
+
+\example{ch13/Concord}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch13/Concord.in}
+
+\noindent \code|Note| looks up the sequence of a word and creates it the
+first time the word occurs.  The sequence is an object, so the table holds a
+reference to it, and adding a line number to the sequence changes the
+value in the table without another \code|put|.  A line number is added only
+once, even if the word occurs twice on the line.
+
+\code|Scan| copies the line into an array of characters, converts the
+letters of each word to small letters in the array, and makes a text of the
+word with \code|Text.FromChars| and \code|SUBARRAY|.  Words shorter than
+four letters are left out, which removes most of the words that would only
+clutter the concordance.  \code|Report| collects the words from an
+iterator, sorts them, and writes each with its line numbers, which are in
+order because the lines are read in order.

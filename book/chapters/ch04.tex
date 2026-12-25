@@ -1,0 +1,282 @@
+\chapter{Statements}
+\label{ch-stmts}
+
+This chapter describes the statements of Modula-3 that control the flow of
+a program: assignments and calls, the conditional statements \code|IF| and
+\code|CASE|, the loops \code|WHILE|, \code|REPEAT|, \code|LOOP| and
+\code|FOR| with the statement \code|EXIT|, and the statement \code|WITH|.
+The statements that handle exceptions (\code|TRY|, \code|RAISE|), that
+distinguish types (\code|TYPECASE|) and that synchronize threads
+(\code|LOCK|) are described in the chapters on these subjects.
+
+\section{Statement sequences}
+\index{statement sequence}%
+\index{semicolon}%
+
+Statements are written one after the other, separated by semicolons.  A
+semicolon after the last statement of a sequence is allowed, as it is
+after the last declaration, and this book always writes it.  A sequence may
+also be empty: \code|BEGIN END| is a block that does nothing, and
+\code|IF done THEN ELSE INC (n) END| is legal, though not good style.
+
+Every structured statement is closed by \code|END|, so a statement sequence
+needs no brackets: the body of an \code|IF|, \code|WHILE| or \code|FOR| is a
+sequence of any number of statements.  Since every \code|IF| has its own
+\code|END|, there is also no doubt to which \code|IF| an \code|ELSE|
+belongs, which in C and Java depends on braces or on the nearest
+\texttt{if}.
+
+\section{Assignments}
+\label{sec-stmts-assign}
+\index{assignment}%
+\index{:=@\texttt{:=}}%
+
+An assignment \code|v := e| evaluates the expression \code|e| and stores its
+value in the variable \code|v|.  The left side is a \term{designator}: a
+variable, a field of a record (\code|p.x|), an element of an array
+(\code|a[i]|) or the target of a reference (\code|r^|).  The type of
+\code|e| must be assignable to the type of \code|v|
+(Section~\ref{sec-decls-assign}).
+
+An assignment is a statement, not an expression: it has no value, and
+\code|a := b := 0| is not Modula-3.  Assignment copies the value, also when
+the value is a record or an array: after \code|a := b| for two arrays,
+\code|a| and \code|b| are two arrays with the same elements, and changing
+one does not change the other.  (References and objects are values too,
+but their values are references; assigning one copies the reference, not
+what it refers to.)
+
+\index{INC@\texttt{INC}}%
+\index{DEC@\texttt{DEC}}%
+\code|INC (v)|, \code|DEC (v)|, \code|INC (v, n)| and \code|DEC (v, n)|
+increment and decrement a variable of an ordinal type
+(Section~\ref{sec-basic-ordinal}).  They are statements too.  There are no
+operators like \texttt{+=}; \code|v := v + e| or \code|INC (v, e)| does
+the same.
+
+\section{Procedure calls}
+\label{sec-stmts-calls}
+\index{procedure call}%
+\index{EVAL@\texttt{EVAL}}%
+
+A call of a procedure that returns no value, a \term{proper procedure}, is
+a statement: \code|IO.Put ("x")|.  A call of a procedure that returns a
+value, a \term{function procedure}, is an expression and cannot be used
+as a statement:
+
+\example{ch04/Discard}
+
+\noindent When a program calls a function procedure only for its effect and
+does not need its result, the statement \code|EVAL| evaluates an expression
+and throws its value away: \code|EVAL Text.Length (t)|.  It is rarely
+needed for procedures whose result says something, such as
+\code|Text.Length|, but it is common for procedures that return something
+the caller may ignore, such as a thread that \code|Thread.Fork| starts.
+
+\section{IF}
+\label{sec-stmts-if}
+\index{IF@\texttt{IF}}%
+\index{ELSIF@\texttt{ELSIF}}%
+
+The \code|IF| statement executes the statements after the first condition
+that is \code|TRUE|, or those after \code|ELSE| if none is:
+
+\begin{lstlisting}
+IF n < 0 THEN
+  sign := -1;
+ELSIF n = 0 THEN
+  sign := 0;
+ELSE
+  sign := 1;
+END;
+\end{lstlisting}
+
+\noindent There can be any number of \code|ELSIF| parts, and the
+\code|ELSE| part is optional.  The conditions must be Booleans; an
+integer is not a condition, so \code|IF n THEN| is an error, and
+\code|IF n # 0 THEN| is meant.
+
+\section{CASE}
+\label{sec-stmts-case}
+\index{CASE@\texttt{CASE}}%
+
+The \code|CASE| statement chooses among statement sequences by the value of
+an ordinal expression:
+
+\example{ch04/Grades}
+
+\noindent Each branch begins with a vertical bar, \texttt{|}, and lists its
+\term{labels}:
+constant expressions such as \code|Grade.C|, ranges such as
+\code|80 .. 89|, or lists of both, separated by commas.  The labels of the
+branches must not overlap, and each must be a value of the type of the
+expression.  The bar before the first branch is optional, but it is
+the custom to write it.  When the value is in none of the labels, the
+\code|ELSE| part is executed.  Unlike a \texttt{switch} in C or Java, a
+branch does not fall through into the next one, and there is no
+\texttt{break}.
+
+\code|Comment| has no \code|ELSE| part: its branches cover all five grades.
+\code|GradeOf| needs one for the scores below 60; listing
+\code|0 .. 59| instead would cover all of its parameter type too.
+
+\begin{pitfall}
+  When the value of the expression is in no label and there is no
+  \code|ELSE|, that is a checked runtime error, not an empty statement:
+
+  \example{ch04/Unlisted}
+
+  \noindent The compiler warns when it can see that a \code|CASE| without an
+  \code|ELSE| does not cover all values of the type of its expression.  A
+  \code|CASE| that is meant to do nothing for the other values needs an
+  empty \code|ELSE|.
+\end{pitfall}
+
+\section{WHILE and REPEAT}
+\label{sec-stmts-while}
+\index{WHILE@\texttt{WHILE}}%
+\index{REPEAT@\texttt{REPEAT}}%
+
+\code|WHILE c DO S END| tests the condition \code|c| and executes \code|S|
+as long as it is \code|TRUE|; if \code|c| is \code|FALSE| at the start,
+\code|S| is not executed at all.  \code|REPEAT S UNTIL c| executes \code|S|
+and tests the condition afterwards, so \code|S| executes at least once, and
+the loop ends when \code|c| becomes \code|TRUE|.  \code|REPEAT| needs no
+\code|END|; the \code|UNTIL| closes it.
+
+The difference matters at the edges.  Counting the digits of a number with
+\code|WHILE| gives 0 for the number 0, which has one digit:
+
+\example{ch04/Digits}
+
+\section{LOOP and EXIT}
+\label{sec-stmts-loop}
+\index{LOOP@\texttt{LOOP}}%
+\index{EXIT@\texttt{EXIT}}%
+
+\code|LOOP S END| executes \code|S| over and over.  The statement
+\code|EXIT| leaves the innermost enclosing loop, whether that is a
+\code|LOOP|, a \code|WHILE|, a \code|REPEAT| or a \code|FOR|.  \code|LOOP|
+with \code|EXIT| is the loop for the cases in which the condition to stop
+is in the middle of the body:
+
+\example{ch04/Exit}
+
+\noindent In \code|Ways|, the loop exits when \code|a * a| is more than
+half of \code|n|; the test needs \code|rest|, which the body computes
+first.  The body of the module runs through the numbers from 101 on until
+one is a sum of two squares in two ways.  The \code|WHILE| loop in
+\code|Ways| is nested in the \code|LOOP|; an \code|EXIT| in it would leave
+only the \code|WHILE|.
+
+\index{labeled break}%
+Modula-3 has no \code|EXIT| that leaves several loops at once and no
+\texttt{continue}.  To leave nested loops, a program can put them into a
+procedure of their own and leave it with \code|RETURN|, set a Boolean
+variable that the outer loops test, or raise an exception that is
+handled outside the loops (the chapter on exceptions shows how).  The
+equivalent of \texttt{continue} is an \code|IF| around the rest of the
+body.
+
+\section{FOR}
+\label{sec-stmts-for}
+\index{FOR@\texttt{FOR}}%
+\index{BY@\texttt{BY}}%
+
+The \code|FOR| statement runs through a sequence of values of an ordinal
+type:
+
+\example{ch04/Loops}
+
+\noindent \code|FOR i := a TO b BY s DO ... END| declares the variable
+\code|i|, whose scope is the body and whose type is the type of \code|a|
+and \code|b|.  It steps \code|i| from \code|a| by \code|s|, 1 if
+\code|BY| is omitted, until it passes \code|b|; a negative step counts
+down.  If the sequence is empty, the body is not executed, as in the fourth
+loop.  The bounds and the step are evaluated once, before the loop starts:
+the last loop executes three times, although it changes \code|n|.  The
+bounds can be characters, values of an enumeration or any other ordinal
+values.
+
+The variable of a \code|FOR| is read-only: the body cannot assign to it,
+and the loop cannot be left early by setting it.  It does not exist after
+the loop; a program that needs the value at which a loop ended uses a
+\code|WHILE| or \code|LOOP| with a variable of its own.
+
+\section{WITH}
+\label{sec-stmts-with}
+\index{WITH@\texttt{WITH}}%
+
+\code|WITH x = e DO S END| gives the name \code|x| to the value of \code|e|
+for the statements \code|S|.  Several names can be bound at once,
+separated by commas: \code|WITH a = e1, b = e2 DO ... END|.  What
+\code|x| stands for depends on \code|e|.  If \code|e| is an expression that
+is not a designator, such as \code|total + 1| or a call, \code|x| is its
+value, computed once, and it cannot be assigned.  If \code|e| is a
+designator, a variable or a part of one, \code|x| is another name for that
+variable: assigning to \code|x| assigns to the variable.
+
+\example{ch04/Alias}
+
+\noindent This makes \code|WITH| the usual way to work on an element of an
+array or a field of a record that has a long designator:
+\code|WITH c = counts[ORD (ch) - ORD ('a')] DO INC (c) END| computes the
+index once and increments that element.
+
+\begin{pitfall}
+  Since \code|WITH| names the variable itself, it cannot be used to remember
+  the value that a variable had at some point:
+
+  \example{ch04/Snapshot}
+
+  \noindent \code|start| is \code|pos|, so \code|pos - start| is always 0.
+  To keep the old value, a program declares a variable,
+  \code|VAR start := pos; BEGIN ... END|, which is a copy.
+\end{pitfall}
+
+\section{RETURN}
+\label{sec-stmts-return}
+\index{RETURN@\texttt{RETURN}}%
+
+\code|RETURN| ends the call of a procedure.  In a proper procedure it
+stands alone; in a function procedure it is followed by the result,
+\code|RETURN e|.  A function procedure must return a value: if its body ends
+without a \code|RETURN|, that is a checked runtime error.  \code|RETURN| is
+allowed only in procedures; the body of a module ends at its \code|END|.
+
+\section{A scanner}
+\label{sec-stmts-scanner}
+
+The program of this section splits a line of Modula-3 source into its
+tokens, the first step of a compiler.  It uses all the statements of this
+chapter, and \code|CASE| with ranges of characters in particular:
+
+\example{ch04/Tokens}
+
+\noindent The variables \code|line| and \code|pos| belong to the module, so
+that the procedures share them: \code|line| is the text to scan, and
+\code|pos| the position of the next character.  \code|Peek| returns the
+character at \code|pos|, or a later one, and the character with the code 0
+past the end of the line, so that the loops need no separate test for the
+end.  Its parameter has a default value, 0, which a call can leave out:
+\code|Peek ()| is \code|Peek (0)|.
+
+\code|Next| recognizes a token by its first character.  An identifier starts
+with a letter, and the \code|REPEAT| loop takes the letter and all letters,
+digits and underscores after it.  A number is a sequence of digits.  A text
+starts with a double quote and ends with the next one; if the line ends
+first, the token is an error.  A \code|(| is an operator, unless a
+\code|*| follows, which begins a comment; the \code|LOOP| looks for its end
+and has two exits, one for the end of the comment and one for the end of
+the line.  Some operators have two characters, such as \code|:=| and
+\code|<=|.  Anything else is an error of one character.  (The scanner is
+simplified: it does not know nested comments, character literals or
+numbers with a base.)
+
+\code|Scan| skips blanks and calls \code|Next| until the line ends.  It
+remembers the start of each token in a variable \code|start|, declared in a
+block statement, and uses \code|Text.Sub|, which returns a part of a text,
+to write the token.  \code|start| must be a variable, not a name bound by
+\code|WITH|, as the pitfall in Section~\ref{sec-stmts-with} explains.  The
+variables of the block are initialized in their order, so \code|start| gets
+the position before \code|Next| moves it.

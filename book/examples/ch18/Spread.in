@@ -1,0 +1,29 @@
+A1 'Item
+B1 'Price
+C1 'Qty
+D1 'Total
+A2 'Paper
+B2 4.5
+C2 10
+D2 =B2*C2
+A3 'Pens
+B3 1.2
+C3 25
+D3 =B3*C3
+A4 'Ink
+B4 22
+C4 2
+D4 =B4 * C4
+A6 'Sum
+C6 =SUM(C2:C4)
+D6 =SUM(D2:D4)
+A7 'Average
+B7 =AVG(B2:B4)
+D7 =D6 / C6
+A9 'Errors
+B9 =C9 + 1
+C9 =B9 * 2
+D9 =D2 / (C3 - 25)
+B10 =A2 * 2
+C10 =3 + * 4
+D10 =MAX(B2:B4) - (MIN(B2:B4) - 1)

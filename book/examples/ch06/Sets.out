@@ -1,0 +1,7 @@
+7 vowels, 12 consonants
+both:   {Wed Fri}
+either: {Mon Wed Thu Fri Sat}
+only Alice: {Mon}
+one of them: {Mon Thu Sat}
+free: {Tue Sun}
+TRUE FALSE

@@ -1,0 +1,21 @@
+------------------------------------------------
+A  Modula-3  program  consists  of  modules  and
+interfaces.  An interface declares what a module
+offers  to  the  rest  of  the  program, and the
+module   implements   it.  Everything  that  the
+interface  does  not  declare  is private to the
+module,  and the compiler checks every use of an
+interface against its declarations.
+
+------------------------------
+A Modula-3 program consists of
+modules   and  interfaces.  An
+interface   declares   what  a
+module  offers  to the rest of
+the  program,  and  the module
+implements it. Everything that
+the interface does not declare
+is  private to the module, and
+the  compiler checks every use
+of  an  interface  against its
+declarations.

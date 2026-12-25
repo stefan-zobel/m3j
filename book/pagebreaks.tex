@@ -1,0 +1,54 @@
+% Page breaks of the PDF, read by preamble.tex.
+%
+% Page breaks: a short listing is not broken, together with its
+% output (up to 10 lines together); a longer one starts only if 5 of
+% its lines fit.  \bookneed does nothing directly after a heading (whose own
+% \needspace has made room) and inside boxes.
+\ExplSyntaxOn
+\int_new:N \l__book_lines_int
+\ior_new:N \g__book_lines_ior
+\cs_new_protected:Npn \book_count_lines:n #1
+  {
+    \int_zero:N \l__book_lines_int
+    \ior_open:Nn \g__book_lines_ior {#1}
+    \ior_str_map_inline:Nn \g__book_lines_ior { \int_incr:N \l__book_lines_int }
+    \ior_close:N \g__book_lines_ior
+  }
+% \booklines{file}: the number of lines of the file, in \booklinecount.
+\NewDocumentCommand \booklines { m }
+  { \book_count_lines:n {#1} \cs_set:Npx \booklinecount { \int_use:N \l__book_lines_int } }
+% \bookneedfor{program lines}{output lines}
+\NewDocumentCommand \bookneedfor { m m }
+  {
+    \int_compare:nNnTF { #1 + #2 } < { 11 }
+      { \bookneed { \dim_eval:n { \baselineskip * (#1 + #2 + 3) } } }
+      { \bookneed { \dim_eval:n { \baselineskip * (\int_min:nn {#1} {5} + 2) } } }
+  }
+\ExplSyntaxOff
+\makeatletter
+\newcommand{\bookneed}[1]{\ifinner\else\if@nobreak\else\needspace{#1}\fi\fi}
+% The last lines of a listing from a file are not separated from the line
+% before them, so that a page never begins with only one or two of its lines.
+\newcount\book@widowfrom \book@widowfrom=100000
+\lst@AddToHook{EveryLine}{\ifnum\lst@lineno<\book@widowfrom\else\ifnum\lst@lineno<\numexpr\book@widowfrom+2\relax\vadjust{\nobreak}\fi\fi}
+\lst@AddToHook{DeInit}{\global\book@widowfrom=100000\relax}
+\newcommand{\bookwidows}{\global\book@widowfrom=\numexpr\booklinecount-2\relax}
+\makeatother
+\renewcommand{\program}[1]{\booklines{build/listings/#1.m3}\bookneedfor{\booklinecount}{0}\bookwidows
+  \lstinputlisting{build/listings/#1.m3}}
+\renewcommand{\programpart}[2]{\booklines{build/listings/#1.#2.m3}\bookneedfor{\booklinecount}{0}\bookwidows
+  \lstinputlisting{build/listings/#1.#2.m3}}
+\renewcommand{\unit}[1]{\booklines{build/listings/#1}\bookneedfor{\booklinecount}{0}\bookwidows
+  \lstinputlisting{build/listings/#1}}
+\renewcommand{\javaprogram}[1]{\booklines{examples/#1.java}\bookneedfor{\booklinecount}{0}%
+  \lstinputlisting[language=Java,basicstyle=\ttfamily\small,keywordstyle=\bfseries\color{MKeyword}]{examples/#1.java}}
+\renewcommand{\outputof}[1]{\booklines{examples/#1.out}\bookneedfor{0}{\booklinecount}\bookwidows
+  \lstinputlisting[style=output]{examples/#1.out}}
+\renewcommand{\example}[1]{\booklines{examples/#1.out}\edef\bookoutlines{\booklinecount}%
+  \booklines{build/listings/#1.m3}\bookneedfor{\booklinecount}{\bookoutlines}%
+  \program{#1}\outputof{#1}}
+% Listings in the text: at least five lines on the page.
+\AddToHook{env/lstlisting/before}{\bookneed{5\baselineskip}}
+% Headings: not at the foot of a page.
+\AddToHook{cmd/section/before}{\needspace{8\baselineskip}}
+\AddToHook{cmd/subsection/before}{\needspace{6\baselineskip}}

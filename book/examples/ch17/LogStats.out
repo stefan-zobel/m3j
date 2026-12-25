@@ -1,0 +1,17 @@
+{
+  "requests": 6,
+  "malformed": 1,
+  "status": {
+    "200": 3,
+    "302": 1,
+    "304": 1,
+    "404": 1
+  },
+  "bytes": {
+    "/book.pdf": 2097152,
+    "/index.html": 5120,
+    "/missing": 312
+  }
+}
+requests by status, read back: 6
+SHA-256: 313623f7475b9d97...

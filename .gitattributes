@@ -14,4 +14,7 @@ tools/dist/m3build text eol=lf
 *.yml text eol=lf
 #
 *.html linguist-documentation
+*.css linguist-documentation
+*.lua linguist-documentation
+*.tex linguist-documentation
 

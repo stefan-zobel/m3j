@@ -1,0 +1,11 @@
+arguments    4
+generic      1, 2, 5, 6
+instance     3, 5, 6
+interface    1, 5
+interfaces   3, 4
+module       2, 6
+names        4
+parameters   1, 2, 3
+passes       4
+that         4
+with         1, 2

@@ -1,0 +1,211 @@
+% Preamble of the book: fonts, colors, the listing style for Modula-3, and
+% the macros of the text.  Everything here must also be understood by the
+% HTML conversion (pandoc, see html/m3.lua): plain \newcommand macros,
+% listings, tables; no TikZ or other drawing.  The boxes (pitfall,
+% comparison) are tcolorbox environments, which pandoc does not expand; it
+% keeps them as blocks with their name as class, and html/m3.lua gives
+% them their heading.
+
+\usepackage{amsmath}
+\usepackage{fontspec}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage[english]{babel}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+% Pages are not stretched to a common height: with many listings that
+% cannot be broken, a stretched page shows large gaps between paragraphs.
+\raggedbottom
+% Subsections (\subsection*), the headings within a section: in the size of
+% the text, with at least one empty line above them.
+\RedeclareSectionCommand[
+  font=\normalsize\sffamily\bfseries,
+  beforeskip=1.5\baselineskip plus 0.5\baselineskip minus 0.2\baselineskip,
+  afterskip=0.5\baselineskip, afterindent=false]{subsection}
+% Room in the table of contents for section numbers such as 11.11.
+\RedeclareSectionCommand[tocnumwidth=2.9em]{section}
+
+% Colors.  The palette is muted on purpose: the colors only add to bold
+% (reserved words) and italics (comments), so that a listing reads the same
+% printed in black and white, and no two kinds of text differ only by red
+% against green.  html/style.css uses the same values.
+\usepackage{xcolor}
+\definecolor{LinkBlue}{HTML}{1F3F7A}
+\definecolor{MKeyword}{HTML}{1A3A8C}
+\definecolor{MType}{HTML}{1D6B6B}
+\definecolor{MComment}{HTML}{56705A}
+\definecolor{MPragma}{HTML}{6A4C7A}
+\definecolor{MString}{HTML}{8A3B1C}
+\definecolor{MBackground}{HTML}{F5F6F8}
+\definecolor{MFrame}{HTML}{D3D7DD}
+\definecolor{MOutput}{HTML}{4A4A4A}
+\definecolor{MOutputRule}{HTML}{B4B8BE}
+\definecolor{PitfallRule}{HTML}{B06A1E}
+\definecolor{PitfallBack}{HTML}{FBF6EF}
+\definecolor{CompareRule}{HTML}{6B7A8F}
+\definecolor{CompareBack}{HTML}{F3F5F8}
+
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{longtable}
+\usepackage{makeidx}
+\makeindex
+\usepackage[colorlinks,linkcolor=LinkBlue,urlcolor=LinkBlue,citecolor=LinkBlue,linktoc=all,bookmarksnumbered,pdfusetitle]{hyperref}
+
+\usepackage{listings}
+% A heading sets the flag @nobreak, which the first paragraph after it
+% clears.  A listing directly after a heading empties \everypar, so the
+% flag would stay set, and the next heading would omit its space above as
+% if it followed the first one directly.  The end of a listing clears it.
+\makeatletter
+\lst@AddToHook{DeInit}{\global\@nobreakfalse}
+\makeatother
+
+% Modula-3.  Reserved words and names are case-sensitive.  Class 1: the
+% reserved words and the constants TRUE, FALSE and NIL (bold, dark blue).
+% Class 2: the predeclared types (teal).  Class 3: the predeclared
+% procedures, which are set like other names; they are listed so that the
+% three lists hold every reserved identifier.  The lists are those of the
+% front end of m3j and of the TextMate grammar of the extension for Visual
+% Studio Code; a test of m3j (tools/book_test.py) checks that they agree,
+% and html/m3.lua reads them from here.  Comments nest; pragmas, between
+% <* and *>, are set in a color of their own.
+\lstdefinelanguage{Modula3}{
+  sensitive=true,
+  morekeywords=[1]{AND,ANY,ARRAY,AS,BEGIN,BITS,BRANDED,BY,CASE,CONST,DIV,DO,
+    ELSE,ELSIF,END,EVAL,EXCEPT,EXCEPTION,EXIT,EXPORTS,FALSE,FINALLY,FOR,FROM,
+    GENERIC,IF,IMPORT,IN,INTERFACE,LOCK,LOOP,METHODS,MOD,MODULE,NIL,NOT,
+    OBJECT,OF,OR,OVERRIDES,PROCEDURE,RAISE,RAISES,READONLY,RECORD,REF,REPEAT,
+    RETURN,REVEAL,SET,THEN,TO,TRUE,TRY,TYPE,TYPECASE,UNSAFE,UNTIL,UNTRACED,
+    VALUE,VAR,WHILE,WITH},
+  morekeywords=[2]{ADDRESS,BOOLEAN,CARDINAL,CHAR,EXTENDED,INTEGER,LONGCARD,
+    LONGINT,LONGREAL,MUTEX,NULL,REAL,REFANY,ROOT,TEXT,WIDECHAR},
+  morekeywords=[3]{ABS,ADR,ADRSIZE,BITSIZE,BYTESIZE,CEILING,DEC,DISPOSE,
+    FIRST,FLOAT,FLOOR,INC,ISTYPE,LAST,LOOPHOLE,MAX,MIN,NARROW,NEW,NUMBER,ORD,
+    ROUND,SUBARRAY,TRUNC,TYPECODE,VAL},
+  morecomment=[n]{(*}{*)},
+  morecomment=[s][\color{MPragma}]{<*}{*>},
+  morestring=[b]{"},
+  morestring=[b]{'},
+}
+\lstset{
+  language=Modula3,
+  basicstyle=\ttfamily\small,
+  keywordstyle=[1]{\bfseries\color{MKeyword}},
+  keywordstyle=[2]{\color{MType}},
+  keywordstyle=[3]{},
+  commentstyle=\itshape\color{MComment},
+  stringstyle=\color{MString},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{MFrame},
+  backgroundcolor=\color{MBackground},
+  framesep=0.5em,
+  xleftmargin=1.5em,
+  xrightmargin=0.5em,
+  framexleftmargin=0.3em,
+  aboveskip=0.8\baselineskip,
+  belowskip=0.6\baselineskip,
+}
+\lstdefinestyle{output}{
+  language={},
+  basicstyle=\ttfamily\small\color{MOutput},
+  backgroundcolor={},
+  frame=leftline,
+  framerule=1.5pt,
+  rulecolor=\color{MOutputRule},
+  xleftmargin=1.5em,
+  framexleftmargin=0.6em,
+  aboveskip=0.3\baselineskip,
+}
+% The grammar of the appendix on syntax: reserved words as in programs,
+% terminal symbols quoted (and so set like strings), no frame.
+\lstdefinestyle{grammar}{
+  language=Modula3,
+  basicstyle=\ttfamily\small,
+  columns=fixed,
+  backgroundcolor={},
+  frame=none,
+  breaklines=false,
+  xleftmargin=1.5em,
+  aboveskip=0.5\baselineskip,
+  belowskip=0.5\baselineskip,
+}
+\lstdefinestyle{shell}{
+  language={},
+  basicstyle=\ttfamily\small,
+  backgroundcolor={},
+  frame=none,
+  xleftmargin=1.5em,
+}
+
+% \example{ch01/Hello}: the program examples/ch01/Hello.m3 (its excerpt,
+% see tools/run_examples.py) followed by its recorded output.
+% \program{...}: the program only.  \outputof{...}: the output only.
+% \programpart{ch07/Calc}{types}: the excerpt named types of the program.
+% \unit{ch01/Roman.i3}: a unit of a program other than its main module
+% (an interface, or a module that a cfg file names), with its extension.
+\newcommand{\program}[1]{\lstinputlisting{build/listings/#1.m3}}
+\newcommand{\programpart}[2]{\lstinputlisting{build/listings/#1.#2.m3}}
+\newcommand{\unit}[1]{\lstinputlisting{build/listings/#1}}
+\newcommand{\javaprogram}[1]{\lstinputlisting[language=Java,basicstyle=\ttfamily\small,keywordstyle=\bfseries\color{MKeyword}]{examples/#1.java}}
+\newcommand{\outputof}[1]{\lstinputlisting[style=output]{examples/#1.out}}
+\newcommand{\example}[1]{\program{#1}\outputof{#1}}
+% Page breaks around listings and headings (only for the PDF; the HTML
+% version does not read the file).
+\InputIfFileExists{pagebreaks.tex}{}{}
+
+% Inline Modula-3: \code|x := 1|, or \code!a | b! where the text has a bar.
+\newcommand{\code}{\lstinline}
+
+% \term{opaque type}: a term introduced here (italic, in the index).
+% \refterm{name}: the term the Report uses for the same thing, where it
+% differs (in the index, so that a reader of the Report finds it).
+\newcommand{\term}[1]{\emph{#1}\index{#1}}
+\newcommand{\refterm}[1]{\textsf{#1}\index{#1@\textsf{#1} (Report)}}
+
+% Boxes: a pitfall, and a comparison with other languages.  A thin rule on
+% the left and a light background; the heading in bold.
+\usepackage[breakable,skins]{tcolorbox}
+\newtcolorbox{pitfall}{breakable,enhanced jigsaw,
+  colback=PitfallBack,colframe=PitfallRule,boxrule=0pt,leftrule=2.5pt,arc=0pt,
+  left=0.8em,right=0.8em,top=0.5em,bottom=0.5em,fontupper=\small,
+  before upper={\textbf{Pitfall.}\ }}
+\newtcolorbox{comparison}{breakable,enhanced jigsaw,
+  colback=CompareBack,colframe=CompareRule,boxrule=0pt,leftrule=2.5pt,arc=0pt,
+  left=0.8em,right=0.8em,top=0.5em,bottom=0.5em,fontupper=\small,
+  before upper={\textbf{Other languages.}\ }}
+% A note on the implementations (m3j and CM3).
+\newenvironment{implnote}{\begin{quote}\small\textbf{Implementation note.}\ }{\end{quote}}
+
+% The appendix on the library: the heading of a procedure, in a listing of
+% style heading, followed by its description in an opdesc environment.
+\lstdefinestyle{heading}{
+  language=Modula3,
+  basicstyle=\ttfamily\small,
+  backgroundcolor={},
+  frame=t,
+  framerule=0.3pt,
+  rulecolor=\color{MFrame},
+  framesep=3pt,
+  xleftmargin=0pt,
+  xrightmargin=0pt,
+  framexleftmargin=0pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  breakindent=4em,
+  aboveskip=0.7\baselineskip,
+  belowskip=0.2\baselineskip,
+}
+\newenvironment{opdesc}{\begin{list}{}{\setlength{\leftmargin}{1.5em}%
+  \setlength{\topsep}{0pt}\setlength{\parsep}{0.4\baselineskip}%
+  \setlength{\itemsep}{0pt}}\item[]\leavevmode\ignorespaces}{\end{list}}
+
+% Room for three-digit page numbers in the table of contents
+\DeclareTOCStyleEntries[pagenumberwidth=2.2em]{tocline}{chapter,section}

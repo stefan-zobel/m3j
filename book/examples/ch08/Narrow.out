@@ -1,0 +1,9 @@
+TRUE
+
+
+***
+*** runtime error:
+***    An explicit or implicit NARROW() operation failed.
+***    file "Narrow.m3", line 11
+***
+

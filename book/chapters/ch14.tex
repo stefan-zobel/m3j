@@ -1,0 +1,184 @@
+\chapter{Threads}
+\label{ch-threads}
+
+A Modula-3 program can run several \term{threads} at once.  The threads
+share the memory of the program: its module variables and everything on
+the heap.  This makes communication between threads cheap, and it makes it
+necessary to synchronize them, so that one thread does not read data that
+another one is in the middle of changing.  Modula-3 provides threads in the
+interface \code|Thread| and synchronization with mutexes, the statement
+\code|LOCK|, and condition variables.  This chapter describes them, and how
+a thread is asked to stop.
+
+\section{Creating threads}
+\label{sec-threads-fork}
+\index{thread}%
+\index{Thread@\texttt{Thread}}%
+\index{Thread@\texttt{Thread}!Fork@\texttt{Fork}}%
+\index{Thread@\texttt{Thread}!Join@\texttt{Join}}%
+\index{Thread@\texttt{Thread}!Closure@\texttt{Closure}}%
+
+A program starts with one thread, which runs the initialization of the
+modules and the body of the main module.  \code|Thread.Fork (cl)| starts a
+new thread, which executes \code|cl.apply ()|, and returns a handle of type
+\code|Thread.T| for it.  The argument is a \term{closure}, an object of a
+subtype of \code|Thread.Closure|, whose method \code|apply| is the code of
+the thread and whose fields are its data.  \code|Thread.Join (t)| waits
+until the thread \code|t| has finished and returns the result of its
+\code|apply|, a \code|REFANY|.
+
+\example{ch14/ForkJoin}
+
+\noindent Each \code|Summer| sums one part of the range, and returns its sum
+as a reference to an integer, since \code|apply| returns a \code|REFANY|.
+The main thread starts the four threads, then joins them in order; joining
+a thread that has finished already returns at once.  A thread must be
+joined at most once.  A program ends when its main thread ends, whether
+other threads are still running or not.
+
+\begin{comparison}
+  \code|Thread.Closure| corresponds to Java's \texttt{Runnable} or, since it
+  returns a result, to \texttt{Callable}, and \code|Thread.Join| to
+  \texttt{Thread.join} combined with \texttt{Future.get}.  The data that a
+  Java lambda would capture are fields of the closure object.
+\end{comparison}
+
+\section{Mutexes and LOCK}
+\label{sec-threads-lock}
+\index{MUTEX@\texttt{MUTEX}}%
+\index{LOCK@\texttt{LOCK}}%
+\index{data race}%
+
+When two threads update the same variable without synchronization, the
+result is unpredictable: \code|INC (count)| reads \code|count|, adds one
+and writes it back, and if two threads do this at the same time, both may
+read the same value, and one of the increments is lost.
+
+\begin{pitfall}
+  A shared variable that several threads update needs a lock.  With
+  this procedure as the \code|apply| of several threads, the final count
+  is usually less than the number of increments, and different from run to
+  run:
+
+\begin{lstlisting}
+PROCEDURE Increment (self: Incrementer): REFANY =
+  BEGIN
+    FOR i := 1 TO Steps DO INC (count) END;   (* wrong: no lock *)
+    RETURN NIL;
+  END Increment;
+\end{lstlisting}
+
+  \noindent The safety of Modula-3 does not extend to this: a data race
+  cannot corrupt the memory of the program, but it can make its results
+  wrong.
+\end{pitfall}
+
+A \term{mutex}, a value of the predeclared type \code|MUTEX|, is a lock
+that at most one thread holds at a time.  The statement
+\code|LOCK m DO S END| waits until the mutex \code|m| is free, takes it,
+executes \code|S|, and releases \code|m|, also when \code|S| is left by an
+exception, a \code|RETURN| or an \code|EXIT|.  A mutex is allocated with
+\code|NEW (MUTEX)|; it is an object, so it can also be a supertype of
+objects that lock themselves (\code|LOCK self DO ... END|).
+
+\example{ch14/Locked}
+
+\noindent The rule is that every shared variable is protected by a mutex,
+and is used only in \code|LOCK| statements on that mutex; a comment at the
+declaration says which mutex protects it, as for \code|count|.  Variables
+that only one thread uses, and data that no thread changes after the
+threads have started, need no lock.  \code|Thread.Join| synchronizes too:
+after it returns, the main thread sees everything the joined thread
+wrote, so \code|count| can be read without the lock at the end.
+
+\index{deadlock}%
+A thread that holds one mutex and waits for another one can wait forever
+if another thread holds the second one and waits for the first one.  Such
+a \term{deadlock} is avoided by a fixed order: if a thread ever holds two
+mutexes at once, every thread takes them in the same order.  Mutexes in
+Modula-3 are not reentrant: a thread that tries to lock a mutex it already
+holds stops with a checked runtime error.
+
+\section{Condition variables}
+\label{sec-threads-conditions}
+\index{condition variable}%
+\index{Thread@\texttt{Thread}!Wait@\texttt{Wait}}%
+\index{Thread@\texttt{Thread}!Signal@\texttt{Signal}}%
+\index{Thread@\texttt{Thread}!Broadcast@\texttt{Broadcast}}%
+
+A thread often has to wait until another thread has done something: a
+consumer until a producer has made an item, a producer until there is room
+for it.  A \term{condition variable}, of type \code|Thread.Condition|, is a
+set of threads that wait for such an event.  \code|Thread.Wait (m, c)|,
+called with the mutex \code|m| held, releases \code|m|, waits until another
+thread signals \code|c|, and takes \code|m| again before it returns.
+\code|Thread.Signal (c)| wakes at least one of the threads waiting on
+\code|c|, and \code|Thread.Broadcast (c)| all of them.
+
+\example{ch14/Buffer}
+
+\noindent The buffer holds at most three items, in a ring: \code|first| is
+the index of the oldest item, and the next item goes \code|count| places
+after it.  \code|Put| waits while the buffer is full and \code|Get| while it
+is empty; each signals the other's condition after it has changed the
+buffer.  The producer ends the sequence with $-1$, which the consumer
+recognizes.  The output is the same in every run, although the two threads
+are scheduled differently each time: the buffer keeps the items in order.
+
+The wait is in a \code|WHILE| loop, not an \code|IF|: when the thread
+wakes up, the condition may not hold, since \code|Signal| may wake more
+than one thread, and another thread may have taken the item first.  The
+loop checks the condition again with the mutex held.  This is the pattern
+for every use of a condition variable.
+
+\section{Alerts}
+\label{sec-threads-alerts}
+\index{alert}%
+\index{Thread@\texttt{Thread}!Alert@\texttt{Alert}}%
+\index{Thread@\texttt{Thread}!Alerted@\texttt{Alerted}}%
+
+A thread cannot be stopped from outside; it can only be asked to stop.
+\code|Thread.Alert (t)| marks the thread \code|t| as alerted.  The thread
+notices the mark when it calls \code|Thread.TestAlert ()|, which returns
+whether the thread was alerted and clears the mark, or when it waits in
+one of the procedures \code|Thread.AlertWait|, \code|Thread.AlertJoin| and
+\code|Thread.AlertPause|, which raise the exception \code|Thread.Alerted|
+when the thread is alerted:
+
+\example{ch14/Alerts}
+
+\noindent \code|Thread.Pause (s)| and \code|Thread.AlertPause (s)| wait for
+\code|s| seconds.  Many procedures of the library that wait for input or
+output declare \code|Thread.Alerted| in their raises sets, so that a
+thread that waits for a slow network connection can be alerted.  This is
+why so many procedures of \code|Rd| and \code|Wr| list it.
+
+\begin{implnote}
+  CM3 runs each Modula-3 thread as a thread of the operating system;
+  m3j runs it as a thread of the Java virtual machine.  In both, threads
+  run in parallel on several processors.
+\end{implnote}
+
+\section{A pool of threads}
+\label{sec-threads-pool}
+
+The program of this section draws the Mandelbrot set in characters.  The
+rows of the picture are independent of each other, so a pool of threads
+can compute them in parallel: each thread takes the next row that nobody
+has taken, computes it, and goes on until no row is left.
+
+\example{ch14/Mandelbrot}
+
+\noindent The mutex protects only \code|nextRow|.  The rows themselves need
+no lock: each element of \code|rows| is written by exactly one thread, and
+read only after all threads have been joined.  A thread holds the mutex for
+the few instructions that take a row, not while it computes, so that the
+threads do not wait for each other.  Which thread computes which row
+differs from run to run, but the picture does not.
+
+The point $c$ belongs to the Mandelbrot set if the sequence $z_0 = 0$,
+$z_{k+1} = z_k^2 + c$ stays bounded.  \code|Iterations| computes the
+sequence with the real and imaginary parts of $z$ as two \code|LONGREAL|s,
+until $|z|$ exceeds 2 or the number of steps reaches the maximum.  The
+points that reach the maximum are drawn as \code|@|; the others by the
+number of steps it took them to escape.  The real axis is the middle row.

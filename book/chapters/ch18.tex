@@ -1,0 +1,150 @@
+\chapter{A Larger Program: a Spreadsheet}
+\label{ch-case}
+
+This chapter puts the parts of the book together in a program of several
+modules: a small spreadsheet.  A sheet has cells, named \code|A1| to
+\code|Z99|, that hold numbers, labels or formulas such as
+\code|B2 * C2| or \code|SUM(D2:D4)|.  The program reads the contents of
+the cells, shows the sheet with the computed values, lists its formulas,
+and recomputes the sheet after a change.  Cells that depend on themselves
+and divisions by zero show error codes, as in a real spreadsheet.
+
+\section{The design}
+\label{sec-case-design}
+
+The program consists of two abstractions and a main module:
+
+\begin{itemize}
+\item The interface \code|Formula| parses formulas and evaluates them.  It
+  knows nothing about sheets: it gets the values of cells from an object of
+  the type \code|Formula.Env| that its client provides.
+\item The interface \code|Sheet| holds the cells and computes their values,
+  using \code|Formula|.  It detects cycles, and computes each value at most
+  once after a change.
+\item The module \code|Spread| reads the input, writes the sheet and its
+  formulas, and changes a cell.
+\end{itemize}
+
+\noindent Both abstractions are opaque object types, so that their
+representations can change without any change to their clients.  Errors in
+the input are reported with the exception \code|Formula.SyntaxError|,
+errors of evaluation with \code|Formula.Error|.  The program uses objects
+and methods for the trees of formulas, a generic table of the library for
+the cells, and a \code|TYPECASE| where an operation looks at the types of
+formulas from outside.
+
+\section{Formulas}
+\label{sec-case-formula}
+
+The interface declares the two exceptions, the type of the environment, and
+the opaque type of formulas with two methods:
+
+\unit{ch18/Formula.i3}
+
+\noindent \code|Env| is an ordinary object type with one method, which the
+sheet overrides; this is how the interface lets formulas ask for the values
+of cells without importing \code|Sheet|, which would create a cycle of
+imports between the interfaces.  The module implements formulas as trees of
+objects, as in the program on symbolic differentiation
+(Section~\ref{sec-objects-derive}), and parses them by recursive descent, as
+the calculator of Section~\ref{sec-exceptions-calc} did:
+
+\unit{ch18/Formula.m3}
+
+\noindent The revelation of \code|T| adds nothing to \code|Public| but the
+brand; the subtypes \code|Number|, \code|Cell|, \code|Negation|,
+\code|Binary| and \code|Aggregate| are private to the module and implement
+the methods.  The state of the parser is a record of the text and a
+position, passed as a \code|VAR| parameter, so that formulas can be parsed
+in several threads at once; the calculator kept it in module variables.
+\code|Take| collects the characters of a number or a name with a set of
+characters.
+
+The text of a formula is written with as few parentheses as the
+precedences allow: \code|Operand| puts an operand in parentheses when it
+binds less strongly than its context, and \code|BinaryText| requires a
+stronger binding of the right operand, so that \code|D2 / (C3 - 25)| and
+\code|MAX(B2:B4) - (MIN(B2:B4) - 1)| keep their parentheses.  \code|Precedence|
+uses \code|TYPECASE|, since the precedence is a question about two formulas,
+not one.
+
+An aggregate evaluates every cell of its range, row by row within each
+column, and computes the sum, average, minimum or maximum.  The names of
+the cells of the range are made with \code|Text.FromChar| and
+\code|Fmt.Int|; a \code|FOR| loop runs over the letters of the columns as
+over any ordinal type.  Division by zero raises \code|Error ("#DIV/0")|,
+which the sheet turns into what the cell shows.
+
+\section{Sheets}
+\label{sec-case-sheet}
+
+The interface of sheets is small: cells are set by their names and an input
+text, and asked for their values and for what they show.
+
+\unit{ch18/Sheet.i3}
+
+\noindent The specifications of \code|set| and \code|value| say what
+happens in every case, including the errors, without saying how values
+are computed.
+
+\unit{ch18/Sheet.m3}
+
+\noindent The cells are kept in a \code|TextRefTbl|, keyed by their names,
+so that only the cells in use take memory.  A cell records its value and the
+state of its computation, and the \term{generation} in which it was
+computed.  Every change of the sheet starts a new generation, which makes
+all values stale at once, without visiting the cells.  \code|Value|
+computes a stale value, marks the cell as evaluating while its formula
+runs, and records the value or the error.  When a formula needs, directly
+or through other cells, the value of a cell that is still evaluating, the
+cells depend on each other in a cycle, and \code|Value| raises
+\code|Formula.Error ("#CYCLE")|; each cell of the cycle records the error as
+the exception passes through its \code|TRY|.  A value computed once in a
+generation is not computed again, however many formulas use it.
+
+\code|Env| is the environment that the sheet passes to its formulas: an
+object of a subtype of \code|Formula.Env| whose field refers back to the
+sheet and whose method \code|value| calls the sheet's.  \code|Set| parses
+the formula before it changes anything, so that a syntax error leaves the
+cell as it was, as the interface promises.
+
+\section{The main program}
+\label{sec-case-main}
+
+The main module reads the cells, writes the sheet, lists the formulas, and
+changes one cell to show that the values are recomputed:
+
+\example{ch18/Spread}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch18/Spread.in}
+
+\noindent The input sets the cell \code|C10| to a formula with a syntax
+error, which \code|Read| reports at once, before the sheet is shown; the
+cell stays empty.  The cells \code|B9| and \code|C9| use each other and show
+\code|#CYCLE|, \code|D9| divides by zero, and \code|B10| multiplies a label.
+In the last line, after \code|C3| has been changed, the sheet computes the
+values that depend on it again, including \code|D9|, which no longer
+divides by zero.
+
+\code|PutSheet| builds each line as a text, labels on the left of their
+columns and numbers on the right, and removes the blanks at its end with
+\code|TrimRight|.  The columns to show are a constant set of characters,
+and the loops run over all characters and skip those that are not in it,
+which is simple and fast enough for 256 characters.
+
+\section{Possible extensions}
+\label{sec-case-extensions}
+
+The program is small, but its structure carries further.  Formulas could
+gain more functions, comparisons and conditions; each is a new subtype in
+the module \code|Formula|, and no other module changes.  A sheet could keep
+the cells that each cell uses, to recompute only the cells that a change
+affects, instead of starting a new generation; the interface \code|Sheet|
+would stay as it is.  A sheet could be saved to a file and loaded with
+\code|Pickle| (Section~\ref{sec-library-pickles}), since it consists of
+records, objects and texts.  And a front end for the terminal or the
+network, perhaps with the libraries of m3j (Chapter~\ref{ch-m3j}), would use
+the same two interfaces.  This is the point of the interfaces: each part of
+the program can be understood, tested and changed by itself.

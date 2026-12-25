@@ -1,0 +1,134 @@
+\chapter{More of the Library}
+\label{ch-library}
+
+The previous chapters introduced the parts of the library that almost every
+program uses: \code|IO|, \code|Fmt|, \code|Scan|, \code|Text|, the generic
+tables and sequences, threads, readers and writers.  This chapter describes
+a few more interfaces of the library of SRC that programs need often:
+mathematical functions, random numbers, time and dates, atoms, and
+pickles, which write data structures to files and read them back.
+Appendix~\ref{app-library} lists these and the other interfaces of the
+book with their procedures.
+
+\section{Mathematical functions}
+\label{sec-library-math}
+\index{Math@\texttt{Math}}%
+
+The interface \code|Math| has the functions of the C library on
+\code|LONGREAL| numbers: \code|sqrt|, \code|exp|, \code|log|
+(the natural logarithm), \code|log10|, \code|pow (x, y)|, the
+trigonometric functions \code|sin|, \code|cos|, \code|tan|, \code|asin|,
+\code|acos|, \code|atan| and \code|atan2|, the hyperbolic functions
+\code|sinh|, \code|cosh| and \code|tanh|, \code|floor|, \code|ceil| and
+\code|fabs|, and the constants \code|Pi|, \code|E| and a few others.  Their
+names are in small letters, as in C.  The interfaces \code|Real|,
+\code|LongReal| and \code|Float| give the properties of the floating-point
+types, such as the largest number and the precision, and the interface
+\code|FloatMode| the rounding and the behavior on errors.
+
+\section{Random numbers}
+\label{sec-library-random}
+\index{Random@\texttt{Random}}%
+
+The interface \code|Random| declares random number generators.
+\code|NEW (Random.Default).init ()| makes a generator that starts at a
+different point each time it is made; with \code|init (fixed := TRUE)|, it
+produces the same sequence in every run, which makes tests and examples
+reproducible.  The methods \code|integer (min, max)|,
+\code|longreal (min, max)| and \code|boolean ()| return uniformly
+distributed values; \code|min| and \code|max| default to the whole range of
+integers and to the interval from 0 to 1.
+
+\example{ch16/Dice}
+
+\noindent The sums of two dice are not uniformly distributed, as the
+histogram shows: 7 can be thrown in six ways, 2 and 12 in one each.  The
+second part estimates $\pi$ from the share of random points in the unit
+square that lie in the quarter of the unit circle.  A generator is an
+object; it is not synchronized, so a program with several threads gives
+each thread its own generator or protects a shared one with a mutex.
+
+\section{Time and dates}
+\label{sec-library-time}
+\index{Time@\texttt{Time}}%
+\index{Date@\texttt{Date}}%
+\index{FmtTime@\texttt{FmtTime}}%
+
+The interface \code|Time| represents time as a \code|LONGREAL| number of
+seconds, \code|Time.T|, and \code|Time.Now ()| returns the current time.
+The difference of two times is a duration in seconds; \code|Thread.Pause|
+takes one.  The interface \code|Date| converts between times and dates: a
+\code|Date.T| is a record with the year, month, day, hour, minute, second,
+the time zone and the day of the week.  \code|Date.FromTime (t, zone)|
+returns the date of a time in the time zone \code|Date.Local| or
+\code|Date.UTC|, and \code|Date.ToTime (d)| the time of a date.  The
+interface \code|FmtTime| formats times and dates.
+
+\example{ch16/Dates}
+
+\noindent \code|At| makes the time of noon UTC on a day, from a record
+constructor with all the fields of a date; \code|ToTime| ignores the day
+of the week.  Adding 100 days of seconds to a time and converting back
+gives the date 100 days later, with its day of the week.  The last line
+shows the typical use of \code|Time.Now|: measuring how long something
+takes, as a difference.
+
+\begin{implnote}
+  A \code|Time.T| counts seconds from an \term{epoch} that the
+  implementation chooses.  m3j uses the epoch of Unix and Java, 1 January
+  1970; CM3 uses the same on Unix but 1 January 1601 on Windows, the epoch
+  of Windows.  Programs therefore never store or compare times of
+  different implementations as numbers; they use differences, or dates.
+\end{implnote}
+
+\section{Atoms}
+\label{sec-library-atoms}
+\index{Atom@\texttt{Atom}}%
+
+An \term{atom} is a unique representative of a text: \code|Atom.FromText|
+returns the same atom for any two equal texts, so atoms can be compared
+with \code|=|, which compares references, quickly and correctly.
+\code|Atom.ToText| returns the text again.  Atoms serve as names that are
+compared often, such as the keywords of a language or the names in a
+symbol table, and as error codes: the arguments of \code|OSError.E|,
+\code|Rd.Failure| and \code|Wr.Failure| are lists of atoms
+(Section~\ref{sec-io-files}).  The tables \code|AtomIntTbl|,
+\code|AtomRefTbl| and others use atoms as keys.
+
+\section{Pickles}
+\label{sec-library-pickles}
+\index{Pickle@\texttt{Pickle}}%
+\index{serialization}%
+
+A \term{pickle} is a data structure written to a stream of bytes, from
+which an equal data structure can be made again, in the same program or
+in another one.  \code|Pickle.Write (wr, r)| writes everything that the
+reference \code|r| refers to, directly or indirectly, to the writer
+\code|wr|; \code|Pickle.Read (rd)| reads it back and returns a reference to
+the copy.  The data can be any combination of records, arrays, objects and
+texts, with shared parts and cycles, which the copy preserves.  Objects
+keep their types and therefore their methods.
+
+\example{ch16/Contacts}
+
+\noindent The table of contacts is an object of the library, and the
+contacts refer to each other in a cycle.  \code|Pickle.Write| writes the
+whole graph, and \code|Pickle.Read| returns a table with copies of the
+contacts in which Ada is still the friend of her friend.  The result of
+\code|Pickle.Read| is a \code|REFANY|, which the program narrows to the
+type it wrote.  \code|Pickle.Error| reports a stream that is not a valid
+pickle, or one that contains a type the reading program does not have.
+
+A pickle identifies the types of its data by fingerprints of their
+structure and brands, so a program can read the pickles of another
+program, compiled separately, as long as the types are the same.  Pickles
+are the format in which the network objects of Modula-3 send arguments
+over the network, and an easy way to save the state of a program.
+
+\begin{implnote}
+  The pickles of m3j and of CM3 have the same format, so each can read the
+  pickles of the other on the same kind of machine.  When m3j compiles a
+  program that uses \code|Pickle|, it warns that no module of the internal
+  interface \code|RT0| is compiled; the warning is harmless, and the
+  example above does not show it.
+\end{implnote}

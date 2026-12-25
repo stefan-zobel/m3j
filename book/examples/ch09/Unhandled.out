@@ -1,0 +1,12 @@
+"Unhandled.m3", line 18: warning: potentially unhandled exception: Unhandled.Negative
+"Unhandled.m3", line 19: warning: potentially unhandled exception: Unhandled.Negative
+2 warnings encountered
+7
+
+
+***
+*** runtime error:
+***    Unhandled exception: Unhandled.Negative
+***    file "Unhandled.m3", line 12
+***
+

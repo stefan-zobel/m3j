@@ -1,0 +1,210 @@
+\chapter{Objects}
+\label{ch-objects}
+
+An object is a record with methods, allocated on the heap and used through
+a reference.  Object types can be extended into subtypes that add fields
+and methods and override the methods they inherit, and a method call
+executes the method of the object's actual type.  This is what Java and C\#
+programmers know as classes, with differences: Modula-3 has no
+constructors, no static members and no access modifiers, which are the
+business of modules and opaque types.  This chapter describes object types,
+methods, overriding, initialization, and the use of objects with
+\code|TYPECASE|.
+
+\section{Object types}
+\label{sec-objects-types}
+\index{object}%
+\index{OBJECT@\texttt{OBJECT}}%
+\index{METHODS@\texttt{METHODS}}%
+\index{method}%
+
+An object type lists fields, like a record, and methods, with their
+signatures:
+
+\begin{lstlisting}
+TYPE Shape = OBJECT
+    name: TEXT;
+  METHODS
+    area (): LONGREAL;
+    describe (): TEXT := Describe;
+  END;
+\end{lstlisting}
+
+\noindent A method has a name, a signature, and optionally a procedure that
+implements it, after \code|:=|.  The procedure takes the object as its
+first parameter, by convention named \code|self|, followed by the
+parameters of the signature:
+
+\begin{lstlisting}
+PROCEDURE Describe (self: Shape): TEXT = ...
+\end{lstlisting}
+
+\noindent \code|NEW (Shape, name := "circle")| allocates an object and
+returns a reference to it; \code|s.name| selects a field, and
+\code|s.describe ()| calls a method, which calls \code|Describe (s)|.  A
+variable of an object type holds a reference: assigning it copies the
+reference, \code|=| compares references, and \code|NIL| is an object of
+every object type.  Fields can have default values, as in records, which
+\code|NEW| uses for the fields it is not given.
+
+\section{Subtypes and overriding}
+\label{sec-objects-subtypes}
+\index{subtype!of an object type}%
+\index{OVERRIDES@\texttt{OVERRIDES}}%
+\index{ROOT@\texttt{ROOT}}%
+
+An object type can be declared as a subtype of another one by writing the
+supertype in front of \code|OBJECT|.  The subtype inherits all fields and
+methods of the supertype, can add fields and methods of its own, and can
+replace the procedures of inherited methods in its \code|OVERRIDES|
+part.  An object type without a supertype is a subtype of \code|ROOT|, the
+object type without fields and methods.
+
+\example{ch11/Shapes}
+
+\noindent The array holds three objects of three different types, all
+subtypes of \code|Shape|, and \code|shapes[i].area ()| calls the
+\code|area| method of the object that is there: a call is dispatched by the
+type with which the object was allocated, not by the type of the variable.
+Calls of methods in Modula-3 are always dispatched; there are no
+non-virtual methods.
+
+\code|Shape| declares \code|area| without a procedure: shapes in general
+have no formula for their area, and every subtype must provide one.  Such
+a method is \code|NIL| in \code|Shape|, and calling it is a checked runtime
+error.  \code|Describe| calls \code|self.area ()|, which dispatches to the
+\code|area| of the subtype.
+
+\index{super call}%
+The procedure of an overriding method can take the object as the subtype:
+\code|CircleArea| has a parameter of type \code|Circle| and can use the
+field \code|radius|.  The procedure of a method must take a supertype of
+the object type, or the type itself, as its first parameter, so that every
+object in which the method is placed is a valid argument.  To call the
+method of a supertype that it overrides, an overriding procedure names it
+with the supertype: \code|Rectangle.describe| is the procedure of the
+\code|describe| method of \code|Rectangle|, and
+\code|Rectangle.describe (self)| calls it.  This is how
+\code|SquareDescribe| extends the description of its supertype.
+
+\begin{pitfall}
+  A method that no procedure implements is \code|NIL|, and calling it stops
+  the program:
+
+  \example{ch11/Abstract}
+
+  \noindent The compiler does not prevent the allocation of an object whose
+  methods are not all implemented; there are no abstract classes.  The
+  pragma \code|<*UNUSED*>| says that the parameter \code|self| is not used,
+  which saves a warning.
+\end{pitfall}
+
+A subtype can also declare a method or field with the name of one it
+inherits, instead of overriding it.  The new one then hides the old one,
+which still exists and is used by the code of the supertype.  This is
+rarely wanted; overriding is done in \code|OVERRIDES|, and a new name is
+better for something new.
+
+\section{Initialization}
+\label{sec-objects-init}
+\index{initialization!of objects}%
+\index{init@\texttt{init} method}%
+
+Modula-3 has no constructors.  \code|NEW| sets the fields to the values it
+is given or to their defaults, and the methods to the procedures of the
+type.  When an object needs more than that, the convention is a method
+\code|init| that initializes the object and returns it, so that allocation
+and initialization fit into one expression: \code|NEW (Counter).init ()|.
+
+\example{ch11/Counters}
+
+\noindent The \code|init| method has default values for its parameters,
+like any procedure, and is called with keyword arguments as any other.  It
+returns \code|self| with the type \code|Counter|, so that the result of
+\code|NEW (Counter).init ()| can be assigned to a \code|Counter| variable.
+A subtype that needs more initialization overrides \code|init|, calls the
+\code|init| of its supertype, and initializes its own fields.  Unlike a
+constructor, \code|init| is an ordinary method: nothing prevents a client
+from calling it twice, or not at all.
+
+Each counter keeps its own state, which a nested procedure could not
+(Section~\ref{sec-procs-nested}).  Objects are the Modula-3 way of packaging
+a procedure with data that outlives the call that created it: where Java
+uses a lambda that captures variables, Modula-3 uses an object with a
+method and fields.
+
+\begin{comparison}
+  An object type corresponds to a class in Java or C\#, with all methods
+  virtual and all fields and methods public as far as the type is
+  visible.  What a class hides with \texttt{private}, Modula-3 hides with
+  an opaque type in an interface, the subject of the next chapter; what Java
+  declares \texttt{static}, Modula-3 declares as procedures and variables of
+  a module.  Methods cannot be overloaded, and there is no \texttt{this}:
+  \code|self| is an ordinary parameter, written explicitly in every access
+  to a field.
+\end{comparison}
+
+\section{Objects and types at run time}
+\label{sec-objects-typecase}
+\index{TYPECASE@\texttt{TYPECASE}!with objects}%
+
+Objects are references, and an object records its allocated type
+(Section~\ref{sec-refs-refany}).  \code|ISTYPE|, \code|NARROW| and
+\code|TYPECASE| therefore work on objects as on other references:
+\code|ISTYPE (s, Circle)| tells whether the shape \code|s| is a circle, and
+\code|TYPECASE| can choose by the type of an object.  Every object type is a
+subtype of \code|ROOT|, and \code|ROOT| is a subtype of \code|REFANY|.
+
+A program that tests the types of objects with \code|TYPECASE| where a
+method would do is usually better written with the method: a new subtype
+then brings its own behavior, without a change to the \code|TYPECASE|
+statements.  \code|TYPECASE| is right where the operation does not belong
+to the types, as in the simplifications of the example below, which look
+at two objects at once.
+
+\index{BRANDED@\texttt{BRANDED}!object types}%
+Object types follow structural equivalence like all types: two object
+types declared separately with the same supertype, fields and methods are
+the same type.  Object types in interfaces are therefore often branded,
+\code|BRANDED OBJECT ... END|, so that a type that happens to have the
+same structure is not mistaken for them.
+
+\section{Symbolic differentiation}
+\label{sec-objects-derive}
+
+The program of this section represents arithmetic expressions in one
+variable as trees of objects, and differentiates them symbolically.  Each
+kind of node is a subtype of \code|Expr| and implements three methods: to
+evaluate the expression at a point, to compute its derivative, and to write
+it as a text.
+
+\example{ch11/Derive}
+
+\noindent \code|Binary| is a subtype of \code|Expr| that only adds the two
+operands; \code|Sum| and \code|Product| inherit them and implement the
+methods.  \code|Binary| itself is never allocated, and \code|Expr| neither:
+their methods are \code|NIL|.  The method \code|level| has a default,
+\code|AtomLevel|, which only sums and products override; \code|Paren| uses
+it to put parentheses around an operand that binds less strongly than its
+operator.
+
+The derivatives follow the rules of calculus: the sum rule in
+\code|SumDerive|, the product rule in \code|ProductDerive|, the chain rule
+in \code|CallDerive|.  The derivative of $e^u$ is $e^u u'$, so
+\code|CallDerive| can reuse \code|self| for $e^u$: since expressions never
+change after they are built, trees can share nodes freely.
+
+The procedures \code|Add| and \code|Mul| build the nodes and simplify them
+as they go: they add or multiply two constants, and drop additions of 0 and
+multiplications by 1.  Without them, the derivative of $x^3 + 2x$ would be
+cluttered with terms such as \code|0 * x| and \code|1 * x|.  They use
+\code|IsConst|, which tests with \code|TYPECASE| whether an expression is a
+constant and returns its value through a \code|VAR| parameter.  The
+simplification is limited, as the derivative \code|(x + x) * x + x * x + 2|
+shows; a real computer algebra system would collect the terms into
+$3x^2 + 2$.
+
+\code|Show| checks each derivative against a numerical one, the slope of
+the function between $1-h$ and $1+h$.  The variable \code|x| is a single
+object that all expressions share; the program uses it as a constant,
+which an object cannot be, since \code|NEW| is not a constant expression.

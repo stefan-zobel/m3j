@@ -1,0 +1,157 @@
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\label{preface}
+
+Modula-3 is a programming language that was designed in the late 1980s at
+the Systems Research Center of Digital Equipment Corporation and at the
+Olivetti Research Center.  It belongs to the family of Pascal and
+Modula-2, and it adds to that family what large programs need: interfaces
+that are checked by the compiler, objects with single inheritance, opaque
+types whose representation is hidden, generic modules, exceptions, threads
+and garbage collection.  Its designers set themselves a limit for the size
+of the language definition, fifty pages, and chose the most useful features
+that fitted into it \cite{m3-report}.  The result is a language in which
+each of these ideas can be seen in a simple form, and which is small enough
+to be learned completely.
+
+This book teaches Modula-3 to programmers.  It is written for readers who
+know another language well, Java or C\# for example, and who want to learn
+Modula-3 itself: to read Modula-3 programs, to write them, and to
+understand why the language is the way it is.  It does not teach
+programming.  Where Modula-3 does something differently from the languages
+that a reader is likely to know, the book says so, and boxes headed
+``Other languages'' compare Modula-3 with Java, C\#, C, C++, Python, Go or
+Rust, wherever such a comparison helps to understand Modula-3.
+
+\section*{What the book covers}
+
+The book describes the whole safe language and the parts of the library
+that programs use every day.  The syntax, the meaning of every construct,
+every predeclared type and procedure, input and output, threads, and the
+way programs of several units are put together are all in it, so that the
+reader need not look anything up elsewhere.  The chapters explain the
+language in order, with many complete programs; the appendices are for
+reference.
+
+Two parts of Modula-3 are left out.  \emph{Unsafe} modules, which may
+convert between arbitrary types, compute with addresses and free storage
+explicitly, are a tool for the lowest levels of a system, and the book
+only says where they fit.  The libraries for graphical user interfaces
+that come with CM3 are not described either.
+
+The definition of Modula-3 is the \emph{Modula-3 Report (revised)} by Luca
+Cardelli, James Donahue, Lucille Glassman, Mick Jordan, Bill Kalsow and Greg
+Nelson \cite{m3-report}, which appeared in November 1989 and, with a few
+final revisions, as a chapter of the book \emph{Systems Programming with
+Modula-3} \cite{spwm3}.  This book follows that definition, together with
+the few extensions that CM3 made later and that both implementations
+accept, such as the types \code|LONGINT| and \code|WIDECHAR|.  It calls the
+definition ``the Report'', and where it uses a term of its own for something
+that the Report names differently, it gives the Report's term too.
+
+\section*{The two implementations}
+
+Every program in this book was run with two implementations of Modula-3,
+and both produced the output that the book shows, except the programs of
+Chapter~\ref{ch-m3j}, which use libraries that only m3j has.
+
+\begin{itemize}
+\item \textbf{m3j} is an implementation for the Java virtual machine.  It
+  checks a program, translates it into Java bytecode and runs it.  It comes
+  with the library of CM3, with libraries of its own for today's work, with
+  CM3's build system, and with an extension for the editor Visual Studio
+  Code that includes a debugger.  It needs Java~25 or later.
+\item \textbf{CM3}, Critical Mass Modula-3, is the descendant of the
+  compiler that DEC's Systems Research Center developed together with the
+  language.  It translates Modula-3 into machine code, directly or through
+  C, and is maintained as open source.
+\end{itemize}
+
+Where the two implementations behave differently, or where both differ
+from the Report, an implementation note in the text says so, and
+Appendix~\ref{app-impls} collects these notes.
+
+\section*{Conventions}
+
+Programs and parts of programs are set in a typewriter font.  In the
+listings of programs, reserved words are \textbf{bold} and blue, the names
+of predeclared types are teal, comments are italic and texts are brown, as
+in this procedure:
+
+\begin{lstlisting}
+(* Greet returns a greeting for the given name. *)
+PROCEDURE Greet (name: TEXT): TEXT =
+  BEGIN
+    RETURN "Hello, " & name & "!";
+  END Greet;
+\end{lstlisting}
+
+The output of a program follows its listing, set in gray with a line on its
+left:
+
+\begin{lstlisting}[style=output]
+Hello, world!
+\end{lstlisting}
+
+Each example in the book is a complete program, and the output shown is the
+output it produced; where the text shows only part of a program, the rest is
+not needed to understand it, but it was there when the program was run.
+Some examples show an error on purpose; then the output is the message of
+the compiler, or the message with which the program stopped.
+
+Two kinds of boxes interrupt the text.  A \emph{pitfall} describes a mistake
+that is easy to make:
+
+\begin{pitfall}
+  In Modula-3, \code|=| compares and \code|:=| assigns.
+\end{pitfall}
+
+\noindent and a box headed \emph{Other languages} compares Modula-3 with
+other programming languages:
+
+\begin{comparison}
+  Pascal and the Modula family use \code|:=| for assignment as Modula-3
+  does; C and its descendants use \texttt{=} and write a comparison as
+  \texttt{==}.
+\end{comparison}
+
+\noindent Implementation notes are set in a smaller font:
+
+\begin{implnote}
+  Notes like this one describe where m3j and CM3 differ from each other or
+  from the Report.
+\end{implnote}
+
+The book has no exercises.  Its examples are meant to be run, changed and
+extended; Chapter~\ref{ch-intro} shows how to run them.
+
+\section*{How to read the book}
+
+Chapter~\ref{ch-intro} is a tour: it shows a few small programs and how to
+run them.  The chapters after it describe the language in the order in
+which a program needs it: the basic types (Chapter~\ref{ch-basic}),
+declarations (Chapter~\ref{ch-decls}) and statements
+(Chapter~\ref{ch-stmts}), procedures (Chapter~\ref{ch-procs}), arrays,
+records and sets (Chapter~\ref{ch-structured}), texts
+(Chapter~\ref{ch-texts}), references (Chapter~\ref{ch-refs}), exceptions
+(Chapter~\ref{ch-exceptions}), interfaces and modules
+(Chapter~\ref{ch-modules}), objects (Chapter~\ref{ch-objects}), opaque types
+(Chapter~\ref{ch-opaque}), generics (Chapter~\ref{ch-generics}) and threads
+(Chapter~\ref{ch-threads}).  Then come input and output
+(Chapter~\ref{ch-io}), more of the library (Chapter~\ref{ch-library}), the
+additions of m3j (Chapter~\ref{ch-m3j}), and a larger program that puts
+everything together (Chapter~\ref{ch-case}).  The appendices give the
+syntax (Appendix~\ref{app-syntax}), the interfaces of the library
+(Appendix~\ref{app-library}), the differences of the implementations
+(Appendix~\ref{app-impls}), their tools (Appendix~\ref{app-tools}), and a
+glossary (Appendix~\ref{app-glossary}).
+
+The chapters are meant to be read in order; a reader in a hurry can read
+Chapter~\ref{ch-intro} and then skip to any chapter, since the text refers
+back to earlier sections where it needs them.
+
+\section*{License}
+
+This book is dedicated to the public domain under the Creative Commons CC0
+1.0 Universal Public Domain Dedication.  Anyone may copy, change and
+distribute it, also commercially, without asking for permission.

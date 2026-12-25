@@ -1,0 +1,227 @@
+\chapter{Input and Output}
+\label{ch-io}
+
+The programs so far wrote with \code|IO.Put| and read with
+\code|IO.GetLine|.  The interface \code|IO| is a convenience built on the
+real abstractions of the library: \term{readers} and \term{writers},
+streams of characters that can be connected to files, to texts, to the
+terminal or to the network.  This chapter describes readers and writers,
+files and directories, path names, and the arguments and environment of a
+program.
+
+\section{Readers and writers}
+\label{sec-io-rdwr}
+\index{reader}%
+\index{writer}%
+\index{Rd@\texttt{Rd}}%
+\index{Wr@\texttt{Wr}}%
+\index{Stdio@\texttt{Stdio}}%
+
+A reader, of type \code|Rd.T|, is a source of characters; a writer, of
+type \code|Wr.T|, a sink.  Both are buffered, and both are objects whose
+subtypes connect them to different things: \code|FileRd| and
+\code|FileWr| to files, \code|TextRd| and \code|TextWr| to texts.  A
+program uses all of them through the procedures of the interfaces
+\code|Rd| and \code|Wr|.  The interface \code|Stdio| has the readers and
+writers that a program starts with: \code|Stdio.stdin|,
+\code|Stdio.stdout| and \code|Stdio.stderr|.
+
+The most important procedures of \code|Wr| are \code|PutText|,
+\code|PutChar| and \code|PutString| (an array of characters), which write;
+\code|Flush|, which writes the buffer out; and \code|Close|, which flushes
+and closes the writer.  Those of \code|Rd| are:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|GetChar (rd)| & the next character; \code|Rd.EndOfFile| at the end \\
+\code|GetLine (rd)| & the next line, without its end; \code|Rd.EndOfFile|
+at the end \\
+\code|GetText (rd, n)| & the next \code|n| characters, or fewer at the end
+\\
+\code|GetSub (rd, a)| & reads into an array, returns the number read \\
+\code|EOF (rd)| & whether the reader is at its end \\
+\code|UnGetChar (rd)| & puts the last character read back \\
+\code|Index (rd)|, \code|Length (rd)| & the position, the length \\
+\code|Seek (rd, n)| & moves to the position \code|n| \\
+\code|Close (rd)| & closes the reader
+\end{tabular}
+\end{center}
+
+\noindent All of them can raise \code|Rd.Failure| or \code|Wr.Failure|,
+with a list of atoms that describes the error, and \code|Thread.Alerted|
+(Section~\ref{sec-threads-alerts}).  A program that cannot do anything
+useful about them declares them \code|<*FATAL*>|, which is what the
+examples of this chapter do; a program that must survive a full disk
+handles \code|Wr.Failure|.
+
+\example{ch15/Upper}
+
+\noindent The output above is for this input:
+
+\lstinputlisting[style=output]{examples/ch15/Upper.in}
+
+\noindent The loop ends with the exception \code|Rd.EndOfFile|, which
+\code|GetChar| raises at the end of the input; the handler is empty.  The
+count includes the two ends of lines.  \code|Wr.Flush| writes out what is
+in the buffer of the writer.  The library flushes \code|Stdio.stdout| when
+the program ends, but a program that writes a prompt and then reads must
+flush it itself, or the prompt may not appear before the program waits.
+
+\code|IO.Put (t)| is \code|Wr.PutText (Stdio.stdout, t)| without the
+exceptions, and \code|IO.GetLine ()| is \code|Rd.GetLine (Stdio.stdin)|
+with \code|IO.Error| instead of the exceptions of \code|Rd|.  Most
+procedures of \code|IO| take a reader or writer as an optional last
+argument.
+
+\section{Files}
+\label{sec-io-files}
+\index{file}%
+\index{FileRd@\texttt{FileRd}}%
+\index{FileWr@\texttt{FileWr}}%
+\index{OSError@\texttt{OSError}}%
+
+\code|FileRd.Open (name)| opens a file for reading and returns a reader,
+\code|FileWr.Open (name)| creates a file, or empties an existing one, and
+returns a writer, and \code|FileWr.OpenAppend (name)| returns a writer that
+writes at the end of a file.  They raise \code|OSError.E| when the
+operating system refuses, for example because the file does not exist.
+
+\example{ch15/Files}
+
+\noindent Each procedure closes what it opens, in a \code|TRY FINALLY| for
+the writers, so that the file is closed also when writing fails.
+\code|Rd.Length| is the length of the file.  After \code|FS.DeleteFile|
+has removed the file, opening it again fails, and the handler in the body
+of the module reports it.  A writer that is not closed may lose the
+contents of its buffer, and an open file holds resources of the operating
+system; programs close their files when they are done.
+
+\index{AtomList@\texttt{AtomList}}%
+\index{Atom@\texttt{Atom}}%
+The argument of \code|OSError.E|, \code|Rd.Failure| and \code|Wr.Failure|
+is a list of atoms, \code|AtomList.T|.  An atom is a unique text, and
+\code|Atom.ToText| returns the text.  A message for the user can be made
+from all of them:
+
+\begin{lstlisting}
+PROCEDURE Message (code: AtomList.T): TEXT =
+  VAR t := "";
+  BEGIN
+    WHILE code # NIL DO
+      IF Text.Length (t) > 0 THEN t := t & ": " END;
+      t := t & Atom.ToText (code.head);
+      code := code.tail;
+    END;
+    RETURN t;
+  END Message;
+\end{lstlisting}
+
+\noindent The texts come from the operating system and the
+implementation: for a missing file, CM3 on Windows reports the error code
+and the message of Windows, m3j a message of Java.  They are meant for
+people, not to be tested by programs.
+
+\section{Reading numbers and words}
+\label{sec-io-lex}
+\index{Lex@\texttt{Lex}}%
+\index{TextRd@\texttt{TextRd}}%
+
+The interface \code|Lex| reads from a reader: \code|Lex.Skip| skips blanks,
+\code|Lex.Match| reads a given text or raises \code|Lex.Error|,
+\code|Lex.Scan| reads the following characters that are not blanks, and
+\code|Lex.Int|, \code|Lex.LongReal| and others read numbers, as
+\code|Scan| reads them from a text.  \code|TextRd.New (t)| makes a reader
+for the text \code|t|, which is useful to parse a text with \code|Lex|:
+
+\example{ch15/Scanning}
+
+\noindent \code|Lex.Int| at \code|end| raises \code|Lex.Error|, after which
+the position of the reader, \code|Rd.Index|, tells where it stopped.
+
+\section{Arguments, environment and exit status}
+\label{sec-io-params}
+\index{Params@\texttt{Params}}%
+\index{Env@\texttt{Env}}%
+\index{Process@\texttt{Process}!Exit@\texttt{Exit}}%
+
+\code|Params.Count| is the number of the arguments of the program, plus
+one, and \code|Params.Get (i)| is the argument \code|i|.
+\code|Params.Get (0)| is the name of the program, which depends on how it was started.
+\code|Env.Get (name)| is the value of an environment variable, or
+\code|NIL| if it is not set.  \code|Process.Exit (n)| ends the program with
+the exit status \code|n|; 0 means success.
+
+\example{ch15/Args}
+
+\noindent This run had the two arguments \texttt{first} and
+\texttt{second}, so the program ended with the exit status 2, after its
+usage message.
+
+\section{Path names and directories}
+\label{sec-io-fs}
+\index{Pathname@\texttt{Pathname}}%
+\index{FS@\texttt{FS}}%
+\index{directory}%
+
+The interface \code|Pathname| works on path names as texts, following the
+conventions of the operating system the program runs on:
+\code|Pathname.Join (dir, name, ext)| makes a path name of a directory, a
+name and an optional extension, \code|Pathname.Last| is the last part of a
+path name, \code|Pathname.Prefix| the rest, \code|Pathname.LastExt| the
+extension of the last part, and \code|Pathname.ReplaceExt| replaces it.
+Joining with \code|Pathname.Join| instead of \code|&| and a slash makes a
+program work on Windows as well as on Unix.
+
+The interface \code|FS| works on the file system: \code|CreateDirectory|,
+\code|DeleteDirectory|, \code|DeleteFile|, \code|Rename|, \code|Status|
+(the type, size and time of modification of a file), and \code|Iterate|,
+which returns an iterator over the names in a directory.
+
+\example{ch15/Directory}
+
+\noindent The iterator returns the names in an order that depends on the
+file system, so the program sorts them, after collecting them in a
+sequence.  It closes the iterator in a \code|FINALLY|, as the interface
+\code|FS| asks.  The size in the status is a \code|LONGINT|, as file
+sizes may exceed the integers of 32-bit machines.
+
+\begin{implnote}
+  The procedures of \code|FS|, \code|Pathname|, \code|Params| and
+  \code|Process| behave alike in both implementations, following the
+  conventions of the operating system: CM3 calls the operating system,
+  m3j the corresponding classes of Java.  Error messages and the name of
+  the program in \code|Params.Get (0)| differ.
+\end{implnote}
+
+\section{A sales report}
+\label{sec-io-report}
+
+The program of this section reads sales from a file in the CSV format,
+sums them by region and by product, writes a report to another file, and
+shows the report.  The names of the two files are the arguments of the
+program:
+
+\example{ch15/Report}
+
+\noindent The program ran with the arguments \texttt{Sales.csv} and
+\texttt{report.txt}, on this file:
+
+\lstinputlisting[style=output]{examples/ch15/Sales.csv}
+
+\noindent \code|Read| reads the file line by line with \code|Rd.GetLine|
+until \code|Rd.EndOfFile|.  \code|Record| splits each line at its commas
+into a sequence of fields, converts the number of units and the price,
+and adds the amount to two tables and the total.  Amounts are kept in
+cents, as integers, since binary floating-point numbers cannot represent
+most amounts of money exactly; \code|Cents| converts a price such as
+\code|19.90| without any floating-point arithmetic.  A line with a
+missing or invalid field is reported and skipped: \code|Record| raises
+\code|BadLine|, and \code|Read| handles it for each line, so that the rest
+of the file is still read.
+
+The tables are \code|SortedTextIntTbl|s, whose method \code|iterateOrdered|
+returns the entries in the order of their keys, so the report lists the
+regions and products alphabetically without a separate sort.  \code|Write|
+writes the report to a file, and \code|Show| reads it back with one call of
+\code|Rd.GetText|, which returns all characters up to the end when it is
+asked for more than there are.

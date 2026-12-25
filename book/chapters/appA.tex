@@ -1,0 +1,291 @@
+\chapter{Syntax}
+\label{app-syntax}
+
+This appendix gives the complete syntax of Modula-3: first the tokens,
+then a grammar of the language.  The grammar describes the language of the
+Report \cite{m3-report}, with the extensions of CM3 that both
+implementations accept (\code|LONGINT|, \code|LONGCARD| and
+\code|WIDECHAR|), in a notation of its own.
+
+The grammar says which programs are well formed, not which are correct.  A
+program must also obey the rules of the chapters: every name must be
+declared, the types must fit, a revelation and an exception must be
+declared at the top level of a module or interface, and so on.
+
+\section{Notation}
+\label{app-syntax-notation}
+
+A rule defines a \emph{nonterminal}, the name on the left of \code|::=|,
+by one or more alternatives separated by a vertical bar.  The other
+symbols are these:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|[ x ]| & \code|x| or nothing \\
+\code|{ x }| & zero or more times \code|x| \\
+\code|( x )| & grouping \\
+\code|'('| & the characters between the quotes \\
+\textbf{\texttt{END}} & a keyword
+\end{tabular}
+\end{center}
+
+\noindent Names in the grammar that are not keywords and not quoted are
+nonterminals.  \code|Id| is an identifier, \code|Number|,
+\code|CharLiteral| and \code|TextLiteral| are literals; the next section
+defines them.
+
+\section{Tokens}
+\label{app-syntax-tokens}
+
+A program is a sequence of tokens, separated by blanks, tabs, ends of
+lines, form feeds, comments and pragmas where two tokens would otherwise
+run together.
+
+\paragraph{Identifiers.} An identifier is a letter followed by letters,
+digits and underscores.  Upper and lower case letters are different.  The
+letters are those of ASCII.
+
+\paragraph{Keywords.} These identifiers are keywords, which cannot be used
+as names:
+
+\begin{lstlisting}[style=grammar]
+AND        DO         FROM       NOT        REPEAT     UNTIL
+ANY        ELSE       GENERIC    OBJECT     RETURN     UNTRACED
+ARRAY      ELSIF      IF         OF         REVEAL     VALUE
+AS         END        IMPORT     OR         ROOT       VAR
+BEGIN      EVAL       IN         OVERRIDES  SET        WHILE
+BITS       EXCEPT     INTERFACE  PROCEDURE  THEN       WITH
+BRANDED    EXCEPTION  LOCK       RAISE      TO
+BY         EXIT       LOOP       RAISES     TRY
+CASE       EXPORTS    METHODS    READONLY   TYPE
+CONST      FINALLY    MOD        RECORD     TYPECASE
+DIV        FOR        MODULE     REF        UNSAFE
+\end{lstlisting}
+
+\paragraph{Reserved identifiers.} These identifiers name the predeclared
+types, constants and procedures, and cannot be declared again:
+
+\begin{lstlisting}[style=grammar]
+ABS        CEILING    FIRST      LONGCARD   NARROW     SUBARRAY
+ADDRESS    CHAR       FLOAT      LONGINT    NEW        TEXT
+ADR        DEC        FLOOR      LONGREAL   NIL        TRUE
+ADRSIZE    DISPOSE    INC        LOOPHOLE   NULL       TRUNC
+BITSIZE    EXTENDED   INTEGER    MAX        NUMBER     TYPECODE
+BOOLEAN    FALSE      ISTYPE     MIN        ORD        VAL
+BYTESIZE   CARDINAL   LAST       MUTEX      REAL       WIDECHAR
+REFANY     ROUND
+\end{lstlisting}
+
+\noindent \code|ADDRESS|, \code|ADR|, \code|ADRSIZE|, \code|DISPOSE| and
+\code|LOOPHOLE| are allowed only in unsafe modules and interfaces.
+
+\paragraph{Numbers.} An integer literal is a sequence of decimal digits,
+or a base from 2 to 16, an underscore, and digits of that base, where the
+digits above 9 are the letters \code|A| to \code|F|; \code|L| after it makes
+it a \code|LONGINT|.  A floating-point literal has digits on both sides of
+its decimal point and an optional exponent, whose letter gives its type:
+
+\begin{lstlisting}[style=grammar]
+Number      ::= Integer [ 'L' ] | Float
+Integer     ::= Digit { Digit } | Base '_' HexDigit { HexDigit }
+Float       ::= Digit { Digit } '.' Digit { Digit } [ Exponent ]
+Exponent    ::= ( 'E' | 'D' | 'X' ) [ '+' | '-' ] Digit { Digit }
+\end{lstlisting}
+
+\noindent \code|E| (or no exponent) gives a \code|REAL|, \code|D| a
+\code|LONGREAL|, \code|X| an \code|EXTENDED|.
+
+\paragraph{Characters and texts.} A character literal is a character or
+an escape sequence in single quotes; a text literal is a sequence of them
+in double quotes, on one line.  A \code|W| in front of either makes a wide
+literal, which may contain any character of \code|WIDECHAR|.  The escape
+sequences are \code|\n|, \code|\t|, \code|\r|, \code|\f|, \code|\\|,
+\code|\'| and \code|\"|; a backslash and three octal digits; \code|\x| and
+two hexadecimal digits; and, in wide literals, \code|\x| and four
+hexadecimal digits or \code|\u| and six, and a backslash and six octal
+digits.
+
+\paragraph{Operators and delimiters.}
+
+\begin{lstlisting}[style=grammar]
++    -    *    /    &    =    #    <    <=   >    >=
+:=   <:   =>   ..   :    ;    ,    .    ^    |
+(    )    [    ]    {    }
+\end{lstlisting}
+
+\paragraph{Comments and pragmas.} A comment is a sequence of characters
+between \code|(*| and \code|*)|; a pragma one between \code|<*| and
+\code|*>|.  Both can span lines, and comments nest.  The pragmas that both
+implementations understand are \code|<*ASSERT|~\emph{expr}\code|*>|,
+\code|<*FATAL|~\emph{exceptions}\code|*>|, \code|<*UNUSED*>|,
+\code|<*OBSOLETE*>|, \code|<*NOWARN*>|, \code|<*INLINE*>|,
+\code|<*EXTERNAL*>| (which m3j uses for bindings of Java,
+Section~\ref{sec-m3j-java}) and \code|<*DEBUG ...*>|; others are ignored
+with a warning.
+
+\section{Compilation units}
+\label{app-syntax-units}
+
+\begin{lstlisting}[style=grammar]
+Compilation      ::= [ UNSAFE ] ( Interface | Module )
+                   | GenericInterface | GenericModule
+
+Interface        ::= INTERFACE Id ';' { Import } { Declaration } END Id '.'
+                   | INTERFACE Id '=' Id GenericActuals END Id '.'
+
+Module           ::= MODULE Id [ EXPORTS IdList ] ';' { Import } Block Id '.'
+                   | MODULE Id [ EXPORTS IdList ] '=' Id GenericActuals
+                       END Id '.'
+
+GenericInterface ::= GENERIC INTERFACE Id GenericFormals ';' { Import }
+                       { Declaration } END Id '.'
+
+GenericModule    ::= GENERIC MODULE Id GenericFormals ';' { Import }
+                       Block Id '.'
+
+GenericFormals   ::= '(' [ IdList ] ')'
+GenericActuals   ::= '(' [ IdList ] ')'
+
+Import           ::= IMPORT ImportItem { ',' ImportItem } ';'
+                   | FROM Id IMPORT IdList ';'
+ImportItem       ::= Id [ AS Id ]
+
+Block            ::= { Declaration } BEGIN Statements END
+\end{lstlisting}
+
+\section{Declarations}
+\label{app-syntax-decls}
+
+\begin{lstlisting}[style=grammar]
+Declaration      ::= CONST { ConstDecl ';' }
+                   | TYPE { TypeDecl ';' }
+                   | EXCEPTION { ExceptionDecl ';' }
+                   | VAR { VariableDecl ';' }
+                   | ProcedureHead [ '=' Block Id ] ';'
+                   | REVEAL { QualId ( '=' | '<:' ) Type ';' }
+
+ConstDecl        ::= Id [ ':' Type ] '=' ConstExpr
+TypeDecl         ::= Id ( '=' | '<:' ) Type
+ExceptionDecl    ::= Id [ '(' Type ')' ]
+VariableDecl     ::= IdList ':' Type [ ':=' Expr ]
+                   | IdList ':=' Expr
+
+ProcedureHead    ::= PROCEDURE Id Signature
+Signature        ::= '(' Formals ')' [ ':' Type ] [ RAISES Raises ]
+Formals          ::= [ Formal { ';' Formal } [ ';' ] ]
+Formal           ::= [ VALUE | VAR | READONLY ] IdList
+                       ( ':' Type [ ':=' ConstExpr ] | ':=' ConstExpr )
+Raises           ::= '{' [ QualId { ',' QualId } ] '}' | ANY
+\end{lstlisting}
+
+\noindent A procedure declaration without a body, \code|ProcedureHead ';'|,
+is allowed only in an interface, and one with a body only in a module.
+
+\section{Statements}
+\label{app-syntax-stmts}
+
+\begin{lstlisting}[style=grammar]
+Statements       ::= [ Statement { ';' Statement } [ ';' ] ]
+
+Statement        ::= Expr ':=' Expr
+                   | Expr '(' [ Actual { ',' Actual } ] ')'
+                   | Block
+                   | CASE Expr OF [ Case ] { '|' Case }
+                       [ ELSE Statements ] END
+                   | EVAL Expr
+                   | EXIT
+                   | FOR Id ':=' Expr TO Expr [ BY Expr ] DO Statements END
+                   | IF Expr THEN Statements { ELSIF Expr THEN Statements }
+                       [ ELSE Statements ] END
+                   | LOCK Expr DO Statements END
+                   | LOOP Statements END
+                   | RAISE QualId [ '(' Expr ')' ]
+                   | REPEAT Statements UNTIL Expr
+                   | RETURN [ Expr ]
+                   | TRY Statements EXCEPT [ Handler ] { '|' Handler }
+                       [ ELSE Statements ] END
+                   | TRY Statements FINALLY Statements END
+                   | TYPECASE Expr OF [ TypeCase ] { '|' TypeCase }
+                       [ ELSE Statements ] END
+                   | WHILE Expr DO Statements END
+                   | WITH Binding { ',' Binding } DO Statements END
+
+Case             ::= Label { ',' Label } '=>' Statements
+Label            ::= ConstExpr [ '..' ConstExpr ]
+Handler          ::= QualId { ',' QualId } [ '(' Id ')' ] '=>' Statements
+TypeCase         ::= Type { ',' Type } [ '(' Id ')' ] '=>' Statements
+Binding          ::= Id '=' Expr
+\end{lstlisting}
+
+\noindent \code|INC| and \code|DEC| are calls, like those of other
+procedures.  A block can stand as a statement, with or without
+declarations.
+
+\section{Types}
+\label{app-syntax-types}
+
+\begin{lstlisting}[style=grammar]
+Type             ::= TypeName | ArrayType | PackedType | EnumType
+                   | ObjectType | ProcedureType | RecordType | RefType
+                   | SetType | SubrangeType | '(' Type ')'
+
+TypeName         ::= QualId | ROOT | UNTRACED ROOT
+ArrayType        ::= ARRAY [ Type { ',' Type } ] OF Type
+PackedType       ::= BITS ConstExpr FOR Type
+EnumType         ::= '{' [ IdList ] '}'
+ObjectType       ::= [ TypeName | ObjectType ] [ Brand ] OBJECT Fields
+                       [ METHODS Methods ] [ OVERRIDES Overrides ] END
+ProcedureType    ::= PROCEDURE Signature
+RecordType       ::= RECORD Fields END
+RefType          ::= [ UNTRACED ] [ Brand ] REF Type
+SetType          ::= SET OF Type
+SubrangeType     ::= '[' ConstExpr '..' ConstExpr ']'
+
+Brand            ::= BRANDED [ ConstExpr ]
+Fields           ::= [ Field { ';' Field } [ ';' ] ]
+Field            ::= IdList ( ':' Type [ ':=' ConstExpr ] | ':=' ConstExpr )
+Methods          ::= [ Method { ';' Method } [ ';' ] ]
+Method           ::= Id Signature [ ':=' ConstExpr ]
+Overrides        ::= [ Override { ';' Override } [ ';' ] ]
+Override         ::= Id ':=' ConstExpr
+\end{lstlisting}
+
+\section{Expressions}
+\label{app-syntax-exprs}
+
+The rules for expressions express the precedences of the operators, from
+the weakest, \code|OR|, to the strongest, the selectors
+(Section~\ref{sec-basic-exprs}).
+
+\begin{lstlisting}[style=grammar]
+ConstExpr        ::= Expr
+Expr             ::= E1 { OR E1 }
+E1               ::= E2 { AND E2 }
+E2               ::= { NOT } E3
+E3               ::= E4 { Relation E4 }
+E4               ::= E5 { ( '+' | '-' | '&' ) E5 }
+E5               ::= E6 { ( '*' | '/' | DIV | MOD ) E6 }
+E6               ::= { '+' | '-' } E7
+E7               ::= E8 { Selector }
+E8               ::= Id | Number | CharLiteral | TextLiteral
+                   | Constructor | '(' Expr ')'
+
+Relation         ::= '=' | '#' | '<' | '<=' | '>' | '>=' | IN
+Selector         ::= '^' | '.' Id | '[' Expr { ',' Expr } ']'
+                   | '(' [ Actual { ',' Actual } ] ')'
+Actual           ::= Type | [ Id ':=' ] Expr
+
+Constructor      ::= Type '{' [ Elements ] '}'
+Elements         ::= Element { ',' Element } [ ',' '..' ]
+Element          ::= Expr [ '..' Expr ] | Id ':=' Expr
+
+IdList           ::= Id { ',' Id }
+QualId           ::= Id [ '.' Id ]
+\end{lstlisting}
+
+\noindent The rule for constructors covers all three kinds: a set
+constructor has elements and ranges, an array constructor has expressions
+and may end with \code|, ..|, and a record constructor has expressions and
+bindings of fields.  An \code|Actual| that is a type is allowed only as an
+argument of the predeclared procedures that take types, such as
+\code|NEW|, \code|FIRST| and \code|VAL|.

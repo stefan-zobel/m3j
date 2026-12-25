@@ -1,0 +1,10 @@
+in, depth 1, leaving by the end
+  cleanup, depth 0
+in, depth 1, leaving by RETURN
+  cleanup, depth 0
+in, depth 1, leaving by EXIT
+  inner cleanup
+  cleanup, depth 0
+in, depth 1, leaving by RAISE
+  cleanup, depth 0
+Stop handled

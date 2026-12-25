@@ -1,0 +1,277 @@
+\chapter{Arrays, Records and Sets}
+\label{ch-structured}
+
+The basic types of Chapter~\ref{ch-basic} hold one value each.  This chapter
+describes the three kinds of types that combine values: arrays, whose
+elements have one type and are selected by an index; records, whose fields
+have names and may have different types; and sets of ordinal values.  All
+three are ordinary values, like integers: a variable of an array or record
+type holds the whole array or record, assigning one copies it, and they can
+be compared with \code|=|.  References to them, and arrays whose size is
+chosen when the program runs, are the subject of the chapter on
+references.
+
+\section{Arrays}
+\label{sec-structured-arrays}
+\index{array}%
+\index{ARRAY@\texttt{ARRAY}}%
+
+An array type gives the type of the index and the type of the elements:
+
+\begin{lstlisting}
+TYPE
+  Vector = ARRAY [1 .. 3] OF LONGREAL;
+  Hours = ARRAY Day OF [0 .. 24];
+  Counts = ARRAY ['a' .. 'z'] OF CARDINAL;
+\end{lstlisting}
+
+\noindent The index type can be any ordinal type with a fixed number of
+values: a subrange of the integers, an enumeration, a subrange of the
+characters, \code|BOOLEAN| or \code|CHAR|.  The array has one element for
+each value of the index type, and \code|a[i]| is the element with the index
+\code|i|.  An array indexed by an enumeration or by characters needs no
+arithmetic to map its index to a position: \code|hours[Day.Fri]| and
+\code|counts['q']| say what they mean.
+
+\index{array!constructor}%
+An \term{array constructor} is the type followed by the elements in
+braces: \code|Vector {1.0D0, 0.0D0, 0.0D0}|.  It must have exactly one
+element for each index, but the last element can be followed by
+\code|, ..|, which repeats it to the end: \code|Counts {0, ..}| is an
+array of 26 zeros.  The elements need not be constants.
+
+\example{ch06/Arrays}
+
+\noindent \code|FIRST (a)|, \code|LAST (a)| and \code|NUMBER (a)| are the
+first and the last index of the array \code|a| and the number of its
+elements; they can also be applied to the array type.  Assigning an array
+copies all its elements, so \code|copy| keeps its value when \code|work|
+changes, and \code|=| compares two arrays element by element.
+
+Indexing is checked: an index that is not in the index type is a checked
+runtime error.
+
+\example{ch06/Bounds}
+
+\noindent The first loop fills the elements 1 to 10, the second one starts
+at 0 and stops the program at its first iteration.
+
+\index{array!multi-dimensional}%
+An array of arrays is a \term{multi-dimensional} array.
+\code|ARRAY [1 .. 3], [1 .. 3] OF INTEGER| is short for
+\code|ARRAY [1 .. 3] OF ARRAY [1 .. 3] OF INTEGER|, and \code|m[i, j]| is
+short for \code|m[i][j]|.  \code|m[i]| alone is a row, an array of its
+own, which can be assigned or passed as a whole:
+
+\example{ch06/Matrices}
+
+\noindent The constants are built from the constructors of their rows, with
+the row type \code|Row|; the matrix type is an array of three rows.
+
+Two fixed array types with the same element type and the same number of
+elements are assignable to each other, also if their index types differ:
+an \code|ARRAY [1 .. 3] OF INTEGER| can be assigned to an
+\code|ARRAY [0 .. 2] OF INTEGER|, which copies the elements in their
+order.
+
+\section{Open arrays}
+\label{sec-structured-open}
+\index{open array}%
+\index{ARRAY OF@\texttt{ARRAY OF}}%
+\index{SUBARRAY@\texttt{SUBARRAY}}%
+
+The size of a fixed array is part of its type.  A procedure that works on
+arrays of any size takes an \term{open array} parameter, written without an
+index type: \code|ARRAY OF INTEGER|.  The parameter accepts arrays of any
+length with the right element type.  Its indexes run from 0 to
+\code|NUMBER (a) - 1|, whatever the index type of the array that was
+passed, so \code|FIRST (a)| is always 0 and \code|LAST (a)| is
+\code|NUMBER (a) - 1|.
+
+\example{ch06/Open}
+
+\noindent \code|Sum| takes its array as \code|READONLY|, so that nothing is
+copied, and \code|Reverse| as \code|VAR|, because it changes it.
+\code|SUBARRAY (a, from, n)| is the part of the array \code|a| that has
+\code|n| elements and starts at the index \code|from|, counted from 0.  It
+is a designator, not a copy: passing it to a \code|VAR| parameter, as the
+second call of \code|Reverse| does, changes those elements of the original
+array.  It is a checked runtime error if the part does not lie within the
+array.  The last line passes an array constructor of the open array type;
+its length is the number of its elements.
+
+\code|Put| in the program on matrices takes an
+\code|ARRAY OF ARRAY OF INTEGER|, an open array of open arrays, which
+accepts matrices of any size.  For it, \code|m[i]| is an open array too,
+and \code|FIRST (m[i])| and \code|LAST (m[i])| are the bounds of a row.
+
+A variable cannot have an open array type, since a variable needs a size
+when it is declared.  Open arrays are the types of parameters and, as the
+chapter on references shows, of arrays that are allocated with a size
+computed by the program.
+
+\begin{comparison}
+  An open array parameter is close to an array in Java or a slice in Go:
+  it knows its length, and every access is checked.  Unlike them, it
+  cannot be stored or returned, and a Modula-3 array of fixed size is a
+  value, not a reference to an object.  \code|SUBARRAY| corresponds to a
+  slice of Go or Rust (\texttt{a[from:from+n]}), but it can be used only
+  where it is evaluated, as an argument or in an assignment.
+\end{comparison}
+
+\section{Records}
+\label{sec-structured-records}
+\index{record}%
+\index{RECORD@\texttt{RECORD}}%
+
+A record type lists the names and types of its fields, each declaration
+ended by a semicolon:
+
+\begin{lstlisting}
+TYPE
+  Point = RECORD x, y: INTEGER := 0 END;
+  Rect = RECORD
+    topLeft, bottomRight: Point;
+    name := "unnamed";
+  END;
+\end{lstlisting}
+
+\noindent A field can have a default value, a constant expression after
+\code|:=|; if it has one, its type can be omitted, as for \code|name|.
+\code|r.f| is the field \code|f| of the record \code|r|, and fields of
+records in records are selected in turn: \code|r.bottomRight.x|.
+
+\index{record!constructor}%
+A \term{record constructor} is the type followed by values for the fields
+in braces.  The values are given by position or by field name, exactly as
+the arguments of a procedure are, and a field with a default can be left
+out: \code|Point {3, 4}|, \code|Point {y := 5}|, \code|Point {}|.
+
+\example{ch06/Records}
+
+\noindent \code|Moved| takes the rectangle as a \code|VALUE| parameter,
+changes its copy and returns it; \code|r| does not change.  The
+\code|WITH| in \code|Moved| names the two corners, which are variables, so
+the \code|INC| statements change the fields of the parameter.  \code|=|
+compares two records field by field.
+
+The default values of the fields are used by the record constructors and
+by \code|NEW|, which allocates a record (see the chapter on references).  A variable
+of a record type that is declared without an initial value does not
+necessarily get them; to be sure, it is declared with a constructor, as
+\code|origin| is: \code|VAR origin := Point {}|.
+
+\begin{comparison}
+  A record is a \texttt{struct} of C, C\# or Go, stored in place, in the
+  variable or in an array, and copied when assigned.  Java has no such
+  type before its records and value classes; a Java \texttt{record} is an
+  object on the heap with final fields.  The Modula-3 equivalent of a Java
+  object is an object type or a reference to a record, which later
+  chapters describe.
+\end{comparison}
+
+\section{Sets}
+\label{sec-structured-sets}
+\index{set}%
+\index{SET OF@\texttt{SET OF}}%
+\index{IN@\texttt{IN}}%
+
+A set type \code|SET OF T| holds sets of values of the ordinal type
+\code|T|.  A set is stored as one bit for each value of \code|T|, so
+\code|T| must be small: \code|SET OF CHAR| (256 values) and sets of
+enumerations are common, \code|SET OF [0 .. 1023]| is still practical, but
+\code|SET OF INTEGER| is not.  A \term{set constructor} lists elements and
+ranges of elements: \code|Chars {'a' .. 'z', '_'}|, \code|Days {}|.
+
+The operations on sets are:
+
+\begin{center}
+\begin{tabular}{ll}
+\code|x IN s| & membership \\
+\code|s + t| & union \\
+\code|s * t| & intersection \\
+\code|s - t| & difference \\
+\code|s / t| & symmetric difference: the elements of one of them \\
+\code|s = t|, \code|s # t| & equality \\
+\code|s <= t|, \code|s < t| & subset, proper subset \\
+\code|s >= t|, \code|s > t| & superset, proper superset
+\end{tabular}
+\end{center}
+
+\example{ch06/Sets}
+
+\noindent Constant sets of characters, such as \code|Letters| and
+\code|Vowels|, are a fast and readable way to classify characters; the
+constant \code|Consonants| is computed by the compiler.  There is no
+operation that adds a single element to a set variable, other than
+\code|s := s + Days {d}|.  Writing a set
+needs a loop over its type, as in \code|DaysText|.
+
+\begin{comparison}
+  A set of Modula-3 is a bit set, as \texttt{EnumSet} and \texttt{BitSet}
+  are in Java, and the operators are those of Pascal.  Sets of large or
+  unbounded element types, such as sets of texts or of integers, are
+  provided by the library as generic tables, which the chapter on
+  generics describes.
+\end{comparison}
+
+\section{Packed types}
+\label{sec-structured-packed}
+\index{packed type}%
+\index{BITS FOR@\texttt{BITS FOR}}%
+
+A \term{packed type} \code|BITS n FOR T| is the type \code|T|, stored in
+exactly \code|n| bits when it is a field of a record or an element of an
+array.  Packed types describe data whose layout is given, such as the
+header of a network packet, and save memory in large arrays of small
+values:
+
+\begin{lstlisting}
+TYPE Flags = RECORD
+  ready, error: BITS 1 FOR BOOLEAN;
+  code: BITS 6 FOR [0 .. 63];
+END;
+\end{lstlisting}
+
+\noindent The fields are used as any others.  Since the layout of data
+matters mostly to unsafe code and to code that talks to the hardware,
+this book does not use packed types further.
+
+\section{A Sudoku solver}
+\label{sec-structured-sudoku}
+
+The program of this section solves Sudoku puzzles: it fills a grid of
+nine by nine cells with digits, so that each row, each column and each of
+the nine boxes of three by three cells contains every digit once.  It uses
+a two-dimensional array for the grid, a record for the position of a cell,
+and sets of digits for the candidates of a cell:
+
+\example{ch06/Sudoku}
+
+\noindent The grid is an array indexed by two subranges whose elements are
+0 for an empty cell and the digit otherwise.  \code|Load| fills it from an
+array of texts, whose characters are digits or dots; it takes the array as
+a \code|READONLY| parameter of the fixed type \code|ARRAY Index OF TEXT|,
+which the constant \code|Puzzle| has.
+
+\code|Candidates| collects the digits that are already used in the row,
+the column and the box of a cell, and returns the digits that are not.
+The box of a cell begins at the row and column that are the multiples of
+3 at or before the cell.  \code|used + Digits {grid[row, i]}| adds a digit
+to a set; the element of the grid, of the type \code|[0 .. 9]|, is
+assignable to \code|Digit| because the \code|IF| made sure it is not 0.
+
+\code|Solve| works by backtracking.  It looks for the empty cell with the
+fewest candidates, tries each candidate in turn and calls itself to fill
+the rest of the grid; when that fails, it tries the next candidate, and if
+none is left, it empties the cell again and returns \code|FALSE|, so that
+its caller tries its next candidate.  Choosing the cell with the fewest
+candidates keeps the search small: for this puzzle, a well-known example
+for Sudoku, every cell has a single candidate when it is chosen, and the
+program never has to go back, so that it guesses once for each of the 51
+empty cells.  Harder puzzles need the backtracking.
+
+\code|FindEmpty| returns two results through its \code|VAR| parameters,
+the cell and its candidates, and tells by its result whether there was an
+empty cell at all.  It starts \code|fewest| above the largest possible
+number of candidates, so that the first empty cell is always taken.

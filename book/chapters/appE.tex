@@ -1,0 +1,102 @@
+\chapter{Glossary}
+\label{app-glossary}
+
+The terms of this book, with the section that explains each.
+
+\begin{description}
+\item[allocated type] The type with which \code|NEW| allocated a reference
+  or object, which \code|TYPECASE|, \code|ISTYPE| and \code|NARROW| examine
+  (\ref{sec-refs-refany}).
+\item[assignable] A value is assignable to a type if it may be assigned to
+  a variable of the type; for ordinal types this is checked when the
+  program runs (\ref{sec-decls-assign}).
+\item[atom] A unique representative of a text, which can be compared with
+  \code|=| (\ref{sec-library-atoms}).
+\item[base type] The type of the bounds of a subrange (\ref{sec-basic-subranges}).
+\item[block] A sequence of declarations followed by statements between
+  \code|BEGIN| and \code|END|; the body of a module or procedure, or a
+  statement (\ref{sec-decls-blocks}).
+\item[brand] A text that makes a reference or object type distinct from
+  all other types (\ref{sec-refs-branded}).
+\item[checked runtime error] An error that the implementation must
+  detect when it happens, and that stops the program, such as an index out
+  of bounds (\ref{sec-basic-integers}).
+\item[client] A module or interface that imports an interface
+  (\ref{sec-modules-interfaces}).
+\item[closure] In the interface \code|Thread|, the object whose method
+  \code|apply| a new thread executes (\ref{sec-threads-fork}).
+\item[complete revelation] The declaration \code|REVEAL T = ...| that says
+  what an opaque type is (\ref{sec-opaque-reveal}).
+\item[condition variable] A set of threads that wait until another thread
+  signals them (\ref{sec-threads-conditions}).
+\item[constant expression] An expression that the compiler computes
+  (\ref{sec-basic-exprs}).
+\item[designator] An expression that denotes a variable: a name, a field,
+  an element or a referent (\ref{sec-stmts-assign}).
+\item[export] A module exports the interfaces that it implements
+  (\ref{sec-modules-modules}).
+\item[formal import] A parameter of a generic interface or module, an
+  interface name (\ref{sec-generics-units}).
+\item[function procedure] A procedure that returns a value
+  (\ref{sec-stmts-calls}).
+\item[garbage collector] The part of the runtime that reclaims the
+  memory of the values on the heap that the program can no longer reach
+  (\ref{sec-refs-gc}).
+\item[generic] An interface or module with interfaces as parameters
+  (\ref{sec-generics-units}).
+\item[heap] The memory in which \code|NEW| allocates
+  (\ref{sec-refs-new}).
+\item[instance] An interface or module made from a generic one by binding
+  its formal imports (\ref{sec-generics-instances}).
+\item[interface] A compilation unit with declarations only, which a
+  module implements and clients import (\ref{sec-modules-interfaces}).
+\item[method] A procedure of an object, called as \code|o.m (...)|, which
+  is chosen by the allocated type of the object (\ref{sec-objects-types}).
+\item[module] A compilation unit with an implementation: procedures,
+  variables and a body (\ref{sec-modules-modules}).
+\item[mutex] A lock that at most one thread holds at a time
+  (\ref{sec-threads-lock}).
+\item[object] A record with methods on the heap, used through a reference
+  (\ref{sec-objects-types}).
+\item[opaque type] A type whose representation an interface hides, known
+  only to be a subtype of a given reference type (\ref{sec-opaque-types}).
+\item[open array] An array type without an index type, the type of
+  parameters and of allocated arrays of any size (\ref{sec-structured-open}).
+\item[ordinal type] An integer, enumeration or subrange type, or
+  \code|BOOLEAN|, \code|CHAR| or \code|WIDECHAR| (\ref{sec-basic-ordinal}).
+\item[package] A directory of sources described by an \texttt{m3makefile},
+  from which a program or library is built (\ref{sec-modules-packages}).
+\item[parameter mode] How a parameter is passed: \code|VALUE|, \code|VAR|
+  or \code|READONLY| (\ref{sec-procs-modes}).
+\item[partial revelation] A declaration \code|REVEAL T <: U| that reveals
+  a supertype of an opaque type (\ref{sec-opaque-partial}).
+\item[pickle] A data structure written to a stream of bytes, from which it
+  can be read back (\ref{sec-library-pickles}).
+\item[pragma] A hint to the compiler between \code|<*| and \code|*>|
+  (\ref{sec-basic-lexis}).
+\item[proper procedure] A procedure that returns no value
+  (\ref{sec-stmts-calls}).
+\item[raises set] The exceptions that a procedure may raise, declared with
+  \code|RAISES| (\ref{sec-exceptions-raise}).
+\item[reader] A source of characters of type \code|Rd.T|
+  (\ref{sec-io-rdwr}).
+\item[referent] The value that a reference refers to (\ref{sec-refs-new}).
+\item[safe] A safe module cannot corrupt the memory of the program; every
+  module that is not labeled \code|UNSAFE| is safe (\ref{sec-refs-gc}).
+\item[scope] The part of a program in which a name can be used: the whole
+  block that declares it (\ref{sec-decls-blocks}).
+\item[structural equivalence] The rule that two types are the same if
+  their definitions are the same when all names are expanded
+  (\ref{sec-decls-types}).
+\item[subrange] A type of the values between two values of an ordinal type
+  (\ref{sec-basic-subranges}).
+\item[subtype] A type whose values all belong to another type, its
+  supertype (\ref{sec-decls-assign}, \ref{sec-objects-subtypes}).
+\item[text] An immutable sequence of characters, of type \code|TEXT|
+  (\ref{sec-texts-type}).
+\item[thread] One of several flows of control in a program, which share its
+  memory (\ref{sec-threads-fork}).
+\item[top-level procedure] A procedure declared directly in a module,
+  which can be assigned and stored (\ref{sec-procs-nested}).
+\item[writer] A sink of characters of type \code|Wr.T| (\ref{sec-io-rdwr}).
+\end{description}

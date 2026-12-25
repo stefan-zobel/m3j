@@ -1,0 +1,21 @@
+identifier: x1
+operator: :=
+operator: (
+identifier: alpha
+operator: +
+number: 42
+operator: )
+operator: *
+number: 7
+operator: ;
+comment: (* done *)
+identifier: IF
+identifier: n
+operator: #
+number: 0
+identifier: THEN
+identifier: s
+operator: :=
+text: "ok"
+error: ?
+identifier: END

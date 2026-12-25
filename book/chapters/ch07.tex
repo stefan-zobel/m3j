@@ -1,0 +1,230 @@
+\chapter{Texts}
+\label{ch-texts}
+
+Texts are the strings of Modula-3.  The previous chapters used them to
+write results; this chapter describes them in full: what a text is, the
+operations of the interface \code|Text|, how texts are compared, how they
+are built efficiently, and how they hold characters beyond Latin-1.
+
+\section{The type TEXT}
+\label{sec-texts-type}
+\index{TEXT@\texttt{TEXT}}%
+\index{text}%
+
+A \term{text} is an immutable sequence of characters.  Once a text exists,
+no operation changes it; every operation that seems to change a text, such
+as concatenation, makes a new one.  A text of length $n$ has the characters
+with the indexes 0 to $n-1$.
+
+\code|TEXT| is a reference type: a variable of type \code|TEXT| holds a
+reference to a text, and assigning it copies the reference, which is cheap
+and safe because texts never change.  Like every reference, it can be
+\code|NIL|, which is not a text at all, not even the empty one.  Passing
+\code|NIL| to a procedure of the interface \code|Text| is a checked runtime
+error, and a text variable without an initial value may be \code|NIL|; a
+variable that should start empty is initialized with \code|""|.
+
+\index{literal!text}%
+\index{&@\texttt{\&}}%
+Text literals are written in double quotes, with the escape sequences of
+character literals (Section~\ref{sec-basic-chars}): \code|"a\tb\n"|.  A
+literal cannot span lines; a long text is built with the operator \code|&|,
+which concatenates two texts.  When both operands are constants,
+\code|&| is a constant expression, so a long constant can be written over
+several lines:
+
+\begin{lstlisting}
+CONST Usage = "usage: copy [-v] source target\n"
+                & "  -v  name each file that is copied\n";
+\end{lstlisting}
+
+\section{The interface Text}
+\label{sec-texts-interface}
+\index{Text@\texttt{Text}}%
+
+The interface \code|Text| has the operations on texts.  The type
+\code|Text.T| is \code|TEXT|.
+
+\begin{center}
+\begin{tabular}{ll}
+\code|Length (t)| & the number of characters \\
+\code|Empty (t)| & \code|Length (t) = 0| \\
+\code|GetChar (t, i)| & the character at the index \code|i| \\
+\code|Sub (t, start, length)| & the part of \code|t| that begins at
+\code|start| \\
+\code|Cat (t, u)| & \code|t & u| \\
+\code|Equal (t, u)| & whether the two have the same characters \\
+\code|Compare (t, u)| & $-1$, 0 or 1, in the order of the characters \\
+\code|FindChar (t, c, start)| & the first index of \code|c| from
+\code|start| on, or $-1$ \\
+\code|FindCharR (t, c, start)| & the last index of \code|c| up to
+\code|start|, or $-1$ \\
+\code|FromChar (c)| & a text of one character \\
+\code|FromChars (a)| & a text of the characters of an array \\
+\code|SetChars (a, t, start)| & copies characters of \code|t| into an array
+\\
+\code|Hash (t)| & a hash code of the characters
+\end{tabular}
+\end{center}
+
+\example{ch07/TextOps}
+
+\noindent \code|Text.Sub| is forgiving: its length defaults to the rest of
+the text, and a part that extends beyond the end is cut off, so
+\code|Text.Sub (t, 20, 100)| is the last three characters.  A start beyond
+the end gives the empty text.  \code|Text.GetChar|, on the other hand,
+requires a valid index.  \code|Text.FindChar| and \code|Text.FindCharR| have
+a default for their start, the beginning and the end of the text.
+\code|Text.Compare| compares the codes of the characters, so all capital
+letters come before all small ones, and \code|"a"| comes after \code|"B"|.
+\code|Text.SetChars| copies as many characters as fit into the array, and
+\code|Text.FromChars| makes a text from an array of characters, also from a
+part of one given with \code|SUBARRAY|.
+
+\section{Comparing texts}
+\label{sec-texts-compare}
+\index{Text@\texttt{Text}!Equal@\texttt{Equal}}%
+
+\begin{pitfall}
+  Since \code|TEXT| is a reference type, \code|=| and \code|#| compare the
+  references, not the characters.  Two texts with the same characters made
+  at different times are different references:
+
+  \example{ch07/Identity}
+
+  \noindent To compare the characters of two texts, programs use
+  \code|Text.Equal|, or \code|Text.Compare| for their order.  Comparisons
+  with \code|=| sometimes give the expected result, because the compiler
+  stores equal literals only once and computes constant expressions, which
+  makes the error hard to find.
+\end{pitfall}
+
+\begin{comparison}
+  Java has the same trap: \texttt{==} on strings compares references, and
+  \texttt{equals} the characters.  In C\#, Python and Go, \texttt{==}
+  compares the characters of strings.
+\end{comparison}
+
+\code|Text.Compare| makes texts sortable, and \code|Text.Hash| makes them
+keys of hash tables; the tables of the library use both.
+
+\section{Characters}
+\label{sec-texts-chars}
+\index{ASCII@\texttt{ASCII}}%
+
+A program that works on the characters of a text gets them one by one
+with \code|Text.GetChar|, or all at once into an array with
+\code|Text.SetChars|.  The interface \code|ASCII| helps to classify and
+convert them.  It has constant sets of characters, such as
+\code|ASCII.Letters|, \code|ASCII.Digits|, \code|ASCII.AlphaNumerics|,
+\code|ASCII.Uppers|, \code|ASCII.Lowers|, \code|ASCII.Spaces| (blank, tab,
+new line, carriage return and form feed) and \code|ASCII.Punctuation|, and
+the arrays \code|ASCII.Upper| and \code|ASCII.Lower|, which map each letter
+to its capital or small form and every other character to itself:
+
+\example{ch07/Chars}
+
+\noindent \code|Upper| makes the text in capitals with a text writer, which
+the next section explains.  \code|IsPalindrome| compares the text from both
+ends, skipping the characters that are not letters or digits and comparing
+the letters in their small forms.  \code|NOT c IN s| means
+\code|NOT (c IN s)|, since \code|IN| binds more strongly than \code|NOT|.
+
+\section{Building texts}
+\label{sec-texts-building}
+\index{TextWr@\texttt{TextWr}}%
+\index{Fmt@\texttt{Fmt}!F@\texttt{F}}%
+\index{FATAL@\texttt{<*FATAL*>}}%
+
+Since texts do not change, \code|t := t & u| makes a new text with the
+characters of both and drops the old \code|t|.  In a loop that adds to a
+text piece by piece, every step copies everything that came before, so the
+time grows with the square of the length.  For a few pieces this does not
+matter; for many, a program writes the pieces to a \term{text writer} and
+takes the text from it at the end:
+
+\example{ch07/Building}
+
+\noindent \code|TextWr.New ()| makes a writer that collects what is written
+to it, and \code|TextWr.ToText| returns the collected text.  The writer is
+a writer like any other (the chapter on input and output describes them):
+\code|Wr.PutText| writes a text to it and \code|Wr.PutChar| a character.
+The procedures of \code|Wr| declare that they can raise the exceptions
+\code|Wr.Failure| and \code|Thread.Alerted|, which a text writer never
+does.  The pragma \code|<*FATAL Wr.Failure, Thread.Alerted*>| tells the
+compiler that the module does not handle these exceptions, and that the
+program should stop if one is raised anyway; without it, the compiler would
+warn at each call.  The chapter on exceptions explains this in detail.
+
+\code|Fmt.F| puts texts into a format string: each \code|%s| is replaced by
+the next argument, which must be a text.  A number between \code|%| and
+\code|s| pads the argument to that width, a minus sign aligns it on the
+left, and a leading zero pads with zeros.  \code|Fmt.F| takes up to five
+arguments, and \code|Fmt.FN| any number, as an array of texts.  Unlike
+\texttt{printf}, it does not convert numbers: they are formatted with
+\code|Fmt.Int| and the other procedures of \code|Fmt| first.
+
+\section{Wide characters}
+\label{sec-texts-wide}
+\index{text!wide characters}%
+\index{WIDECHAR@\texttt{WIDECHAR}}%
+
+A text can hold characters of the type \code|WIDECHAR| as well as of the
+type \code|CHAR| (Section~\ref{sec-basic-chars}).  Literals with such
+characters are written with a \code|W| in front, \code|W"\x20AC"|, and
+texts with them are also made by \code|Text.FromWideChar| and
+\code|Text.FromWideChars|, or read from a file.  \code|Text.HasWideChars|
+tells whether a text contains a character that is not in \code|CHAR|, and
+\code|Text.GetWideChar| returns any character as a \code|WIDECHAR|.
+\code|Text.GetChar| is a checked runtime error for a character that is not
+in \code|CHAR|.
+
+\begin{pitfall}
+  The writers of the library write characters of the type \code|CHAR|, one
+  byte each, in Latin-1.  Writing a text that contains a wide character with
+  \code|IO.Put| or \code|Wr.PutText| is a checked runtime error:
+
+  \example{ch07/Wide}
+
+  \noindent \code|Wr.PutWideText| writes every character as two bytes,
+  which is not what a terminal or a text file expects.
+\end{pitfall}
+
+\begin{implnote}
+  The library of the Report and of CM3 has no conversion between texts and
+  UTF-8, the encoding of most text files and terminals today.  m3j has one
+  in its library \code|encoding|: \code|Utf8.Encode (t)| returns a text whose
+  characters are the bytes of the UTF-8 encoding of \code|t|, which can be
+  written as usual, and \code|Utf8.Decode| converts back.  The chapter on
+  the libraries of m3j describes it.
+\end{implnote}
+
+\section{Filling and justifying a paragraph}
+\label{sec-texts-justify}
+
+The program of this section fills a paragraph into lines of a given width
+and justifies them, as a word processor does, by widening the gaps between
+the words so that every line but the last one ends at the right margin:
+
+\example{ch07/Justify}
+
+\noindent \code|Fill| splits the text into words: it skips blanks, takes
+the following characters up to the next blank, and passes the word, a part
+of the text made by \code|Text.Sub|, to \code|AddWord|.  The set
+\code|ASCII.Spaces| makes the program accept tabs and new lines as blanks
+too.
+
+\code|AddWord| collects the words of a line in an array, with their total
+length, including one blank between two words.  When the next word does
+not fit, it writes the line first.  \code|PutLine| distributes the blanks
+that are missing to the width over the gaps: each gap gets
+\code|extra DIV gaps| blanks more, and the first \code|extra MOD gaps| gaps
+one more still.  The last line of the paragraph is not justified.  The
+calls \code|PutLine (justify := TRUE)| use a keyword argument to say what
+the Boolean means.
+
+The program writes the lines with \code|IO.Put|, piece by piece; it never
+builds a text of the whole paragraph, so it needs no text writer.  The
+array of words has a fixed size, which limits the number of words in a line
+to 30; the chapter on references shows how a program allocates arrays of a
+size it computes.

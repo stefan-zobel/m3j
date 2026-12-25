@@ -1,0 +1,2806 @@
+\chapter{The Library}
+\label{app-library}
+
+This appendix describes the interfaces of the library that the book uses:
+the interfaces that the Report requires, the most useful interfaces of the
+library of SRC, which both implementations provide, and the main
+interfaces of the libraries of m3j.  For each interface it gives the
+declarations of its types, constants, variables and exceptions, and each
+procedure with its heading, as the interface declares them, followed by a
+description.  The interfaces themselves, with their comments, are the
+complete specifications; the descriptions here are summaries.
+
+The headings are those of the interfaces, so they use the names that the
+interfaces use: \code|T| is the main type of the interface, \code|Alerted|
+is \code|Thread.Alerted|, and an exception without an interface in front
+of it is declared by the interface itself.  A checked runtime error is
+mentioned only where a procedure has one that a program might not
+expect; passing \code|NIL| where an object or a text is required is one
+for every procedure.
+
+\section{Texts, numbers and characters}
+\label{app-lib-texts}
+
+The interfaces of this section work on texts, numbers and characters.
+\code|Text|, \code|Word|, the floating-point interfaces and \code|FloatMode|
+are required by the Report.
+
+\subsection{Text}
+\label{app-lib-Text}
+\index{Text@\texttt{Text}}%
+
+The operations on texts (Chapter~\ref{ch-texts}).  A text is an immutable
+sequence of characters, indexed from 0; \code|NIL| is not a text.  Every
+character of a text is a \code|WIDECHAR|; the procedures without
+\code|Wide| in their names work on texts whose characters are all in
+\code|CHAR|.
+
+\begin{lstlisting}[style=heading]
+TYPE T = TEXT;
+
+CONST Brand = TextClass.Brand;
+
+TYPE ProcOfString = PROCEDURE ( READONLY ArrCh : ARRAY OF CHAR ) RAISES ANY;
+TYPE ProcOfWideString
+     = PROCEDURE ( READONLY ArrWch : ARRAY OF WIDECHAR ) RAISES ANY;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is \code|TEXT|.  \code|Brand| is the brand of texts, for generic
+interfaces that need one.  \code|ProcOfString| and \code|ProcOfWideString|
+are the types of the procedures that \code|ForAllDo| calls.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Length (t: T): CARDINAL
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Length@\texttt{Length}}%
+The number of characters of \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Empty (t: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Empty@\texttt{Empty}}%
+Whether \code|t| has no characters.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Equal (t, u: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Equal@\texttt{Equal}}%
+Whether \code|t| and \code|u| have the same characters.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Compare (t1, t2: T): [-1..1]
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Compare@\texttt{Compare}}%
+$-1$, 0 or 1 as \code|t1| comes before, is equal to, or comes after \code|t2| in the lexicographic order of the codes of their characters.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Cat (t, u: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Cat@\texttt{Cat}}%
+The concatenation of \code|t| and \code|u|, as \code|t & u|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Sub (t: T; start: CARDINAL; length: CARDINAL := LAST(CARDINAL)): T
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Sub@\texttt{Sub}}%
+The part of \code|t| that begins at \code|start| and has \code|length| characters, or fewer if \code|t| ends first; empty if \code|start| is beyond the end.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Hash (t: T): Word.T
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!Hash@\texttt{Hash}}%
+A hash code of the characters of \code|t|: equal texts have equal codes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE HasWideChars (t: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!HasWideChars@\texttt{HasWideChars}}%
+Whether \code|t| has a character that is not in \code|CHAR|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetChar (t: T; i: CARDINAL): CHAR
+PROCEDURE GetWideChar (t: T; i: CARDINAL): WIDECHAR
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!GetChar@\texttt{GetChar}}\index{Text@\texttt{Text}!GetWideChar@\texttt{GetWideChar}}%
+The character at the index \code|i|.  A checked runtime error if \code|i >= Length (t)|, or, for \code|GetChar|, if the character is not in \code|CHAR|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE SetChars (VAR a: ARRAY OF CHAR; t: T; start: CARDINAL := 0)
+PROCEDURE SetWideChars (VAR a: ARRAY OF WIDECHAR; t: T; start: CARDINAL := 0)
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!SetChars@\texttt{SetChars}}\index{Text@\texttt{Text}!SetWideChars@\texttt{SetWideChars}}%
+Copies the characters of \code|t| from \code|start| on into \code|a|, as many as fit.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromChar (ch: CHAR): T
+PROCEDURE FromWideChar (ch: WIDECHAR): T
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!FromChar@\texttt{FromChar}}\index{Text@\texttt{Text}!FromWideChar@\texttt{FromWideChar}}%
+A text of the single character \code|ch|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromChars (READONLY a: ARRAY OF CHAR): T
+PROCEDURE FromWideChars (READONLY a: ARRAY OF WIDECHAR): T
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!FromChars@\texttt{FromChars}}\index{Text@\texttt{Text}!FromWideChars@\texttt{FromWideChars}}%
+A text of the characters of \code|a|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FindChar (t: T; c: CHAR; start := 0): INTEGER
+PROCEDURE FindWideChar (t: T; c: WIDECHAR; start := 0): INTEGER
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!FindChar@\texttt{FindChar}}\index{Text@\texttt{Text}!FindWideChar@\texttt{FindWideChar}}%
+The smallest index from \code|start| on at which \code|t| has the character \code|c|, or $-1$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FindCharR (t: T; c: CHAR; start := LAST(INTEGER)): INTEGER
+PROCEDURE FindWideCharR (t: T; c: WIDECHAR; start := LAST(INTEGER)): INTEGER
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!FindCharR@\texttt{FindCharR}}\index{Text@\texttt{Text}!FindWideCharR@\texttt{FindWideCharR}}%
+The largest index up to \code|start| at which \code|t| has the character \code|c|, or $-1$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ForAllDo (t: TEXT; VisitString: ProcOfString; VisitWideString: ProcOfWideString) RAISES ANY
+\end{lstlisting}
+\begin{opdesc}\index{Text@\texttt{Text}!ForAllDo@\texttt{ForAllDo}}%
+Calls \code|VisitString| or \code|VisitWideString| with consecutive parts of \code|t| as arrays, which together are all characters of \code|t|, without copying them into one array.
+\end{opdesc}
+
+\subsection{Fmt}
+\label{app-lib-Fmt}
+\index{Fmt@\texttt{Fmt}}%
+
+Conversions of values to texts (Sections~\ref{sec-basic-fmt}
+and~\ref{sec-texts-building}).
+
+\begin{lstlisting}[style=heading]
+TYPE Base = [2..16];
+
+TYPE Style = {Sci, Fix, Auto};
+
+TYPE Align = {Left, Right};
+\end{lstlisting}
+\begin{opdesc}
+\code|Base| is the range of bases of numbers.  \code|Style| chooses the
+format of floating-point numbers: \code|Sci| scientific, \code|Fix| fixed
+point, \code|Auto| one of the two, without trailing zeros.  \code|Align|
+says on which side \code|Pad| puts the text.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Bool (b: BOOLEAN): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Bool@\texttt{Bool}}%
+\code|"TRUE"| or \code|"FALSE"|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Char (c: CHAR): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Char@\texttt{Char}}%
+A text of the character \code|c|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Int (n: INTEGER; base: Base := 10): TEXT
+PROCEDURE LongInt (n: LONGINT; base: Base := 10): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Int@\texttt{Int}}\index{Fmt@\texttt{Fmt}!LongInt@\texttt{LongInt}}%
+The number \code|n| in the given base, with a minus sign if it is negative; the digits above 9 are small letters.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Unsigned (n: Word.T; base: Base := 16): TEXT
+PROCEDURE LongUnsigned (n: Long.T; base: Base := 16): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Unsigned@\texttt{Unsigned}}\index{Fmt@\texttt{Fmt}!LongUnsigned@\texttt{LongUnsigned}}%
+The number \code|n| as an unsigned number, in base 16 by default.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Real (x: REAL; style := Style.Auto; prec: CARDINAL := R.MaxSignifDigits - 1; literal := FALSE): TEXT
+PROCEDURE LongReal (x: LONGREAL; style := Style.Auto; prec: CARDINAL := LR.MaxSignifDigits - 1; literal := FALSE): TEXT
+PROCEDURE Extended (x: EXTENDED; style := Style.Auto; prec: CARDINAL := ER.MaxSignifDigits - 1; literal := FALSE): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Real@\texttt{Real}}\index{Fmt@\texttt{Fmt}!LongReal@\texttt{LongReal}}\index{Fmt@\texttt{Fmt}!Extended@\texttt{Extended}}%
+The number \code|x| in the given style, with \code|prec| digits after the decimal point for \code|Sci| and \code|Fix|, and at most \code|prec| for \code|Auto|.  The default precision gives as many digits as are needed to distinguish \code|x| from the other numbers of its type.  With \code|literal = TRUE|, the result is a Modula-3 literal of the type.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Pad (text: TEXT; length: CARDINAL; padChar: CHAR := ' '; align: Align := Align.Right): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!Pad@\texttt{Pad}}%
+\code|text|, padded with \code|padChar| to \code|length| characters, on the left for \code|Align.Right| and on the right for \code|Align.Left|; \code|text| itself if it is that long already.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE F (fmt: TEXT; t1, t2, t3, t4, t5: TEXT := NIL): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!F@\texttt{F}}%
+\code|fmt| with its format specifiers replaced by the texts \code|t1|, \code|t2|, \ldots{} in order.  A specifier is \code|%s|, with an optional minus sign for left alignment and an optional width between \code|%| and \code|s|; a width that begins with 0 pads with zeros.  The number of specifiers must equal the number of arguments that are not \code|NIL|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FN (fmt: TEXT; READONLY texts: ARRAY OF TEXT): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Fmt@\texttt{Fmt}!FN@\texttt{FN}}%
+Like \code|F|, with the arguments in an array.
+\end{opdesc}
+
+\subsection{Scan}
+\label{app-lib-Scan}
+\index{Scan@\texttt{Scan}}%
+
+Conversions of texts to values (Section~\ref{sec-basic-fmt}).  Blanks
+before and after the value are allowed; anything else that is not part of
+the value raises \code|Lex.Error|, and a number that does not fit raises
+\code|FloatMode.Trap|.
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Bool (txt: TEXT): BOOLEAN RAISES {Lex.Error}
+\end{lstlisting}
+\begin{opdesc}\index{Scan@\texttt{Scan}!Bool@\texttt{Bool}}%
+The Boolean that \code|txt| names, \code|TRUE| or \code|FALSE| in any case.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Int (txt: TEXT; defaultBase: [2..16] := 10): INTEGER RAISES {Lex.Error, FloatMode.Trap}
+PROCEDURE LongInt (txt: TEXT; defaultBase: [2..16]): LONGINT RAISES {Lex.Error, FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{Scan@\texttt{Scan}!Int@\texttt{Int}}\index{Scan@\texttt{Scan}!LongInt@\texttt{LongInt}}%
+The integer in \code|txt|, with an optional sign.  A base can be given in the text, as in \code|16_FF|; otherwise \code|defaultBase| is used.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Unsigned (txt: TEXT; defaultBase: [2..16] := 16): Word.T RAISES {Lex.Error, FloatMode.Trap}
+PROCEDURE LongUnsigned (txt: TEXT; defaultBase: [2..16]): Long.T RAISES {Lex.Error, FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{Scan@\texttt{Scan}!Unsigned@\texttt{Unsigned}}\index{Scan@\texttt{Scan}!LongUnsigned@\texttt{LongUnsigned}}%
+The unsigned integer in \code|txt|, in base 16 unless the text gives another.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Real (txt: TEXT): REAL RAISES {Lex.Error, FloatMode.Trap}
+PROCEDURE LongReal (txt: TEXT): LONGREAL RAISES {Lex.Error, FloatMode.Trap}
+PROCEDURE Extended (txt: TEXT): EXTENDED RAISES {Lex.Error, FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{Scan@\texttt{Scan}!Real@\texttt{Real}}\index{Scan@\texttt{Scan}!LongReal@\texttt{LongReal}}\index{Scan@\texttt{Scan}!Extended@\texttt{Extended}}%
+The floating-point number in \code|txt|.
+\end{opdesc}
+
+\subsection{ASCII}
+\label{app-lib-ASCII}
+\index{ASCII@\texttt{ASCII}}%
+
+Names, sets and conversions of the characters (Section~\ref{sec-texts-chars}).
+
+\begin{lstlisting}[style=heading]
+CONST
+  NUL = '\000';    SOH = '\001';    STX = '\002';    ETX = '\003';
+  EOT = '\004';    ENQ = '\005';    ACK = '\006';    BEL = '\007';
+  BS  = '\010';    HT  = '\011';    NL  = '\012';    VT  = '\013';
+  NP  = '\014';    CR  = '\015';    SO  = '\016';    SI  = '\017';
+  DLE = '\020';    DC1 = '\021';    DC2 = '\022';    DC3 = '\023';
+  DC4 = '\024';    NAK = '\025';    SYN = '\026';    ETB = '\027';
+  CAN = '\030';    EM  = '\031';    SUB = '\032';    ESC = '\033';
+  FS  = '\034';    GS  = '\035';    RS  = '\036';    US  = '\037';
+  SP  = '\040';    DEL = '\177';
+
+TYPE
+  Range = ['\000'..'\377'];
+
+  Set = SET OF Range;
+
+CONST
+  All           = Set{FIRST(Range).. LAST(Range)};
+  Asciis        = Set{'\000'.. '\177'};
+  Controls      = Set{'\000'.. '\037', '\177'};
+  Spaces        = Set{' ', '\t', '\n', '\r', '\f'};
+  Digits        = Set{'0'.. '9'};
+  Uppers        = Set{'A'.. 'Z'};
+  Lowers        = Set{'a'.. 'z'};
+  Letters       = Uppers + Lowers;
+  AlphaNumerics = Letters + Digits;
+  Graphics      = Asciis - Controls;
+  Punctuation   = Graphics - AlphaNumerics;
+
+VAR
+  Upper   : ARRAY Range OF Range;
+  Lower   : ARRAY Range OF Range;
+  Control : ARRAY Range OF Range;
+\end{lstlisting}
+\begin{opdesc}
+The constants name the control characters.  The sets classify the
+characters: \code|Spaces| holds blank, tab, new line, carriage return and
+form feed, \code|Graphics| the printing characters of ASCII,
+\code|Punctuation| those that are neither letters nor digits.
+\code|Upper[c]| and \code|Lower[c]| are the capital and the small form of
+a letter \code|c| and \code|c| itself for any other character;
+\code|Control[c]| is the control character of \code|c|.  The arrays are
+variables, but they must not be changed.
+\end{opdesc}
+
+\subsection{Word}
+\label{app-lib-Word}
+\index{Word@\texttt{Word}}%
+
+Unsigned arithmetic on the bits of an \code|INTEGER|
+(Section~\ref{sec-basic-word}).  \code|Word| is the instance
+\code|GenWord (WordRep)|; the interface \code|Long| is the instance for
+\code|LONGINT| and has the same procedures.  The operations compute modulo
+$2^{\text{Size}}$ and never overflow.
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T = Rep.T;
+
+CONST
+  Size : INTEGER = BITSIZE (T);
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is \code|INTEGER| for \code|Word| and \code|LONGINT| for
+\code|Long|, and \code|Size| is its number of bits.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Plus (x, y: T): T
+PROCEDURE Times (x, y: T): T
+PROCEDURE Minus (x, y: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Plus@\texttt{Plus}}\index{Word@\texttt{Word}!Times@\texttt{Times}}\index{Word@\texttt{Word}!Minus@\texttt{Minus}}%
+The sum, product and difference modulo $2^{\text{Size}}$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Divide (x, y: T): T
+PROCEDURE Mod (x, y: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Divide@\texttt{Divide}}\index{Word@\texttt{Word}!Mod@\texttt{Mod}}%
+The quotient and remainder of \code|x| and \code|y| as unsigned numbers.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE LT (x, y: T): BOOLEAN
+PROCEDURE LE (x, y: T): BOOLEAN
+PROCEDURE GT (x, y: T): BOOLEAN
+PROCEDURE GE (x, y: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!LT@\texttt{LT}}\index{Word@\texttt{Word}!LE@\texttt{LE}}\index{Word@\texttt{Word}!GT@\texttt{GT}}\index{Word@\texttt{Word}!GE@\texttt{GE}}%
+The comparisons of \code|x| and \code|y| as unsigned numbers.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE And (x, y: T): T
+PROCEDURE Or (x, y: T): T
+PROCEDURE Xor (x, y: T): T
+PROCEDURE Not (x: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!And@\texttt{And}}\index{Word@\texttt{Word}!Or@\texttt{Or}}\index{Word@\texttt{Word}!Xor@\texttt{Xor}}\index{Word@\texttt{Word}!Not@\texttt{Not}}%
+The bitwise operations.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Shift (x: T; n: INTEGER): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Shift@\texttt{Shift}}%
+\code|x| shifted by \code|n| bits, to the left for a positive \code|n| and to the right for a negative one, filling with zeros.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE LeftShift (x: T; n: [0..Size-1]): T
+PROCEDURE RightShift (x: T; n: [0..Size-1]): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!LeftShift@\texttt{LeftShift}}\index{Word@\texttt{Word}!RightShift@\texttt{RightShift}}%
+\code|x| shifted by \code|n| bits in the given direction.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Rotate (x: T; n: INTEGER): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Rotate@\texttt{Rotate}}%
+\code|x| rotated by \code|n| bits, to the left for a positive \code|n|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE LeftRotate (x: T; n: [0..Size-1]): T
+PROCEDURE RightRotate (x: T; n: [0..Size-1]): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!LeftRotate@\texttt{LeftRotate}}\index{Word@\texttt{Word}!RightRotate@\texttt{RightRotate}}%
+\code|x| rotated by \code|n| bits in the given direction.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Extract (x: T; i, n: CARDINAL): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Extract@\texttt{Extract}}%
+The \code|n| bits of \code|x| that begin at the bit \code|i|, counted from the least significant bit, as a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Insert (x, y: T; i, n: CARDINAL): T
+\end{lstlisting}
+\begin{opdesc}\index{Word@\texttt{Word}!Insert@\texttt{Insert}}%
+\code|x| with its \code|n| bits from the bit \code|i| on replaced by the low \code|n| bits of \code|y|.
+\end{opdesc}
+
+\subsection{Real}
+\label{app-lib-Real}
+\index{Real@\texttt{Real}}%
+
+The properties of the type \code|REAL|.  The interfaces \code|LongReal|
+and \code|Extended| declare the same names for \code|LONGREAL| and
+\code|EXTENDED|.
+
+\begin{lstlisting}[style=heading]
+TYPE T = REAL;
+
+CONST
+  Base: INTEGER = 2;
+
+  Precision: INTEGER = 24;
+
+  MaxFinite: T = 3.40282347E+38;
+
+  MinPos: T = 1.40239846E-45;
+
+  MinPosNormal: T = 1.17549435E-38;
+
+CONST
+  MaxExpDigits = 2;
+  MaxSignifDigits = 9;
+
+CONST Brand = "Real";
+\end{lstlisting}
+\begin{opdesc}
+\code|Base| and \code|Precision| are the base and the number of digits of
+the representation, \code|MaxFinite| is the largest finite number,
+\code|MinPos| the smallest positive one and \code|MinPosNormal| the
+smallest positive normalized one.  \code|MaxSignifDigits| is the number of
+decimal digits that distinguish any two numbers of the type, which
+\code|Fmt| uses, and \code|MaxExpDigits| the number of digits of their
+largest exponent.  \code|Brand| serves generic interfaces.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Equal (a, b: T): BOOLEAN
+PROCEDURE Compare (a, b: T): [-1..1]
+\end{lstlisting}
+\begin{opdesc}\index{Real@\texttt{Real}!Equal@\texttt{Equal}}\index{Real@\texttt{Real}!Compare@\texttt{Compare}}%
+Equality and order of \code|a| and \code|b|, for generic interfaces.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Hash (a: T): Word.T
+\end{lstlisting}
+\begin{opdesc}\index{Real@\texttt{Real}!Hash@\texttt{Hash}}%
+A hash code of \code|a|.
+\end{opdesc}
+
+\subsection{RealFloat}
+\label{app-lib-RealFloat}
+\index{RealFloat@\texttt{RealFloat}}%
+
+Operations on floating-point numbers of the IEEE standard, from the
+generic interface \code|Float|, whose instances are \code|RealFloat|,
+\code|LongFloat| and \code|ExtendedFloat| for the three types.
+
+\begin{lstlisting}[style=heading]
+TYPE T = R.T;
+
+TYPE IEEEClass =
+  {SignalingNaN, QuietNaN, Infinity, Normal, Denormal, Zero};
+
+TYPE DecimalApprox = RECORD
+    class: IEEEClass;
+    sign: [0..1];
+    len: [1..R.MaxSignifDigits];
+    digits: ARRAY[0..R.MaxSignifDigits-1] OF [0..9];
+    exp: INTEGER;
+    errorSign: [-1..1]
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is the floating-point type.  \code|IEEEClass| classifies the
+values; \code|DecimalApprox| is the shortest decimal representation of a
+number, with its digits, exponent and the sign of its error, which
+\code|Fmt| uses.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Scalb (x: T; n: INTEGER): T RAISES {FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Scalb@\texttt{Scalb}}%
+$x \cdot 2^n$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Logb (x: T): T RAISES {FloatMode.Trap}
+PROCEDURE ILogb (x: T): INTEGER
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Logb@\texttt{Logb}}\index{RealFloat@\texttt{RealFloat}!ILogb@\texttt{ILogb}}%
+The exponent of \code|x|, as a floating-point number or as an integer.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE NextAfter (x, y: T): T RAISES {FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!NextAfter@\texttt{NextAfter}}%
+The number of the type next to \code|x| in the direction of \code|y|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE CopySign (x, y: T): T
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!CopySign@\texttt{CopySign}}%
+\code|x| with the sign of \code|y|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Finite (x: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Finite@\texttt{Finite}}%
+Whether \code|x| is neither infinite nor not a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE IsNaN (x: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!IsNaN@\texttt{IsNaN}}%
+Whether \code|x| is not a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Sign (x: T): [0..1]
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Sign@\texttt{Sign}}%
+The sign bit of \code|x|: 0 for positive numbers, 1 for negative ones.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Differs (x, y: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Differs@\texttt{Differs}}%
+Whether \code|x| and \code|y| differ, which is \code|TRUE| also if one of them is not a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Unordered (x, y: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Unordered@\texttt{Unordered}}%
+Whether \code|x| or \code|y| is not a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Sqrt (x: T): T RAISES {FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Sqrt@\texttt{Sqrt}}%
+The square root of \code|x|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Class (x: T): IEEEClass
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!Class@\texttt{Class}}%
+The class of \code|x|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromDecimal (sign: [0..1]; READONLY digits: ARRAY OF [0..9]; exp: INTEGER): T RAISES {FloatMode.Trap}
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!FromDecimal@\texttt{FromDecimal}}%
+The number of the type nearest to the decimal number with the given sign, digits and exponent.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ToDecimal (x: T): DecimalApprox
+\end{lstlisting}
+\begin{opdesc}\index{RealFloat@\texttt{RealFloat}!ToDecimal@\texttt{ToDecimal}}%
+The shortest decimal representation of \code|x|.
+\end{opdesc}
+
+\subsection{FloatMode}
+\label{app-lib-FloatMode}
+\index{FloatMode@\texttt{FloatMode}}%
+
+The behavior of floating-point and integer arithmetic on rounding and on
+errors.  An implementation need not support every setting; the procedures
+that set something raise \code|Failure| for those it does not
+support.
+
+\begin{lstlisting}[style=heading]
+CONST IEEE = TRUE;
+
+EXCEPTION Failure;
+
+TYPE RoundingMode =
+  {NearestElseEven, TowardMinusInfinity, TowardPlusInfinity,
+   TowardZero, NearestElseAwayFromZero, IBM370, Other};
+
+CONST RoundDefault = RoundingMode.NearestElseEven;
+
+TYPE Flag = {Invalid, Inexact, Overflow, Underflow,
+  DivByZero, IntOverflow, IntDivByZero};
+
+CONST NoFlags = SET OF Flag {};
+
+EXCEPTION Trap(Flag);
+
+TYPE Behavior = {Trap, SetFlag, Ignore};
+
+TYPE ThreadState = RECORD
+    behavior: ARRAY Flag OF Behavior;
+    sticky: ARRAY Flag OF BOOLEAN;
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|RoundingMode| lists the ways of rounding; \code|RoundDefault| is the
+one in effect, and the one by which \code|ROUND| breaks ties.  \code|Flag|
+lists the conditions of arithmetic; \code|Trap| is raised for a condition
+whose \code|Behavior| is \code|Trap|.  \code|ThreadState| is the state of
+these settings for a thread.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE SetRounding (md: RoundingMode) RAISES {Failure}
+PROCEDURE GetRounding (): RoundingMode
+\end{lstlisting}
+\begin{opdesc}\index{FloatMode@\texttt{FloatMode}!SetRounding@\texttt{SetRounding}}\index{FloatMode@\texttt{FloatMode}!GetRounding@\texttt{GetRounding}}%
+Set and get the rounding mode of the thread.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetFlags (): SET OF Flag
+PROCEDURE SetFlags (s: SET OF Flag): SET OF Flag RAISES {Failure}
+\end{lstlisting}
+\begin{opdesc}\index{FloatMode@\texttt{FloatMode}!GetFlags@\texttt{GetFlags}}\index{FloatMode@\texttt{FloatMode}!SetFlags@\texttt{SetFlags}}%
+Get the set of flags that conditions have set, and set it, returning the old one.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ClearFlag (f: Flag)
+\end{lstlisting}
+\begin{opdesc}\index{FloatMode@\texttt{FloatMode}!ClearFlag@\texttt{ClearFlag}}%
+Clear the flag \code|f|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE SetBehavior (f: Flag; b: Behavior) RAISES {Failure}
+PROCEDURE GetBehavior (f: Flag): Behavior
+\end{lstlisting}
+\begin{opdesc}\index{FloatMode@\texttt{FloatMode}!SetBehavior@\texttt{SetBehavior}}\index{FloatMode@\texttt{FloatMode}!GetBehavior@\texttt{GetBehavior}}%
+Set and get what happens on the condition \code|f|: an exception, a flag, or nothing.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE InitThread (VAR s: ThreadState)
+\end{lstlisting}
+\begin{opdesc}\index{FloatMode@\texttt{FloatMode}!InitThread@\texttt{InitThread}}%
+Initialize the state of a new thread; for implementations of threads.
+\end{opdesc}
+
+\subsection{Math}
+\label{app-lib-Math}
+\index{Math@\texttt{Math}}%
+
+The mathematical functions of the C library on \code|LONGREAL| numbers
+(Section~\ref{sec-library-math}).  Their names are those of C.  m3j
+computes them with the class \texttt{java.lang.Math}; it does not provide
+\code|erf|, \code|erfc|, \code|gamma|, \code|cabs| and the Bessel
+functions, and a program that calls one of them stops with an error.
+
+\begin{lstlisting}[style=heading]
+CONST
+  Pi     = 3.1415926535897932384626433833D0;
+  LogPi  = 1.1447298858494001741434273514D0;
+  SqrtPi = 1.7724538509055160272981674833D0;
+  E      = 2.7182818284590452353602874714D0;
+  Degree = 0.017453292519943295769236907684D0;
+
+TYPE Complex = RECORD x, y: LONGREAL END;
+
+ VAR signgam: int;
+\end{lstlisting}
+\begin{opdesc}
+The constants are $\pi$, $\ln \pi$, $\sqrt{\pi}$, $e$, and the size of a
+degree in radians.  \code|Complex| is a complex number for
+\code|cabs|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE exp (x: LONGREAL): LONGREAL
+PROCEDURE expm1 (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!exp@\texttt{exp}}\index{Math@\texttt{Math}!expm1@\texttt{expm1}}%
+$e^x$, and $e^x - 1$, which is precise also for small $x$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE log (x: LONGREAL): LONGREAL
+PROCEDURE log10 (x: LONGREAL): LONGREAL
+PROCEDURE log1p (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!log@\texttt{log}}\index{Math@\texttt{Math}!log10@\texttt{log10}}\index{Math@\texttt{Math}!log1p@\texttt{log1p}}%
+The natural and the decimal logarithm, and $\ln (1 + x)$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE pow (x, y: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!pow@\texttt{pow}}%
+$x^y$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE sqrt (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!sqrt@\texttt{sqrt}}%
+The square root.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE cos (x: LONGREAL): LONGREAL
+PROCEDURE sin (x: LONGREAL): LONGREAL
+PROCEDURE tan (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!cos@\texttt{cos}}\index{Math@\texttt{Math}!sin@\texttt{sin}}\index{Math@\texttt{Math}!tan@\texttt{tan}}%
+The trigonometric functions of an angle in radians.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE acos (x: LONGREAL): LONGREAL
+PROCEDURE asin (x: LONGREAL): LONGREAL
+PROCEDURE atan (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!acos@\texttt{acos}}\index{Math@\texttt{Math}!asin@\texttt{asin}}\index{Math@\texttt{Math}!atan@\texttt{atan}}%
+The inverse trigonometric functions.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE atan2 (y, x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!atan2@\texttt{atan2}}%
+The angle of the point $(x, y)$, between $-\pi$ and $\pi$.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE sinh (x: LONGREAL): LONGREAL
+PROCEDURE cosh (x: LONGREAL): LONGREAL
+PROCEDURE tanh (x: LONGREAL): LONGREAL
+PROCEDURE asinh (x: LONGREAL): LONGREAL
+PROCEDURE acosh (x: LONGREAL): LONGREAL
+PROCEDURE atanh (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!sinh@\texttt{sinh}}\index{Math@\texttt{Math}!cosh@\texttt{cosh}}\index{Math@\texttt{Math}!tanh@\texttt{tanh}}\index{Math@\texttt{Math}!asinh@\texttt{asinh}}\index{Math@\texttt{Math}!acosh@\texttt{acosh}}\index{Math@\texttt{Math}!atanh@\texttt{atanh}}%
+The hyperbolic functions and their inverses.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ceil (x: LONGREAL): LONGREAL
+PROCEDURE floor (x: LONGREAL): LONGREAL
+PROCEDURE rint (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!ceil@\texttt{ceil}}\index{Math@\texttt{Math}!floor@\texttt{floor}}\index{Math@\texttt{Math}!rint@\texttt{rint}}%
+The smallest integer not less than $x$, the greatest integer not greater than $x$, and the nearest integer, as \code|LONGREAL|s.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE fabs (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!fabs@\texttt{fabs}}%
+The absolute value.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE hypot (x, y: LONGREAL): LONGREAL
+PROCEDURE cabs (z: Complex): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!hypot@\texttt{hypot}}\index{Math@\texttt{Math}!cabs@\texttt{cabs}}%
+$\sqrt{x^2 + y^2}$, and the absolute value of a complex number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE frexp (x: LONGREAL; VAR exp: int): LONGREAL
+PROCEDURE ldexp (x: LONGREAL; exp: int): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!frexp@\texttt{frexp}}\index{Math@\texttt{Math}!ldexp@\texttt{ldexp}}%
+Split $x$ into a fraction and a power of 2, and the reverse.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE modf (x: LONGREAL; VAR i: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!modf@\texttt{modf}}%
+The fractional part of $x$; \code|i| becomes its integral part.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE erf (x: LONGREAL): LONGREAL
+PROCEDURE erfc (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!erf@\texttt{erf}}\index{Math@\texttt{Math}!erfc@\texttt{erfc}}%
+The error function and its complement.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE gamma (x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!gamma@\texttt{gamma}}%
+The logarithm of the absolute value of the gamma function.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE j0 (x: LONGREAL): LONGREAL
+PROCEDURE j1 (x: LONGREAL): LONGREAL
+PROCEDURE jn (n: int; x: LONGREAL): LONGREAL
+PROCEDURE y0 (x: LONGREAL): LONGREAL
+PROCEDURE y1 (x: LONGREAL): LONGREAL
+PROCEDURE yn (n: int; x: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!j0@\texttt{j0}}\index{Math@\texttt{Math}!j1@\texttt{j1}}\index{Math@\texttt{Math}!jn@\texttt{jn}}\index{Math@\texttt{Math}!y0@\texttt{y0}}\index{Math@\texttt{Math}!y1@\texttt{y1}}\index{Math@\texttt{Math}!yn@\texttt{yn}}%
+The Bessel functions of the first and second kind.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE fmod (x, y: LONGREAL): LONGREAL
+PROCEDURE drem (x, y: LONGREAL): LONGREAL
+PROCEDURE remainder (x, y: LONGREAL): LONGREAL
+\end{lstlisting}
+\begin{opdesc}\index{Math@\texttt{Math}!fmod@\texttt{fmod}}\index{Math@\texttt{Math}!drem@\texttt{drem}}\index{Math@\texttt{Math}!remainder@\texttt{remainder}}%
+Remainders of $x / y$: \code|fmod| with the sign of $x$, \code|drem| and \code|remainder| with the quotient rounded to the nearest integer.
+\end{opdesc}
+
+\section{Input and output}
+\label{app-lib-io}
+
+Readers and writers, and the interfaces that make and use them.
+
+\subsection{IO}
+\label{app-lib-IO}
+\index{IO@\texttt{IO}}%
+
+Simple input and output (Section~\ref{sec-io-rdwr}).  The procedures write
+to \code|Stdio.stdout| and read from \code|Stdio.stdin| when they are not
+given a writer or reader, and handle the exceptions of the writers; those
+that read raise \code|Error| instead of the exceptions of the readers.
+
+\begin{lstlisting}[style=heading]
+EXCEPTION Error;
+\end{lstlisting}
+\begin{opdesc}
+\code|Error| is raised when a reader cannot deliver what is asked
+for: at its end, on a read error, or when the input is not a number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Put (txt: TEXT; wr: Wr.T := NIL)
+PROCEDURE PutChar (ch: CHAR; wr: Wr.T := NIL)
+PROCEDURE PutWideChar (ch: WIDECHAR; wr: Wr.T := NIL)
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!Put@\texttt{Put}}\index{IO@\texttt{IO}!PutChar@\texttt{PutChar}}\index{IO@\texttt{IO}!PutWideChar@\texttt{PutWideChar}}%
+Writes a text or a character, and flushes the writer.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE PutInt (n: INTEGER; wr: Wr.T := NIL)
+PROCEDURE PutLongInt (n: LONGINT; wr: Wr.T := NIL)
+PROCEDURE PutReal (r: REAL; wr: Wr.T := NIL)
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!PutInt@\texttt{PutInt}}\index{IO@\texttt{IO}!PutLongInt@\texttt{PutLongInt}}\index{IO@\texttt{IO}!PutReal@\texttt{PutReal}}%
+Writes a number, as \code|Fmt| formats it, and flushes the writer.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE EOF (rd: Rd.T := NIL): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!EOF@\texttt{EOF}}%
+Whether the reader is at its end.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetLine (rd: Rd.T := NIL): TEXT RAISES {Error}
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!GetLine@\texttt{GetLine}}%
+Reads the next line and returns it without its end.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetChar (rd: Rd.T := NIL): CHAR RAISES {Error}
+PROCEDURE GetWideChar (rd: Rd.T := NIL): WIDECHAR RAISES {Error}
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!GetChar@\texttt{GetChar}}\index{IO@\texttt{IO}!GetWideChar@\texttt{GetWideChar}}%
+Reads the next character.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetInt (rd: Rd.T := NIL): INTEGER RAISES {Error}
+PROCEDURE GetLongInt (rd: Rd.T := NIL): LONGINT RAISES {Error}
+PROCEDURE GetReal (rd: Rd.T := NIL): REAL RAISES {Error}
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!GetInt@\texttt{GetInt}}\index{IO@\texttt{IO}!GetLongInt@\texttt{GetLongInt}}\index{IO@\texttt{IO}!GetReal@\texttt{GetReal}}%
+Skips blanks and reads a number, as \code|Lex| reads it.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE OpenRead (f: TEXT): Rd.T
+PROCEDURE OpenWrite (f: TEXT): Wr.T
+\end{lstlisting}
+\begin{opdesc}\index{IO@\texttt{IO}!OpenRead@\texttt{OpenRead}}\index{IO@\texttt{IO}!OpenWrite@\texttt{OpenWrite}}%
+Opens a file for reading or writing; \code|NIL| if that fails.
+\end{opdesc}
+
+\subsection{Rd}
+\label{app-lib-Rd}
+\index{Rd@\texttt{Rd}}%
+
+Readers: buffered sources of characters (Section~\ref{sec-io-rdwr}).  A
+reader has a sequence of characters, a current position in it, and a
+length, which may not be known in advance.
+
+\begin{lstlisting}[style=heading]
+TYPE T <: ROOT;
+
+EXCEPTION EndOfFile; Failure(AtomList.T);
+
+CONST UnGetCapacity = 8;
+TYPE UnGetCount = [ 0 .. UnGetCapacity ];
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a reader.  \code|EndOfFile| is raised by the procedures that
+read at the end; \code|Failure| reports a failure of the underlying
+device, with a list of atoms that describe it.  \code|UnGetCount| limits
+how many characters can be put back.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetChar (rd: T): CHAR RAISES {EndOfFile, Failure, Alerted}
+PROCEDURE GetWideChar (rd: T): WIDECHAR RAISES {EndOfFile, Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!GetChar@\texttt{GetChar}}\index{Rd@\texttt{Rd}!GetWideChar@\texttt{GetWideChar}}%
+Reads the next character; a wide character is read as two bytes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE EOF (rd: T): BOOLEAN RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!EOF@\texttt{EOF}}%
+Whether the reader is at its end; it may wait for input.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE UnGetChar (rd: T) RAISES {}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!UnGetChar@\texttt{UnGetChar}}%
+Moves the position back by the last character read.  It is a checked runtime error if no character was read since the last \code|UnGetChar| or \code|Seek|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE UnGetCharMulti (rd: T; n: UnGetCount:= 1): CARDINAL
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!UnGetCharMulti@\texttt{UnGetCharMulti}}%
+Moves the position back by up to \code|n| characters and returns how many.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE CharsReady (rd: T): CARDINAL RAISES {Failure}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!CharsReady@\texttt{CharsReady}}%
+The number of characters that can be read without waiting.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetSub (rd: T; VAR str: ARRAY OF CHAR): CARDINAL RAISES {Failure, Alerted}
+PROCEDURE GetWideSub (rd: T; VAR str: ARRAY OF WIDECHAR): CARDINAL RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!GetSub@\texttt{GetSub}}\index{Rd@\texttt{Rd}!GetWideSub@\texttt{GetWideSub}}%
+Reads characters into \code|str| until it is full or the reader ends, and returns their number.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetSubLine (rd: T; VAR str: ARRAY OF CHAR): CARDINAL RAISES {Failure, Alerted}
+PROCEDURE GetWideSubLine (rd: T; VAR str: ARRAY OF WIDECHAR): CARDINAL RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!GetSubLine@\texttt{GetSubLine}}\index{Rd@\texttt{Rd}!GetWideSubLine@\texttt{GetWideSubLine}}%
+Like \code|GetSub|, but stops after an end of line, which it includes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetText (rd: T; len: CARDINAL): TEXT RAISES {Failure, Alerted}
+PROCEDURE GetWideText (rd: T; len: CARDINAL): TEXT RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!GetText@\texttt{GetText}}\index{Rd@\texttt{Rd}!GetWideText@\texttt{GetWideText}}%
+Reads \code|len| characters, or as many as there are, and returns them.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetLine (rd: T): TEXT RAISES {EndOfFile, Failure, Alerted}
+PROCEDURE GetWideLine (rd: T): TEXT RAISES {EndOfFile, Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!GetLine@\texttt{GetLine}}\index{Rd@\texttt{Rd}!GetWideLine@\texttt{GetWideLine}}%
+Reads the next line and returns it without its end, which is a new line or a carriage return and a new line.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Seek (rd: T; n: CARDINAL) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!Seek@\texttt{Seek}}%
+Moves the position to \code|n|.  Only for seekable readers.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Close (rd: T) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!Close@\texttt{Close}}%
+Closes the reader and releases its resources.  Using it afterwards is a checked runtime error.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Index (rd: T): CARDINAL RAISES {}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!Index@\texttt{Index}}%
+The current position.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Length (rd: T): INTEGER RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!Length@\texttt{Length}}%
+The number of characters, or $-1$ if it is not known.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Intermittent (rd: T): BOOLEAN RAISES {}
+PROCEDURE Seekable (rd: T): BOOLEAN RAISES {}
+PROCEDURE Closed (rd: T): BOOLEAN RAISES {}
+\end{lstlisting}
+\begin{opdesc}\index{Rd@\texttt{Rd}!Intermittent@\texttt{Intermittent}}\index{Rd@\texttt{Rd}!Seekable@\texttt{Seekable}}\index{Rd@\texttt{Rd}!Closed@\texttt{Closed}}%
+Whether the reader may have to wait for characters (as a terminal or a connection does), whether it can seek, and whether it is closed.
+\end{opdesc}
+
+\subsection{Wr}
+\label{app-lib-Wr}
+\index{Wr@\texttt{Wr}}%
+
+Writers: buffered sinks of characters (Section~\ref{sec-io-rdwr}).
+
+\begin{lstlisting}[style=heading]
+TYPE T <: ROOT;
+
+EXCEPTION Failure(AtomList.T);
+
+CONST EOL = OSConfig.LineSep;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a writer.  \code|Failure| reports a failure of the underlying
+device, with a list of atoms that describe it.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE PutChar (wr: T; ch: CHAR) RAISES {Failure, Alerted}
+PROCEDURE PutWideChar (wr: T; ch: WIDECHAR) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!PutChar@\texttt{PutChar}}\index{Wr@\texttt{Wr}!PutWideChar@\texttt{PutWideChar}}%
+Writes a character; a wide character as two bytes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE PutText (wr: T; t: TEXT) RAISES {Failure, Alerted}
+PROCEDURE PutWideText (wr: T; t: TEXT) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!PutText@\texttt{PutText}}\index{Wr@\texttt{Wr}!PutWideText@\texttt{PutWideText}}%
+Writes the characters of a text.  \code|PutText| requires characters of \code|CHAR|; a wide character is a checked runtime error.  \code|PutWideText| writes each character as two bytes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE PutString (wr: T; READONLY a: ARRAY OF CHAR) RAISES {Failure, Alerted}
+PROCEDURE PutWideString (wr: T; READONLY a: ARRAY OF WIDECHAR) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!PutString@\texttt{PutString}}\index{Wr@\texttt{Wr}!PutWideString@\texttt{PutWideString}}%
+Writes the characters of an array.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Seek (wr: T; n: CARDINAL) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!Seek@\texttt{Seek}}%
+Moves the position to \code|n|.  Only for seekable writers.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Flush (wr: T) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!Flush@\texttt{Flush}}%
+Writes the buffer out to the underlying device.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Close (wr: T) RAISES {Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!Close@\texttt{Close}}%
+Flushes and closes the writer.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Length (wr: T): CARDINAL RAISES {Failure, Alerted}
+PROCEDURE Index (wr: T): CARDINAL RAISES {}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!Length@\texttt{Length}}\index{Wr@\texttt{Wr}!Index@\texttt{Index}}%
+The number of characters written, and the current position.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Seekable (wr: T): BOOLEAN RAISES {}
+PROCEDURE Closed (wr: T): BOOLEAN RAISES {}
+PROCEDURE Buffered (wr: T): BOOLEAN RAISES {}
+\end{lstlisting}
+\begin{opdesc}\index{Wr@\texttt{Wr}!Seekable@\texttt{Seekable}}\index{Wr@\texttt{Wr}!Closed@\texttt{Closed}}\index{Wr@\texttt{Wr}!Buffered@\texttt{Buffered}}%
+Whether the writer can seek, whether it is closed, and whether it is buffered.
+\end{opdesc}
+
+\subsection{Stdio}
+\label{app-lib-Stdio}
+\index{Stdio@\texttt{Stdio}}%
+
+The standard streams of the program.
+
+\begin{lstlisting}[style=heading]
+VAR
+  stdin: Rd.T;
+  stdout: Wr.T;
+  stderr: Wr.T;
+  bufferedStderr: Wr.T;
+\end{lstlisting}
+\begin{opdesc}
+\code|stdin|, \code|stdout| and \code|stderr| are the standard input,
+output and error output.  \code|stderr| is not buffered;
+\code|bufferedStderr| writes to the same stream with a buffer.
+\end{opdesc}
+
+\subsection{FileRd}
+\label{app-lib-FileRd}
+\index{FileRd@\texttt{FileRd}}%
+
+Readers of files (Section~\ref{sec-io-files}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T <: Public;
+  Public = Rd.T OBJECT METHODS
+    init(h: File.T): T RAISES {OSError.E}
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a reader of a file.  \code|init| makes a reader of an open
+file of the interface \code|File|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Open (p: Pathname.T): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FileRd@\texttt{FileRd}!Open@\texttt{Open}}%
+A reader of the file \code|p|.
+\end{opdesc}
+
+\subsection{FileWr}
+\label{app-lib-FileWr}
+\index{FileWr@\texttt{FileWr}}%
+
+Writers of files (Section~\ref{sec-io-files}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T <: Public;
+  Public = Wr.T OBJECT METHODS
+    init(h: File.T; buffered: BOOLEAN := TRUE): T
+      RAISES {OSError.E}
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a writer of a file.  \code|init| makes a writer of an open
+file of the interface \code|File|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Open (p: Pathname.T): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FileWr@\texttt{FileWr}!Open@\texttt{Open}}%
+A writer of the file \code|p|, which it creates or empties.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE OpenAppend (p: Pathname.T): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FileWr@\texttt{FileWr}!OpenAppend@\texttt{OpenAppend}}%
+A writer that writes at the end of the file \code|p|, which it creates if it does not exist.
+\end{opdesc}
+
+\subsection{TextRd}
+\label{app-lib-TextRd}
+\index{TextRd@\texttt{TextRd}}%
+
+Readers of texts (Section~\ref{sec-io-lex}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T <: Public;
+  Public = Rd.T OBJECT METHODS init(t: TEXT): T END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a reader whose characters are those of a text;
+\code|init| makes it read the text \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE New (t: TEXT): T
+\end{lstlisting}
+\begin{opdesc}\index{TextRd@\texttt{TextRd}!New@\texttt{New}}%
+A reader of the text \code|t|.
+\end{opdesc}
+
+\subsection{TextWr}
+\label{app-lib-TextWr}
+\index{TextWr@\texttt{TextWr}}%
+
+Writers that collect texts (Section~\ref{sec-texts-building}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T <: Public;
+  Public = Wr.T OBJECT METHODS init(): T END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a writer that keeps what is written to it;
+\code|init| empties it.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE New (): T
+\end{lstlisting}
+\begin{opdesc}\index{TextWr@\texttt{TextWr}!New@\texttt{New}}%
+A new, empty text writer.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ToText (wr: T): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{TextWr@\texttt{TextWr}!ToText@\texttt{ToText}}%
+The text written to \code|wr|; empties \code|wr|.
+\end{opdesc}
+
+\subsection{Lex}
+\label{app-lib-Lex}
+\index{Lex@\texttt{Lex}}%
+
+Reading words and numbers from a reader (Section~\ref{sec-io-lex}).  The
+procedures that read a value skip blanks before it, and raise
+\code|Error| if the reader does not continue with a value of the kind
+asked for; they leave the reader after the characters they read.
+
+\begin{lstlisting}[style=heading]
+EXCEPTION Error;
+
+CONST
+   Blanks = SET OF CHAR{
+     ' ', '\t', '\n', '\r', '\013' , '\f'};
+   NonBlanks = SET OF CHAR{'!' .. '~'};
+\end{lstlisting}
+\begin{opdesc}
+\code|Blanks| are the characters that \code|Skip| skips by
+default, \code|NonBlanks| the others.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Scan (rd: Rd.T; READONLY cs: SET OF CHAR := NonBlanks): TEXT RAISES {Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Scan@\texttt{Scan}}%
+Reads the longest sequence of characters of \code|cs| and returns it.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Skip (rd: Rd.T; READONLY cs: SET OF CHAR := Blanks) RAISES {Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Skip@\texttt{Skip}}%
+Reads all following characters of \code|cs|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Match (rd: Rd.T; t: TEXT) RAISES {Error, Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Match@\texttt{Match}}%
+Reads the characters of \code|t|, or raises \code|Error| at the first that differs.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Bool (rd: Rd.T): BOOLEAN RAISES {Error, Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Bool@\texttt{Bool}}%
+Reads \code|TRUE| or \code|FALSE|, in any case.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Int (rd: Rd.T; defaultBase: [2..16] := 10): INTEGER RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+PROCEDURE LongInt (rd: Rd.T; defaultBase: [2..16] := 10): LONGINT RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Int@\texttt{Int}}\index{Lex@\texttt{Lex}!LongInt@\texttt{LongInt}}%
+Reads an integer with an optional sign and an optional base, as \code|16_FF|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Unsigned (rd: Rd.T; defaultBase: [2..16] := 16): Word.T RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+PROCEDURE LongUnsigned (rd: Rd.T; defaultBase: [2..16] := 16): Long.T RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Unsigned@\texttt{Unsigned}}\index{Lex@\texttt{Lex}!LongUnsigned@\texttt{LongUnsigned}}%
+Reads an unsigned integer, in base 16 unless it gives another.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Real (rd: Rd.T): REAL RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+PROCEDURE LongReal (rd: Rd.T): LONGREAL RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+PROCEDURE Extended (rd: Rd.T): EXTENDED RAISES {Error, FloatMode.Trap, Rd.Failure, Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Lex@\texttt{Lex}!Real@\texttt{Real}}\index{Lex@\texttt{Lex}!LongReal@\texttt{LongReal}}\index{Lex@\texttt{Lex}!Extended@\texttt{Extended}}%
+Reads a floating-point number.
+\end{opdesc}
+
+\section{Collections}
+\label{app-lib-collections}
+
+The generic interfaces of the library for collections.  For each, the
+declarations show the generic interface; an instance replaces its formal
+imports by its actual interfaces.
+
+\subsection{Table}
+\label{app-lib-Table}
+\index{Table@\texttt{Table}}%
+
+The generic interface \code|Table (Key, Value)| of maps from keys to values
+(Section~\ref{sec-generics-tables}).  \code|Key| must declare
+\code|Equal| and \code|Hash|, and both parameters a \code|Brand|.  The
+library has the instances \code|IntIntTbl|, \code|IntTextTbl|,
+\code|IntRefTbl|, \code|TextIntTbl|, \code|TextTextTbl|,
+\code|TextRefTbl|, \code|RefIntTbl|, \code|RefRefTbl| and others, also
+with \code|Atom| keys.
+
+\begin{lstlisting}[style=heading]
+CONST
+  Brand = "(Table " & Key.Brand & " " & Value.Brand & ")";
+  DefaultBrand = "(Default " & Brand & ")";
+
+TYPE
+  T = OBJECT METHODS
+    get(READONLY k: Key.T; VAR v: Value.T): BOOLEAN;
+    put(READONLY k: Key.T; READONLY v: Value.T): BOOLEAN;
+    delete(READONLY k: Key.T; VAR v: Value.T): BOOLEAN;
+    size(): CARDINAL;
+    iterate(): Iterator
+  END;
+  Iterator = OBJECT METHODS
+    init(): Iterator;
+    next(VAR k: Key.T; VAR v: Value.T): BOOLEAN
+  END;
+  Default <: T OBJECT METHODS
+    init(sizeHint: CARDINAL := 0): Default;
+    keyEqual(READONLY k1, k2: Key.T): BOOLEAN;
+    keyHash(READONLY k: Key.T): Word.T
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|get (k, v)| sets \code|v| to the value of \code|k| and returns
+\code|TRUE|, or returns \code|FALSE| if \code|k| has none.
+\code|put (k, v)| makes \code|v| the value of \code|k| and returns
+whether \code|k| had a value before.  \code|delete (k, v)| removes
+\code|k|, sets \code|v| to its value and returns whether it had one.
+\code|size| is the number of keys, and \code|iterate| returns an
+iterator, whose \code|next (k, v)| returns the entries one by one, in no
+particular order, and \code|FALSE| after the last; \code|init| of an
+iterator starts it again.  The table must not be changed while an
+iterator is in use.  \code|Default| is the hash table of the library;
+\code|init| makes it empty, with room for about \code|sizeHint| entries,
+and \code|keyEqual| and \code|keyHash|, which call \code|Key.Equal| and
+\code|Key.Hash|, can be overridden.
+\end{opdesc}
+
+\subsection{SortedTable}
+\label{app-lib-SortedTable}
+\index{SortedTable@\texttt{SortedTable}}%
+
+The generic interface \code|SortedTable (Key, Tbl)| of tables whose keys
+are ordered by \code|Key.Compare|, where \code|Tbl| is the instance of
+\code|Table| for the same types.  The instances are named
+\code|SortedTextIntTbl| and so on.
+
+\begin{lstlisting}[style=heading]
+CONST
+  Brand = "(Sorted " & Tbl.Brand & ")";
+  DefaultBrand = "(Default " & Brand & ")";
+
+TYPE
+  T = Tbl.T OBJECT METHODS
+    iterateOrdered(up: BOOLEAN := TRUE): Iterator
+  END;
+  Iterator = Tbl.Iterator OBJECT METHODS
+    seek(READONLY key: Key.T)
+  END;
+  Default <: T OBJECT METHODS
+    init(): Default;
+    keyCompare(READONLY k1, k2: Key.T): [-1..1]
+  END;
+\end{lstlisting}
+\begin{opdesc}
+A sorted table is a \code|Tbl.T|, and has its methods.
+\code|iterateOrdered| returns an iterator over the entries in increasing
+order of the keys, or decreasing if \code|up| is \code|FALSE|; the
+iterator's \code|seek| moves it to the first key that is not less (or, going
+down, not greater) than \code|key|.  \code|Default| implements sorted
+tables with randomized search trees; \code|keyCompare| calls
+\code|Key.Compare|.
+\end{opdesc}
+
+\subsection{Sequence}
+\label{app-lib-Sequence}
+\index{Sequence@\texttt{Sequence}}%
+
+The generic interface \code|Sequence (Elem)| of sequences, arrays that
+grow at both ends (Section~\ref{sec-generics-sequences}).  The instances
+are \code|IntSeq|, \code|TextSeq|, \code|RefSeq|, \code|CharSeq| and
+\code|AtomSeq|.
+
+\begin{lstlisting}[style=heading]
+CONST
+  Brand = "(Sequence " & Elem.Brand & ")";
+
+TYPE
+  T <: Public;
+  Public = OBJECT METHODS
+    init(sizeHint: CARDINAL := 5): T;
+    fromArray(READONLY a: ARRAY OF Elem.T): T;
+    addhi(READONLY x: Elem.T);
+    addlo(READONLY x: Elem.T);
+    remhi(): Elem.T;
+    remlo(): Elem.T;
+    put(i: CARDINAL; READONLY x: Elem.T);
+    size(): CARDINAL;
+    gethi(): Elem.T;
+    getlo(): Elem.T;
+    get(i: CARDINAL): Elem.T
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|init| makes the sequence empty, \code|fromArray| makes it hold the
+elements of \code|a|.  \code|addhi| and \code|addlo| add an element at the
+end and the beginning, \code|remhi| and \code|remlo| remove one there and
+return it.  \code|get (i)| and \code|put (i, x)| read and replace the
+element with the index \code|i|, from 0; \code|gethi| and \code|getlo| are
+the last and the first.  \code|size| is the number of elements.  An index
+that does not exist, and removing from an empty sequence, are checked
+runtime errors.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Cat (s, t: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Sequence@\texttt{Sequence}!Cat@\texttt{Cat}}%
+A new sequence of the elements of \code|s| followed by those of \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Sub (s: T; start: CARDINAL; length: CARDINAL := LAST(CARDINAL)): T
+\end{lstlisting}
+\begin{opdesc}\index{Sequence@\texttt{Sequence}!Sub@\texttt{Sub}}%
+A new sequence of the \code|length| elements of \code|s| from \code|start| on, or fewer if \code|s| ends first.
+\end{opdesc}
+
+\subsection{List}
+\label{app-lib-List}
+\index{List@\texttt{List}}%
+
+The generic interface \code|List (Elem)| of linked lists as in Lisp
+(Section~\ref{sec-generics-sequences}).  The instances are
+\code|IntList|, \code|TextList|, \code|RefList| and \code|AtomList|.
+\code|Elem| must declare \code|Equal| for \code|Member|.  The procedures
+whose names end in \code|D| are destructive: they reuse the nodes of their
+arguments.
+
+\begin{lstlisting}[style=heading]
+CONST Brand = "(List " & Elem.Brand & ")";
+
+TYPE T = OBJECT head: Elem.T; tail: T END;
+\end{lstlisting}
+\begin{opdesc}
+A list is \code|NIL| or a reference to a node with the first element
+\code|head| and the rest of the list \code|tail|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Cons (READONLY head: Elem.T; tail: T): T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Cons@\texttt{Cons}}%
+A list with \code|head| in front of \code|tail|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE List1 (READONLY e1: Elem.T): T
+PROCEDURE List2 (READONLY e1, e2: Elem.T): T
+PROCEDURE List3 (READONLY e1, e2, e3: Elem.T): T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!List1@\texttt{List1}}\index{List@\texttt{List}!List2@\texttt{List2}}\index{List@\texttt{List}!List3@\texttt{List3}}%
+A list of one, two or three elements.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromArray (READONLY e: ARRAY OF Elem.T): T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!FromArray@\texttt{FromArray}}%
+A list of the elements of \code|e|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Length (l: T): CARDINAL
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Length@\texttt{Length}}%
+The number of elements.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Nth (l: T; n: CARDINAL): Elem.T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Nth@\texttt{Nth}}%
+The element with the index \code|n|, from 0.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Member (l: T; READONLY e: Elem.T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Member@\texttt{Member}}%
+Whether \code|e| is an element of \code|l|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Append (l1: T; l2: T): T
+PROCEDURE AppendD (l1: T; l2: T): T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Append@\texttt{Append}}\index{List@\texttt{List}!AppendD@\texttt{AppendD}}%
+The elements of \code|l1| followed by those of \code|l2|; \code|Append| copies \code|l1|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Reverse (l: T): T
+PROCEDURE ReverseD (l: T): T
+\end{lstlisting}
+\begin{opdesc}\index{List@\texttt{List}!Reverse@\texttt{Reverse}}\index{List@\texttt{List}!ReverseD@\texttt{ReverseD}}%
+The elements in reverse order; \code|Reverse| makes new nodes.
+\end{opdesc}
+
+\subsection{ArraySort}
+\label{app-lib-ArraySort}
+\index{ArraySort@\texttt{ArraySort}}%
+
+The generic interface \code|ArraySort (Elem)| for sorting arrays
+(Section~\ref{sec-generics-sorting}).  \code|Elem| must declare
+\code|Compare|.  The instances are \code|IntArraySort| and
+\code|TextArraySort|; the generic \code|ListSort| sorts lists in the same
+way.
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Sort (VAR a: ARRAY OF Elem.T; cmp := Elem.Compare)
+\end{lstlisting}
+\begin{opdesc}\index{ArraySort@\texttt{ArraySort}!Sort@\texttt{Sort}}%
+Sorts \code|a| in place by \code|cmp|, which returns $-1$, 0 or 1.
+\end{opdesc}
+
+\section{Threads}
+\label{app-lib-threads}
+
+The interface \code|Thread|, which the Report requires.
+
+\subsection{Thread}
+\label{app-lib-Thread}
+\index{Thread@\texttt{Thread}}%
+
+Threads, mutexes and condition variables (Chapter~\ref{ch-threads}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T <: ROOT;
+  Mutex = MUTEX;
+  Condition <: ROOT;
+
+TYPE Closure = OBJECT METHODS apply(): REFANY END;
+
+EXCEPTION Alerted;
+
+TYPE
+  SizedClosure = Closure OBJECT stackSize: CARDINAL := 0 END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a handle of a thread, \code|Mutex| is the predeclared type
+\code|MUTEX|, and \code|Condition| a condition variable, allocated with
+\code|NEW|.  A \code|Closure| is the code of a thread: \code|Fork| calls its
+method \code|apply| in the new thread.  \code|Alerted| is raised by the
+procedures whose names begin with \code|Alert| when the thread is
+alerted.  A \code|SizedClosure| gives the size of the stack of its
+thread.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Fork (cl: Closure): T
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Fork@\texttt{Fork}}%
+Starts a thread that executes \code|cl.apply ()| and returns its handle.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Join (t: T): REFANY
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Join@\texttt{Join}}%
+Waits until the thread \code|t| has ended and returns the result of its \code|apply|.  A thread may be joined only once.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Wait (m: Mutex; c: Condition)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Wait@\texttt{Wait}}%
+Releases \code|m|, which the thread must hold, waits until \code|c| is signaled, and takes \code|m| again.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Acquire (m: Mutex)
+PROCEDURE Release (m: Mutex)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Acquire@\texttt{Acquire}}\index{Thread@\texttt{Thread}!Release@\texttt{Release}}%
+Takes and releases \code|m|; the statement \code|LOCK| does both.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Broadcast (c: Condition)
+PROCEDURE Signal (c: Condition)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Broadcast@\texttt{Broadcast}}\index{Thread@\texttt{Thread}!Signal@\texttt{Signal}}%
+Wakes all threads, or at least one thread, waiting on \code|c|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Pause (n: LONGREAL)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Pause@\texttt{Pause}}%
+Waits for \code|n| seconds.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Self (): T
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Self@\texttt{Self}}%
+The handle of the calling thread.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Alert (t: T)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!Alert@\texttt{Alert}}%
+Marks the thread \code|t| as alerted.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE TestAlert (): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!TestAlert@\texttt{TestAlert}}%
+Whether the calling thread is alerted; clears the mark.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE AlertWait (m: Mutex; c: Condition) RAISES {Alerted}
+PROCEDURE AlertJoin (t: T): REFANY RAISES {Alerted}
+PROCEDURE AlertPause (n: LONGREAL) RAISES {Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!AlertWait@\texttt{AlertWait}}\index{Thread@\texttt{Thread}!AlertJoin@\texttt{AlertJoin}}\index{Thread@\texttt{Thread}!AlertPause@\texttt{AlertPause}}%
+Like \code|Wait|, \code|Join| and \code|Pause|, but raise \code|Alerted| if the thread is alerted or becomes alerted while it waits.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetDefaultStackSize (): CARDINAL
+PROCEDURE MinDefaultStackSize (min: CARDINAL)
+PROCEDURE IncDefaultStackSize (inc: CARDINAL)
+\end{lstlisting}
+\begin{opdesc}\index{Thread@\texttt{Thread}!GetDefaultStackSize@\texttt{GetDefaultStackSize}}\index{Thread@\texttt{Thread}!MinDefaultStackSize@\texttt{MinDefaultStackSize}}\index{Thread@\texttt{Thread}!IncDefaultStackSize@\texttt{IncDefaultStackSize}}%
+Get, raise to at least \code|min|, and increase by \code|inc| the size of the stack of new threads, in words.
+\end{opdesc}
+
+\section{The system}
+\label{app-lib-system}
+
+The interfaces of this section give access to the operating system: the
+arguments and environment of the program, processes, files and
+directories, and time.
+
+\subsection{Params}
+\label{app-lib-Params}
+\index{Params@\texttt{Params}}%
+
+The arguments of the program (Section~\ref{sec-io-params}).
+
+\begin{lstlisting}[style=heading]
+VAR  Count: CARDINAL;
+\end{lstlisting}
+\begin{opdesc}
+\code|Count| is the number of arguments plus one.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Get (n: CARDINAL): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Params@\texttt{Params}!Get@\texttt{Get}}%
+The argument \code|n|; \code|Get (0)| is the name of the program.  A checked runtime error if \code|n >= Count|.
+\end{opdesc}
+
+\subsection{Env}
+\label{app-lib-Env}
+\index{Env@\texttt{Env}}%
+
+The environment variables of the program.
+
+\begin{lstlisting}[style=heading]
+VAR  Count: CARDINAL;
+\end{lstlisting}
+\begin{opdesc}
+\code|Count| is the number of variables.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Get (nm: TEXT): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Env@\texttt{Env}!Get@\texttt{Get}}%
+The value of the variable \code|nm|, or \code|NIL| if it is not set.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetNth (n: CARDINAL; VAR nm, val: TEXT)
+\end{lstlisting}
+\begin{opdesc}\index{Env@\texttt{Env}!GetNth@\texttt{GetNth}}%
+The name and the value of the variable \code|n|, from 0.
+\end{opdesc}
+
+\subsection{Process}
+\label{app-lib-Process}
+\index{Process@\texttt{Process}}%
+
+Processes: running other programs, and ending this one.
+
+\begin{lstlisting}[style=heading]
+TYPE T <: REFANY;
+
+TYPE ExitCode = [0 .. 16_7FFFFFFF];
+
+TYPE ID = Word.T;
+CONST NullID: ID = 0;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a handle of a process that \code|Create| started.
+\code|ExitCode| is the range of exit statuses, \code|ID| the number of a
+process in the operating system.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Create (cmd: Pathname.T; READONLY params: ARRAY OF TEXT; env: REF ARRAY OF TEXT := NIL; wd: Pathname.T := NIL; stdin, stdout, stderr: File.T := NIL): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!Create@\texttt{Create}}%
+Starts the program \code|cmd| with the arguments \code|params|, the environment \code|env| (by default that of this program), the working directory \code|wd| and the given standard files, and returns its handle.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Wait (p: T): ExitCode
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!Wait@\texttt{Wait}}%
+Waits until the process \code|p| has ended and returns its exit status.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Exit (n: ExitCode := 0)
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!Exit@\texttt{Exit}}%
+Ends the program with the exit status \code|n|, after calling the procedures registered with \code|RegisterExitor|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Crash (msg: TEXT)
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!Crash@\texttt{Crash}}%
+Calls the procedures registered with \code|RegisterExitor| and ends the program abnormally with the message \code|msg|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE RegisterExitor (p: PROCEDURE())
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!RegisterExitor@\texttt{RegisterExitor}}%
+Registers a procedure that \code|Exit| calls before the program ends.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetID (p: T): ID
+PROCEDURE GetMyID (): ID
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!GetID@\texttt{GetID}}\index{Process@\texttt{Process}!GetMyID@\texttt{GetMyID}}%
+The number of the process \code|p|, or of this process.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetStandardFileHandles (VAR stdin, stdout, stderr: File.T)
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!GetStandardFileHandles@\texttt{GetStandardFileHandles}}%
+The standard input, output and error output of this process, as files.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetWorkingDirectory (): Pathname.T RAISES {OSError.E}
+PROCEDURE SetWorkingDirectory (path: Pathname.T) RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{Process@\texttt{Process}!GetWorkingDirectory@\texttt{GetWorkingDirectory}}\index{Process@\texttt{Process}!SetWorkingDirectory@\texttt{SetWorkingDirectory}}%
+Get and set the working directory of the program.
+\end{opdesc}
+
+\subsection{Pathname}
+\label{app-lib-Pathname}
+\index{Pathname@\texttt{Pathname}}%
+
+Path names, in the conventions of the operating system the program runs
+on (Section~\ref{sec-io-fs}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T = TEXT;
+  Arcs = TextSeq.T;
+
+EXCEPTION Invalid;
+
+VAR
+  Parent: TEXT;
+
+  Current: TEXT;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a path name, a text.  \code|Arcs| is the sequence of the parts
+of a path name, of which the first is the root, or \code|NIL| for a
+relative path name.  \code|Invalid| is raised for a text that is not a
+valid path name.  \code|Parent| and \code|Current| are the names of the
+parent and the current directory, \texttt{..} and \texttt{.}.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Valid (pn: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Valid@\texttt{Valid}}%
+Whether \code|pn| is a valid path name.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Decompose (pn: T): Arcs RAISES {Invalid}
+PROCEDURE Compose (a: Arcs): T RAISES {Invalid}
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Decompose@\texttt{Decompose}}\index{Pathname@\texttt{Pathname}!Compose@\texttt{Compose}}%
+Split a path name into its parts, and join parts into a path name.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Absolute (pn: T): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Absolute@\texttt{Absolute}}%
+Whether \code|pn| begins at a root.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Prefix (pn: T): T
+PROCEDURE Last (pn: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Prefix@\texttt{Prefix}}\index{Pathname@\texttt{Pathname}!Last@\texttt{Last}}%
+The path name without its last part, and the last part.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Base (pn: T): T
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Base@\texttt{Base}}%
+\code|pn| without the extension of its last part.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Join (pn, base: T; ext: TEXT := NIL): T
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!Join@\texttt{Join}}%
+The path name of \code|base|, with the extension \code|ext| if it is not \code|NIL|, in the directory \code|pn| if it is not \code|NIL|.  It is a checked runtime error if \code|base| is absolute and \code|pn| is not \code|NIL|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE LastBase (pn: T): T
+PROCEDURE LastExt (pn: T): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!LastBase@\texttt{LastBase}}\index{Pathname@\texttt{Pathname}!LastExt@\texttt{LastExt}}%
+The last part without its extension, and the extension, without the dot.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ReplaceExt (pn: T; ext: TEXT): T
+\end{lstlisting}
+\begin{opdesc}\index{Pathname@\texttt{Pathname}!ReplaceExt@\texttt{ReplaceExt}}%
+\code|pn| with the extension of its last part replaced by \code|ext|.
+\end{opdesc}
+
+\subsection{FS}
+\label{app-lib-FS}
+\index{FS@\texttt{FS}}%
+
+The file system (Section~\ref{sec-io-fs}).  All procedures raise
+\code|OSError.E| when the operating system refuses.
+
+\begin{lstlisting}[style=heading]
+TYPE
+  CreateOption = {Never, Ok, Always};
+  AccessOption = {OnlyOwnerCanRead, ReadOnly, Default};
+
+TYPE
+  Iterator <: PublicIterator;
+  PublicIterator = OBJECT METHODS
+    next(VAR  name: TEXT): BOOLEAN;
+    nextWithStatus(VAR  name: TEXT;
+      VAR  stat: File.Status): BOOLEAN RAISES {OSError.E};
+    close();
+  END;
+
+VAR  DirectoryFileType: File.Type;
+\end{lstlisting}
+\begin{opdesc}
+\code|CreateOption| says whether \code|OpenFile| may or must create the
+file, \code|AccessOption| who may read a new file.  An \code|Iterator|
+returns the names of the entries of a directory with \code|next|, or with
+their status with \code|nextWithStatus|, without \texttt{.} and
+\texttt{..}; \code|close| releases it.  \code|DirectoryFileType| is the
+type of a directory in a status.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE GetAbsolutePathname (p: Pathname.T): Pathname.T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!GetAbsolutePathname@\texttt{GetAbsolutePathname}}%
+The absolute path name of \code|p|, without links and the parts \texttt{.} and \texttt{..}.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE OpenFile (p: Pathname.T; truncate: BOOLEAN := TRUE; create: CreateOption := CreateOption.Ok; template: File.T := NIL; access: AccessOption := AccessOption.Default): File.T RAISES {OSError.E}
+PROCEDURE OpenFileReadonly (p: Pathname.T): File.T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!OpenFile@\texttt{OpenFile}}\index{FS@\texttt{FS}!OpenFileReadonly@\texttt{OpenFileReadonly}}%
+Opens the file \code|p| for reading and writing, or for reading, as a file of the interface \code|File|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE CreateDirectory (p: Pathname.T) RAISES {OSError.E}
+PROCEDURE DeleteDirectory (p: Pathname.T) RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!CreateDirectory@\texttt{CreateDirectory}}\index{FS@\texttt{FS}!DeleteDirectory@\texttt{DeleteDirectory}}%
+Creates a directory, and deletes an empty one.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE DeleteFile (p: Pathname.T) RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!DeleteFile@\texttt{DeleteFile}}%
+Deletes a file.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Rename (p0, p1: Pathname.T) RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!Rename@\texttt{Rename}}%
+Renames \code|p0| to \code|p1|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Iterate (p: Pathname.T): Iterator RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!Iterate@\texttt{Iterate}}%
+An iterator over the entries of the directory \code|p|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Status (p: Pathname.T): File.Status RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!Status@\texttt{Status}}%
+The status of the file \code|p|: its type, the time of its last modification, and its size, a \code|LONGINT|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE SetModificationTime (p: Pathname.T; READONLY t: Time.T) RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{FS@\texttt{FS}!SetModificationTime@\texttt{SetModificationTime}}%
+Sets the time of the last modification of \code|p|.
+\end{opdesc}
+
+\subsection{OSError}
+\label{app-lib-OSError}
+\index{OSError@\texttt{OSError}}%
+
+The exception of the interfaces that call the operating system
+(Section~\ref{sec-io-files}).
+
+\begin{lstlisting}[style=heading]
+TYPE Code = AtomList.T;
+
+EXCEPTION E(Code);
+\end{lstlisting}
+\begin{opdesc}
+\code|E| is raised with a list of atoms that describe the
+error, in terms of the operating system and the implementation.
+\end{opdesc}
+
+\subsection{Time}
+\label{app-lib-Time}
+\index{Time@\texttt{Time}}%
+
+Time (Section~\ref{sec-library-time}).
+
+\begin{lstlisting}[style=heading]
+TYPE T = LONGREAL;
+
+VAR  Grain: LONGREAL;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a time in seconds from an epoch that the implementation
+chooses.  \code|Grain| is the step of the clock: two calls of \code|Now|
+return the same time or times at least \code|Grain| apart.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Now (): T
+\end{lstlisting}
+\begin{opdesc}\index{Time@\texttt{Time}!Now@\texttt{Now}}%
+The current time.
+\end{opdesc}
+
+\subsection{Date}
+\label{app-lib-Date}
+\index{Date@\texttt{Date}}%
+
+Dates (Section~\ref{sec-library-time}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T = RECORD
+    year: CARDINAL;
+    month: Month;
+    day: [1 .. 31];
+    hour: [0 .. 23];
+    minute: [0 .. 59];
+    second: [0 .. 60];
+    offset: INTEGER;
+    zone: TEXT;
+    weekDay: WeekDay
+  END;
+  Month = {Jan, Feb, Mar, Apr, May, Jun, Jul,
+            Aug, Sep, Oct, Nov, Dec};
+  WeekDay = {Sun, Mon, Tue, Wed, Thu, Fri, Sat};
+
+TYPE TimeZone <: REFANY;
+
+VAR Local, UTC: TimeZone;
+
+EXCEPTION Error;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a date and a time of day, with the \code|offset| of its time
+zone from UTC in seconds (positive west of Greenwich), the name of the
+zone, and the day of the week.  \code|Local| is the time zone of the
+computer, \code|UTC| universal time.  \code|Error| is raised for a date
+that cannot be represented as a time.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromTime (t: Time.T; z: TimeZone := NIL): T
+\end{lstlisting}
+\begin{opdesc}\index{Date@\texttt{Date}!FromTime@\texttt{FromTime}}%
+The date of the time \code|t| in the zone \code|z|, by default \code|Local|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ToTime (READONLY d: T): Time.T RAISES {Error}
+\end{lstlisting}
+\begin{opdesc}\index{Date@\texttt{Date}!ToTime@\texttt{ToTime}}%
+The time of the date \code|d|, using its field \code|offset|; \code|zone| and \code|weekDay| are ignored.
+\end{opdesc}
+
+\subsection{FmtTime}
+\label{app-lib-FmtTime}
+\index{FmtTime@\texttt{FmtTime}}%
+
+Times and dates as texts.
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Long (t: Time.T; z: Date.TimeZone := NIL): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{FmtTime@\texttt{FmtTime}!Long@\texttt{Long}}%
+The time \code|t| in the zone \code|z|, as \code|Fri Dec 25 12:00:00 UTC 2026|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Short (t: Time.T; z: Date.TimeZone := NIL): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{FmtTime@\texttt{FmtTime}!Short@\texttt{Short}}%
+The time \code|t| in the zone \code|z|, as \code|Dec 25 12:00|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE DateLong (READONLY d: Date.T): TEXT
+PROCEDURE DateShort (READONLY d: Date.T): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{FmtTime@\texttt{FmtTime}!DateLong@\texttt{DateLong}}\index{FmtTime@\texttt{FmtTime}!DateShort@\texttt{DateShort}}%
+The date \code|d|, in the two forms.
+\end{opdesc}
+
+\section{More of the library}
+\label{app-lib-more}
+
+Random numbers, atoms and pickles.
+
+\subsection{Random}
+\label{app-lib-Random}
+\index{Random@\texttt{Random}}%
+
+Random numbers (Section~\ref{sec-library-random}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  T = OBJECT METHODS
+    integer(min := FIRST(INTEGER);
+      max := LAST(INTEGER)): INTEGER;
+    real(min := 0.0e+0; max := 1.0e+0): REAL;
+    longreal(min := 0.0d+0; max := 1.0d+0): LONGREAL;
+    extended(min := 0.0x+0; max := 1.0x+0): EXTENDED;
+    boolean(): BOOLEAN
+  END;
+  Default <: T OBJECT METHODS
+    init(fixed := FALSE): Default
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is a generator of random numbers.  \code|integer|,
+\code|real|, \code|longreal| and \code|extended| return numbers that are
+uniformly distributed between \code|min| and \code|max|, inclusive, and
+\code|boolean| returns \code|TRUE| and \code|FALSE| with equal
+probability.  \code|Default| is the generator of the library;
+\code|init| starts it at a point that depends on the time and the process,
+or, with \code|fixed = TRUE|, at the same point in every run.
+\end{opdesc}
+
+\subsection{Atom}
+\label{app-lib-Atom}
+\index{Atom@\texttt{Atom}}%
+
+Atoms, unique representatives of texts (Section~\ref{sec-library-atoms}).
+
+\begin{lstlisting}[style=heading]
+TYPE T <: REFANY;
+
+CONST Brand = "Atom-1.0";
+\end{lstlisting}
+\begin{opdesc}
+\code|T| is an atom; two atoms of equal texts are equal
+references.  \code|Brand| serves generic interfaces.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromText (t: TEXT): T
+\end{lstlisting}
+\begin{opdesc}\index{Atom@\texttt{Atom}!FromText@\texttt{FromText}}%
+The atom of the text \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ToText (a: T): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Atom@\texttt{Atom}!ToText@\texttt{ToText}}%
+The text of the atom \code|a|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Equal (a1, a2: T): BOOLEAN
+PROCEDURE Compare (a1, a2: T): [-1..1]
+\end{lstlisting}
+\begin{opdesc}\index{Atom@\texttt{Atom}!Equal@\texttt{Equal}}\index{Atom@\texttt{Atom}!Compare@\texttt{Compare}}%
+Equality, and the order of the texts of the atoms, for generic interfaces.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Hash (a: T): INTEGER
+\end{lstlisting}
+\begin{opdesc}\index{Atom@\texttt{Atom}!Hash@\texttt{Hash}}%
+A hash code of the atom.
+\end{opdesc}
+
+\subsection{Pickle}
+\label{app-lib-Pickle}
+\index{Pickle@\texttt{Pickle}}%
+
+Pickles: data structures written to streams of bytes and read back
+(Section~\ref{sec-library-pickles}).
+
+\begin{lstlisting}[style=heading]
+EXCEPTION Error(TEXT);
+
+TYPE
+  TypeCode = INTEGER;
+
+TYPE
+  Writer <: WriterPublic;
+  WriterPublic = OBJECT
+      wr: Wr.T;
+    METHODS
+      write(r: REFANY) RAISES
+        {Error, Wr.Failure, Thread.Alerted};
+      writeType(tc: TypeCode) RAISES
+        {Wr.Failure, Thread.Alerted};
+      writeInt(i: INTEGER) RAISES
+        {Wr.Failure, Thread.Alerted};
+    END;
+
+TYPE
+  Reader <: ReaderPublic;
+  RefID = INTEGER;
+  ReaderPublic = OBJECT
+      rd: Rd.T;
+    METHODS
+      read(): REFANY RAISES
+        {Error, Rd.EndOfFile, Rd.Failure, Thread.Alerted};
+      readType(): TypeCode RAISES
+        {Error, Rd.EndOfFile, Rd.Failure, Thread.Alerted};
+      readInt(): INTEGER RAISES
+        {Error, Rd.EndOfFile, Rd.Failure, Thread.Alerted};
+      noteRef(ref: REFANY; id: RefID);
+    END;
+
+TYPE
+  SpecialPublic = OBJECT
+      sc: TypeCode;
+    METHODS
+      write(ref: REFANY; writer: Writer)
+        RAISES {Error, Wr.Failure, Thread.Alerted};
+      read(reader: Reader; id: RefID): REFANY
+        RAISES {Error, Rd.EndOfFile, Rd.Failure,
+          Thread.Alerted};
+    END;
+  Special <: SpecialPublic;
+\end{lstlisting}
+\begin{opdesc}
+\code|Error| reports a stream that is not a valid pickle, or a type that
+the reading program lacks.  A \code|Special| changes how the values of one
+type and its subtypes are written and read: \code|sc| is its type code,
+and its methods \code|write| and \code|read| write and read a value with
+the help of a \code|Writer| or \code|Reader|, whose methods \code|write|,
+\code|writeType|, \code|writeInt|, \code|read|, \code|readType|,
+\code|readInt| and \code|noteRef| write and read the parts of a value.
+\code|RefID| identifies a reference within a pickle.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Write (wr: Wr.T; ref: REFANY) RAISES {Error, Wr.Failure, Thread.Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Pickle@\texttt{Pickle}!Write@\texttt{Write}}%
+Writes the value of \code|ref|, with everything it refers to, to \code|wr|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Read (rd: Rd.T): REFANY RAISES {Error, Rd.EndOfFile, Rd.Failure, Thread.Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Pickle@\texttt{Pickle}!Read@\texttt{Read}}%
+Reads a pickle from \code|rd| and returns a reference to a copy of the value that was written.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE RegisterSpecial (sp: Special)
+\end{lstlisting}
+\begin{opdesc}\index{Pickle@\texttt{Pickle}!RegisterSpecial@\texttt{RegisterSpecial}}%
+Registers \code|sp| for its type and the subtypes that have no special of their own.
+\end{opdesc}
+
+\section{The libraries of m3j}
+\label{app-lib-m3j}
+
+The interfaces of this section are part of the libraries of m3j, which
+CM3 does not have.  The other libraries of m3j, listed in
+Section~\ref{sec-m3j-libraries}, are described by their interfaces.
+
+\subsection{Regexp}
+\label{app-lib-Regexp}
+\index{Regexp@\texttt{Regexp}}%
+
+Regular expressions in the syntax of \texttt{java.util.regex}, a library of
+m3j (Section~\ref{sec-m3j-libraries}).
+
+\begin{lstlisting}[style=heading]
+EXCEPTION
+  Error (TEXT);
+  TooComplex;
+
+TYPE
+  Option = {IgnoreCase, Unicode, Multiline, DotAll, Literal, Comments};
+  Options = SET OF Option;
+
+CONST DefaultLimit = 100;
+
+TYPE
+  T <: Public;
+  Public = OBJECT METHODS
+    pattern (): TEXT;
+    options (): Options;
+    limit (): CARDINAL;
+    groups (): CARDINAL;
+    groupNumber (name: TEXT): INTEGER;
+  END;
+
+  Match <: MatchPublic;
+  MatchPublic = OBJECT METHODS
+    text (): TEXT;
+    start (n: CARDINAL := 0): INTEGER;
+    stop (n: CARDINAL := 0): INTEGER;
+    group (n: CARDINAL := 0): TEXT;
+  END;
+
+  Replacer = OBJECT METHODS
+    apply (m: Match): TEXT RAISES ANY;
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|Error| reports a bad pattern or replacement, \code|TooComplex| a
+search that exceeded its budget, which is \code|limit| times the length
+of the text plus 100\,000 characters read (0: no limit).
+\code|Options| modify the meaning of a pattern.  A \code|T| is a compiled
+pattern, with its \code|pattern|, \code|options|, \code|limit|, the number
+of its capturing \code|groups|, and \code|groupNumber (name)|, the number of
+a named group or $-1$.  A \code|Match| is a match in a text: its
+\code|text|, and the \code|start|, \code|stop| (the index after it) and the
+text (\code|group|) of the group \code|n|, where group 0 is the whole match.
+A \code|Replacer| computes a replacement with its method \code|apply|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Compile (pattern: TEXT; options := Options{}; limit: CARDINAL := DefaultLimit): T RAISES {Error}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Compile@\texttt{Compile}}%
+Compiles \code|pattern|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Quote (text: TEXT): TEXT
+PROCEDURE QuoteReplacement (text: TEXT): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Quote@\texttt{Quote}}\index{Regexp@\texttt{Regexp}!QuoteReplacement@\texttt{QuoteReplacement}}%
+A pattern that matches \code|text| literally, and a replacement that stands for \code|text| literally.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Matches (re: T; text: TEXT): BOOLEAN RAISES {TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Matches@\texttt{Matches}}%
+Whether the whole text matches.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FullMatch (re: T; text: TEXT): Match RAISES {TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!FullMatch@\texttt{FullMatch}}%
+The match of the whole text, or \code|NIL|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Find (re: T; text: TEXT; start: CARDINAL := 0): Match RAISES {TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Find@\texttt{Find}}%
+The first match from \code|start| on, or \code|NIL|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Next (m: Match): Match RAISES {TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Next@\texttt{Next}}%
+The match after \code|m|, or \code|NIL|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Replace (re: T; text, replacement: TEXT; all := TRUE): TEXT RAISES {Error, TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Replace@\texttt{Replace}}%
+\code|text| with all matches, or the first, replaced by \code|replacement|, in which \code|$n| and \code|${name}| stand for groups.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ReplaceWith (re: T; text: TEXT; r: Replacer; all := TRUE): TEXT RAISES ANY
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!ReplaceWith@\texttt{ReplaceWith}}%
+\code|text| with each match \code|m| replaced by \code|r.apply (m)|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Split (re: T; text: TEXT; limit: INTEGER := 0): REF ARRAY OF TEXT RAISES {TooComplex}
+\end{lstlisting}
+\begin{opdesc}\index{Regexp@\texttt{Regexp}!Split@\texttt{Split}}%
+The parts of \code|text| between the matches.
+\end{opdesc}
+
+\subsection{JsonWriter}
+\label{app-lib-JsonWriter}
+\index{JsonWriter@\texttt{JsonWriter}}%
+
+Writing JSON piece by piece, a library of m3j
+(Section~\ref{sec-m3j-libraries}).  The output is UTF-8; the writer checks
+that it is a valid document.
+
+\begin{lstlisting}[style=heading]
+TYPE
+  Problem = {Content, Structure, Closed};
+
+  Failure = REF RECORD
+    problem: Problem;
+    message: TEXT;
+  END;
+
+EXCEPTION Error (Failure);
+
+TYPE
+  Options = RECORD
+    indent: TEXT := NIL;
+
+    replaceInvalid := FALSE;
+
+    uniqueKeys := TRUE;
+
+    maxDepth: CARDINAL := 1000;
+
+  END;
+
+  T <: Public;
+  Public = OBJECT
+  METHODS
+
+    object (key: TEXT := NIL) RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    array (key: TEXT := NIL) RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    end () RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    key (k: TEXT) RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    text (t: TEXT; key: TEXT := NIL)
+      RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    int (i: INTEGER; key: TEXT := NIL)
+      RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    real (r: LONGREAL; key: TEXT := NIL)
+      RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    bool (b: BOOLEAN; key: TEXT := NIL)
+      RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    null (key: TEXT := NIL) RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    number (t: TEXT; key: TEXT := NIL)
+      RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    depth (): CARDINAL;
+
+    flush () RAISES {Wr.Failure, Thread.Alerted};
+
+    finish () RAISES {Error, Wr.Failure, Thread.Alerted};
+
+    close () RAISES {Wr.Failure, Thread.Alerted};
+
+  END;
+
+CONST
+  Defaults = Options {};
+\end{lstlisting}
+\begin{opdesc}
+\code|Error| reports a problem, described by a \code|Failure|: a value that
+JSON cannot represent, a call in the wrong place, or a writer that is
+closed.  \code|Options| set the indentation (\code|NIL| for none), the
+treatment of invalid characters, the check for duplicate keys, and the
+maximal nesting.  The methods \code|object| and \code|array| open an
+object or array, \code|end| closes the innermost, \code|key| gives the key
+of the next value, and \code|text|, \code|int|, \code|real|, \code|bool|,
+\code|null| and \code|number| (a number as a text) write values; in an
+object, the key is their last argument or the preceding \code|key|.
+\code|depth| is the number of open objects and arrays, \code|flush| hands
+on what is written, \code|finish| checks that the document is complete
+and ends the writer, and \code|close| ends it at once.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE ToWr (wr: Wr.T; READONLY o := Defaults): T
+\end{lstlisting}
+\begin{opdesc}\index{JsonWriter@\texttt{JsonWriter}!ToWr@\texttt{ToWr}}%
+A writer of JSON to \code|wr|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Open (path: TEXT; READONLY o := Defaults): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{JsonWriter@\texttt{JsonWriter}!Open@\texttt{Open}}%
+A writer of JSON to the file \code|path|, which \code|close| closes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Format (f: Failure): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{JsonWriter@\texttt{JsonWriter}!Format@\texttt{Format}}%
+The message of a failure.
+\end{opdesc}
+
+\subsection{JsonReader}
+\label{app-lib-JsonReader}
+\index{JsonReader@\texttt{JsonReader}}%
+
+Reading JSON piece by piece, a library of m3j
+(Section~\ref{sec-m3j-libraries}).
+
+\begin{lstlisting}[style=heading]
+TYPE
+  Kind = {Object, ObjectEnd, Array, ArrayEnd, Key, Text, Number, Bool, Null, EOF};
+
+  Problem = {Malformed, Encoding, Limit, Unexpected, BadValue, Closed};
+
+  Failure = REF RECORD
+    problem: Problem;
+    line, column: INTEGER;
+    offset: INTEGER;
+    message: TEXT;
+  END;
+
+EXCEPTION Error (Failure);
+
+TYPE
+  Options = RECORD
+    replaceInvalid := FALSE;
+
+    maxDepth: CARDINAL := 1000;
+    maxStringChars: CARDINAL := 64 * 1024 * 1024;
+    maxNumberChars: CARDINAL := 64 * 1024;
+  END;
+
+  T <: Public;
+  Public = OBJECT
+  METHODS
+    peek (): Kind RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    object () RAISES {Error, Rd.Failure, Thread.Alerted};
+    array () RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    member (): BOOLEAN RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    element (): BOOLEAN RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    end () RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    name (): TEXT;
+
+    is (key: TEXT): BOOLEAN;
+
+    text (): TEXT RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    int (): INTEGER RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    real (): LONGREAL RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    number (): TEXT RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    bool (): BOOLEAN RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    null () RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    skip () RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    finish () RAISES {Error, Rd.Failure, Thread.Alerted};
+
+    close ();
+
+    depth (): CARDINAL;
+
+    line (): INTEGER;
+    column (): INTEGER;
+    offset (): INTEGER;
+  END;
+
+CONST
+  Defaults = Options {};
+\end{lstlisting}
+\begin{opdesc}
+\code|Error| reports a problem, described by a \code|Failure| with its
+position: a malformed document, a limit exceeded, or a value that is not
+what the program asked for.  \code|Kind| is the kind of the next piece,
+which \code|peek| returns without taking it.  \code|object| and
+\code|array| take the beginning of an object or array; \code|member|
+takes the next key of an object, or its end, and \code|element| tells
+whether an array has another element, or takes its end; \code|end| skips
+the rest of the innermost object or array.  \code|name| is the key that
+\code|member| took, and \code|is (key)| compares it.  \code|text|,
+\code|int|, \code|real|, \code|number|, \code|bool| and \code|null| take
+values, \code|skip| takes any value, \code|finish| checks that the
+document ends, and \code|close| ends the reader.  \code|depth|,
+\code|line|, \code|column| and \code|offset| tell where the reader is.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromRd (rd: Rd.T; READONLY o := Defaults): T
+\end{lstlisting}
+\begin{opdesc}\index{JsonReader@\texttt{JsonReader}!FromRd@\texttt{FromRd}}%
+A reader of JSON from \code|rd|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromText (t: TEXT; READONLY o := Defaults): T
+\end{lstlisting}
+\begin{opdesc}\index{JsonReader@\texttt{JsonReader}!FromText@\texttt{FromText}}%
+A reader of JSON from the text \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Open (path: TEXT; READONLY o := Defaults): T RAISES {OSError.E}
+\end{lstlisting}
+\begin{opdesc}\index{JsonReader@\texttt{JsonReader}!Open@\texttt{Open}}%
+A reader of JSON from the file \code|path|, which \code|close| closes.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Format (f: Failure): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{JsonReader@\texttt{JsonReader}!Format@\texttt{Format}}%
+The failure as \code|line:column: message|.
+\end{opdesc}
+
+\subsection{Digest}
+\label{app-lib-Digest}
+\index{Digest@\texttt{Digest}}%
+
+Digests and HMACs, from the library \texttt{crypto} of m3j.  Digests and
+data are texts whose characters are bytes.
+
+\begin{lstlisting}[style=heading]
+TYPE
+  Algorithm = {MD5, SHA1, SHA256, SHA384, SHA512, SHA3_256, SHA3_384, SHA3_512};
+
+CONST
+  Lengths = ARRAY Algorithm OF CARDINAL {16, 20, 32, 48, 64, 32, 48, 64};
+
+TYPE
+  T <: Public;
+  Public = MUTEX OBJECT
+  METHODS
+    update (READONLY b: ARRAY OF CHAR);
+    finish (): TEXT;
+  END;
+\end{lstlisting}
+\begin{opdesc}
+\code|Algorithm| lists the digests, and \code|Lengths| their lengths in
+bytes.  A \code|T| computes a digest of data given in pieces:
+\code|update| adds bytes, and \code|finish| returns the digest and starts
+again.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Of (a: Algorithm; data: TEXT): TEXT RAISES {Crypto.Error}
+\end{lstlisting}
+\begin{opdesc}\index{Digest@\texttt{Digest}!Of@\texttt{Of}}%
+The digest of \code|data|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE New (a: Algorithm): T
+\end{lstlisting}
+\begin{opdesc}\index{Digest@\texttt{Digest}!New@\texttt{New}}%
+A new digest in progress.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE FromRd (a: Algorithm; rd: Rd.T): TEXT RAISES {Rd.Failure, Thread.Alerted}
+\end{lstlisting}
+\begin{opdesc}\index{Digest@\texttt{Digest}!FromRd@\texttt{FromRd}}%
+The digest of all bytes of \code|rd|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Hmac (a: Algorithm; key, data: TEXT): TEXT RAISES {Crypto.Error}
+\end{lstlisting}
+\begin{opdesc}\index{Digest@\texttt{Digest}!Hmac@\texttt{Hmac}}%
+The HMAC of \code|data| with the key \code|key|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE NewHmac (a: Algorithm; key: TEXT): T RAISES {Crypto.Error}
+\end{lstlisting}
+\begin{opdesc}\index{Digest@\texttt{Digest}!NewHmac@\texttt{NewHmac}}%
+A new HMAC in progress.
+\end{opdesc}
+
+\subsection{Hex}
+\label{app-lib-Hex}
+\index{Hex@\texttt{Hex}}%
+
+Hexadecimal encoding of bytes, from the library \texttt{encoding} of
+m3j.
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Encode (t: TEXT): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Hex@\texttt{Hex}!Encode@\texttt{Encode}}%
+The bytes of \code|t| as pairs of small hexadecimal digits.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Decode (t: TEXT; VAR r: TEXT): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Hex@\texttt{Hex}!Decode@\texttt{Decode}}%
+The bytes of the hexadecimal text \code|t| in \code|r|; \code|FALSE| if \code|t| is not one.
+\end{opdesc}
+
+\subsection{Base64}
+\label{app-lib-Base64}
+\index{Base64@\texttt{Base64}}%
+
+Base64 encoding of bytes, from the library \texttt{encoding} of m3j.
+
+\begin{lstlisting}[style=heading]
+TYPE
+  Alphabet = {Standard, Url};
+  Padding = {Required, Forbidden, Optional};
+\end{lstlisting}
+\begin{opdesc}
+\code|Alphabet| chooses the standard alphabet or that of URLs,
+\code|Padding| whether \code|Decode| requires, forbids or allows the
+padding with \code|=|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Encode (t: TEXT; a := Alphabet.Standard; pad := TRUE): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Base64@\texttt{Base64}!Encode@\texttt{Encode}}%
+The bytes of \code|t| in Base64.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Decode (t: TEXT; VAR r: TEXT; a := Alphabet.Standard; p := Padding.Required; ignoreSpace := FALSE): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Base64@\texttt{Base64}!Decode@\texttt{Decode}}%
+The bytes of the Base64 text \code|t| in \code|r|; \code|FALSE| if \code|t| is not one.
+\end{opdesc}
+
+\subsection{Utf8}
+\label{app-lib-Utf8}
+\index{Utf8@\texttt{Utf8}}%
+
+UTF-8, from the library \texttt{encoding} of m3j
+(Section~\ref{sec-texts-wide}).
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Encode (t: TEXT): TEXT
+\end{lstlisting}
+\begin{opdesc}\index{Utf8@\texttt{Utf8}!Encode@\texttt{Encode}}%
+A text whose characters are the bytes of the UTF-8 encoding of \code|t|.
+\end{opdesc}
+
+\begin{lstlisting}[style=heading]
+PROCEDURE Decode (t: TEXT; VAR r: TEXT): BOOLEAN
+\end{lstlisting}
+\begin{opdesc}\index{Utf8@\texttt{Utf8}!Decode@\texttt{Decode}}%
+The text whose UTF-8 encoding \code|t| holds, in \code|r|; \code|FALSE| if \code|t| is not valid UTF-8.
+\end{opdesc}
+
+

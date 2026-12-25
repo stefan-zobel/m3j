@@ -1,0 +1,6 @@
+   0  1  fix the build
+  20  0  rerun the tests
+  25  1  answer the customer
+  35  2  write report
+  80  3  read mail
+done after 95 minutes; at most 4 tasks were waiting

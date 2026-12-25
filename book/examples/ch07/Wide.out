@@ -1,0 +1,9 @@
+4 characters, wide: TRUE
+
+
+***
+*** runtime error:
+***    An enumeration or subrange value was out of range.
+***    file "../src/rw/Wr.m3", line 100
+***
+
