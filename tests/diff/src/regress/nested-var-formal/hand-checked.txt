@@ -1,0 +1,4 @@
+call 11
+assign: An explicit or implicit NARROW() operation failed.
+assign-again: An explicit or implicit NARROW() operation failed.
+top 102

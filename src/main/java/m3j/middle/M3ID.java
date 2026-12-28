@@ -6,9 +6,6 @@
 
 package m3j.middle;
 
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-
 import m3j.util.AssertError;
 import m3j.util.RangeError;
 
@@ -19,14 +16,15 @@ import m3j.util.RangeError;
  *
  * <p>Port: T ([-16_7fffffff-1 .. 16_7fffffff]) is an {@code int}. The
  * module variables are the fields of {@link State}. The original keeps the
- * characters of all ids, each followed by a NUL, in shared buffers of
- * MaxLength characters; here each id keeps its characters in an array
- * ending with a NUL, and the comparisons go through the arrays as the
- * original goes through the buffers. An id longer than the buffers is the
- * subscript fault it is in the original. Ids with NUL characters, which
- * the interface excludes, are not supported: the original compares them
- * against the characters of the next id in its buffer. ToStr is omitted: it
- * returns an address.
+ * characters of all ids, each followed by a NUL, in shared buffers of 8184
+ * characters; here each id keeps its characters in an array ending with a
+ * NUL, and the comparisons go through the arrays as the original goes
+ * through the buffers. An id of any length is accepted, as in the original
+ * since d5.12.4, where Add copies a long text into a heap buffer and FromStr
+ * gives an id too long for a buffer its own storage. Ids with NUL
+ * characters, which the interface excludes, are not supported: the original
+ * compares them against the characters of the next id in its buffer. ToStr
+ * is omitted: it returns an address.
  */
 public final class M3ID {
     private M3ID() {}
@@ -34,7 +32,6 @@ public final class M3ID {
     /** an illegal ID, never returned by Add or FromStr */
     public static final int NoID = 0;
 
-    private static final int MaxLength = 8192 - 8; // (* allocator goo *)
     private static final char NullChar = '\000';
 
     private static final class Desc {
@@ -57,12 +54,6 @@ public final class M3ID {
         /** Mark = [0..255] */
         int[] marks = null;
         int next_mark = 0;
-
-        /**
-         * Where IO.Put writes the text of an id that is too long, before
-         * the assertion fails (Port: the original writes to stdout).
-         */
-        public PrintStream io = new PrintStream(System.out, true, StandardCharsets.ISO_8859_1);
     }
 
     private static Desc[] newDescs(int n) {
@@ -82,12 +73,7 @@ public final class M3ID {
         }
         int t;
         int len = x.length();
-        char[] buf = new char[1025];
-        if (len > buf.length) {
-            s.io.print(x);
-            s.io.flush();
-        }
-        AssertError.check(len <= buf.length, "M3ID");
+        char[] buf = new char[len];
         x.getChars(0, len, buf, 0);
         t = fromStr(s, buf, len);
         if (clazz != 0) {
@@ -152,13 +138,6 @@ public final class M3ID {
             expandIDs(s);
         }
         s.hashTable[bucket] = t;
-
-        // make sure we've got room to stuff the characters
-        // Sic: an id of MaxLength or more characters does not fit into a
-        // fresh buffer either.
-        if (length + 1 > MaxLength) {
-            throw new ArrayIndexOutOfBoundsException("M3ID: id too long");
-        }
 
         // initialize the descriptor and stuff the characters
         Desc z = s.ids[t];

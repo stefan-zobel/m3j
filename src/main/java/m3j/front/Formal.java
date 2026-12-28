@@ -302,9 +302,11 @@ public final class Formal {
         if (formal == null) {
             return false;
         } else if (formal instanceof T t) {
-            return (t.mode != Mode.mVAR)
-                && ((t.kind == Type.Class.Procedure)
-                    || ProcType.is(Type.base(typeOf(t))));
+            // A VAR formal too: a value formal holding a closure is a
+            // writable designator, so it can be passed by VAR, and the VAR
+            // formal then holds the closure.
+            return (t.kind == Type.Class.Procedure)
+                || ProcType.is(Type.base(typeOf(t)));
         } else {
             return false;
         }

@@ -4,6 +4,8 @@
 (*                                                             *)
 (* Last modified on Mon Feb 20 11:59:05 PST 1995 by kalsow     *)
 (*      modified on Fri Apr  1 13:49:15 PST 1994 by harrison   *)
+(* Changes for m3j: Copyright (c) 2026 the m3j authors, distributed
+   under the MIT license in the file LICENSE. *)
 
 MODULE QVal;
 
@@ -81,8 +83,8 @@ PROCEDURE ToText (m: Machine;  READONLY t: T): TEXT
 PROCEDURE ToID (m: Machine;  READONLY t: T): ID
   RAISES {Error} =
   BEGIN
-    IF (t.kind = QK.String)
-      THEN RETURN t.int;
+    IF (t.kind = QK.String) AND (t.int # Quake.NoID)
+      THEN RETURN t.int;  (* a long string has no ID yet: see MakeText *)
       ELSE RETURN m.map.txt2id (ToText (m, t));
     END;
   END ToID;

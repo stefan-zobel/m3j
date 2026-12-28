@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/diff/src/regress/nested-var-formal/src/Main.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "",
+  "stderr": "\n\n***\n*** runtime error:\n***    Illegal memory access\n***    pc = 0xc0f394f558\n***\n\n",
+  "status": 3221225477
+ },
+ "stable": false
+}

@@ -23,3 +23,4 @@ regress/nested-procs-return tests/diff/src/regress/nested-procs return
 regress/nested-procs-raise tests/diff/src/regress/nested-procs raise
 regress/nested-procs-with tests/diff/src/regress/nested-procs with expected=with-hand-checked.txt
 regress/nested-procs-formal tests/diff/src/regress/nested-procs formal
+regress/nested-var-formal tests/diff/src/regress/nested-var-formal expected=hand-checked.txt

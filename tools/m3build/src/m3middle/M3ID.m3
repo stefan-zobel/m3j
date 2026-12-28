@@ -18,7 +18,7 @@
 MODULE M3ID;
 
 IMPORT Text, Word;
-IMPORT M3Buf, IO;
+IMPORT M3Buf;
 
 CONST
   NullChar    = '\000';
@@ -56,12 +56,17 @@ PROCEDURE Add (x: TEXT;  class: [0..255]): T =
     len := Text.Length (x);
     buf : ARRAY [0..1024] OF CHAR;
   BEGIN
-    IF len > NUMBER(buf) THEN
-      IO.Put(x);
+    IF len <= NUMBER (buf) THEN
+      Text.SetChars (buf, x);
+      t := FromStr (buf, len);
+    ELSE
+      (* A long text: quake makes one of these, for example, from a list
+         used as a table key. *)
+      WITH big = NEW (REF ARRAY OF CHAR, len) DO
+        Text.SetChars (big^, x);
+        t := FromStr (big^, len);
+      END;
     END;
-    <*ASSERT len <= NUMBER (buf) *>
-    Text.SetChars (buf, x);
-    t := FromStr (buf, len);
     IF (class # 0) THEN classes [t] := class; END;
     IF (ids[t].text = NIL) THEN ids[t].text := x; END;
     RETURN t;

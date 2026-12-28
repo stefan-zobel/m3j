@@ -16,7 +16,8 @@ directory), the error for a procedure of an interface that the modules
 do not implement, the checked runtime error of a call of a procedure whose
 module is UNSAFE (with the warning about it), no warning about an
 interface of the runtime whose procedures the program does not use (RT0,
-which Pickle brings in), the errors of bindings of Java classes, and Wr.EOL and the
+which Pickle brings in), identifiers longer than 1025 characters, the
+errors of bindings of Java classes, and Wr.EOL and the
 constants made of it in a program compiled as on one system (m3j.os) and
 run on both: their values are those of the system it runs on. The
 programs are in tests/cli; the expected results are below, checked by
@@ -66,6 +67,7 @@ CASES = [
     ("unimplemented-unsafe", "unimplemented-unsafe", ["-pkg", "pkg", "Main.m3", "-run"], None, "before\n",
      '***    file "Main.m3", line 11\n***    procedure Raw.Peek is not implemented\n***\n'),
     ("pickle-quiet", "pickle", ["Main.m3", "-run"], 0, "7\n", None),
+    ("long-ident", ".", ["LongIdent.m3", "-run"], 0, "7\n", None),
     ("java-class", "java/class", ["Main.m3"], 1, None, "line 1: Java class not found: no.such.Klass"),
     ("java-method", "java/method", ["Main.m3"], 1, None, "line 4: no public Java method java.lang.Math.nope"),
     ("java-ambiguous", "java/ambiguous", ["Main.m3"], 1, None,

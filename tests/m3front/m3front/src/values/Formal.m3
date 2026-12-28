@@ -1,3 +1,7 @@
+(* Changed for m3j from the module of m3front: HasClosure is TRUE for a
+   VAR formal of a procedure type too, as in the front end of m3j and of
+   cm3 since d5.12.4. *)
+
 (* Copyright (C) 1992, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
 (* See the file COPYRIGHT for a full description.              *)
@@ -222,9 +226,11 @@ PROCEDURE HasClosure (formal: Value.T): BOOLEAN =
   BEGIN
     TYPECASE formal OF
     | NULL => RETURN FALSE;
-    | T(t) => RETURN (t.mode # Mode.mVAR)
-                 AND ((t.kind = Type.Class.Procedure)
-                      OR ProcType.Is (Type.Base (TypeOf (t))));
+    | T(t) => (* A VAR formal too: a value formal holding a closure is a
+                 writable designator, so it can be passed by VAR, and the
+                 VAR formal then holds the closure. *)
+              RETURN (t.kind = Type.Class.Procedure)
+                      OR ProcType.Is (Type.Base (TypeOf (t)));
     ELSE      RETURN FALSE;
     END;
   END HasClosure;

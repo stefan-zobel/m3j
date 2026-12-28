@@ -39,7 +39,6 @@ public final class MidDump {
 
     public static void main(String[] args) throws IOException {
         PrintStream out = new PrintStream(System.out, false, StandardCharsets.ISO_8859_1);
-        ids.io = out;
         BufferedReader in = new BufferedReader(
             new InputStreamReader(System.in, StandardCharsets.ISO_8859_1));
         String line;

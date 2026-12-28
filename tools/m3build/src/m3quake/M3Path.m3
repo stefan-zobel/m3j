@@ -6,6 +6,8 @@
 (*      modified on Mon Oct 25 10:31:06 PDT 1993 by mcjones    *)
 (*      modified on Wed May 12 16:56:05 PDT 1993 by meehan     *)
 (*      modified on Mon May 10 20:58:46 PDT 1993 by mjordan    *)
+(* Changes for m3j: Copyright (c) 2026 the m3j authors, distributed
+   under the MIT license in the file LICENSE. *)
 
 MODULE M3Path;
 
@@ -289,7 +291,7 @@ PROCEDURE RegionMatch (a: TEXT;  start_a: CARDINAL;
       END;
       DEC (len, j);
       INC (start_a, j);
-      INC (start_a, j);
+      INC (start_b, j);
     END;
     RETURN TRUE;
   END RegionMatch;

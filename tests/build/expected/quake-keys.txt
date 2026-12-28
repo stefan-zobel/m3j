@@ -1,0 +1,6 @@
+$ m3build keys
+--- building in JVM ---
+
+a: first
+b: second
+exit 0

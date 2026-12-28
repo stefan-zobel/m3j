@@ -1,0 +1,7 @@
+% A nested procedure held by a VAR formal: assigning the formal is a
+% checked runtime error. The reference cm3 neither checks the assignment
+% nor calls such a formal right (it ends with an illegal memory access), so
+% the output is checked by hand.
+import ("libm3")
+implementation ("Main")
+program ("nested-var-formal")
