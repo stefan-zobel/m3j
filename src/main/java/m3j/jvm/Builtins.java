@@ -269,6 +269,10 @@ final class Builtins {
                 c.checkcastIfNeeded(jt.desc);
                 return jt;
             }
+            case "Compiler.ThisException" -> {
+                c.thisException();
+                return JType.ANYREF;
+            }
             default -> {
                 return c.unsupportedValue("built-in " + n, t);
             }

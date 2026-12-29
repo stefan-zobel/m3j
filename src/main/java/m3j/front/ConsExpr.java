@@ -69,6 +69,18 @@ public final class ConsExpr {
             ConsExpr.compile(this, StaticOnly);
         }
 
+        // As newer versions of CM3: an array constructor has an address
+        // (SUBARRAY takes it), so prepLV and compileLV are passed on to it.
+        @Override
+        public void prepLV(boolean traced) {
+            ConsExpr.prepLV(this, traced);
+        }
+
+        @Override
+        public void compileLV(boolean traced, boolean StaticOnly) {
+            Expr.compileLValue(base, traced, StaticOnly);
+        }
+
         @Override
         public Expr.T evaluate() {
             return ConsExpr.evaluate(this);
@@ -99,8 +111,7 @@ public final class ConsExpr {
             return ConsExpr.checkUseFailure(this);
         }
 
-        // Port: the overrides prepLV := ExprRep.NotLValue, compileLV :=
-        // ExprRep.NotLValueBool, prepBR, compileBR := ExprRep.NotBoolean,
+        // Port: the overrides prepBR, compileBR := ExprRep.NotBoolean,
         // getBounds := ExprRep.NoBounds, isWritable, isDesignator :=
         // ExprRep.IsNever, genFPLiteral := ExprRep.NoFPLiteral, prepLiteral
         // := ExprRep.NoPrepLiteral, genLiteral := ExprRep.NoLiteral and
@@ -278,6 +289,16 @@ public final class ConsExpr {
             Type.compile(t[0]);
         }
         Expr.prep(p.base);
+    }
+
+    // Externally dispatched-to:
+    private static void prepLV(P p, boolean traced) {
+        Type.T[] t = new Type.T[1];
+        innerSeal(p);
+        if (TypeExpr.split(p.typeExpr, t)) {
+            Type.compile(t[0]);
+        }
+        Expr.prepLValue(p.base, traced);
     }
 
     // Externally dispatched-to:

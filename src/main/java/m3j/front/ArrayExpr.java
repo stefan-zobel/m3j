@@ -994,7 +994,8 @@ public final class ArrayExpr {
         // eltPackInconsistent, if element packings are unequal.
         // otherwise, the common eltPack.
         // PRE: Both superType and subType are assignable to top.levels^[depth].repType
-        // PRE: subType <: superType, not necessarily properly.
+        // PRE: subType <: superType, not necessarily properly, at the top level;
+        // below it the two are swapped where the open one is subType.
 
         long result;
         Type.T[] superIndexType = new Type.T[1], superEltType = new Type.T[1];
@@ -1012,6 +1013,21 @@ public final class ArrayExpr {
         superIsArray
             = ArrayType.split(superType, /* VAR */ superIndexType, /* VAR */ superEltType);
         AssertError.check(subIsArray == superIsArray, "ArrayExpr");
+        if (superIndexType[0] != null && subIndexType[0] == null) {
+            // As newer versions of CM3: the caller chose superType by its top
+            // level, and openness can differ deeper: ARRAY OF A3 against
+            // ARRAY OF ARRAY OF INTEGER has A3 fixed where ARRAY OF INTEGER
+            // is open. Make superType the open one at this level.
+            Type.T x = superType;
+            superType = subType;
+            subType = x;
+            x = superIndexType[0];
+            superIndexType[0] = subIndexType[0];
+            subIndexType[0] = x;
+            x = superEltType[0];
+            superEltType[0] = subEltType[0];
+            subEltType[0] = x;
+        }
         if (!subIsArray) {
             result = eltPackIrrelevant;
         } else {
@@ -1955,9 +1971,9 @@ public final class ArrayExpr {
         long argCt;
         // Port: argFlatOffset and eltAlign are uninitialized in the original.
         // argFlatOffset is assigned in the loop over the explicit arguments
-        // before the '..' portion reads it.  Sic: eltAlign is assigned only
-        // for an explicit argument that is not a constructor; if there is
-        // none, the '..' loop below reads it uninitialized.  It is 0 here.
+        // before the '..' portion reads it.  eltAlign is assigned for an
+        // explicit argument that is not a constructor, and before the '..'
+        // loop below (as in newer versions of CM3).  It is 0 here.
         long argFlatOffset = 0;
         // ^Meaningful only when there are no dynamic levels.
         long constrEltPack;
@@ -2192,6 +2208,11 @@ public final class ArrayExpr {
                                   || depth + 1 == top.shallowestDynDepth, "ArrayExpr");
                 AssertError.check(!OpenArrayType.is(constr.semType), "ArrayExpr");
                 AssertError.check(argFlatOffset >= 0, "ArrayExpr");
+                // As newer versions of CM3: argFlatOffset is the last explicit
+                // argument's, which the fill copies. eltAlign was set above
+                // only if that argument was not itself a constructor, so set
+                // it here for every case.
+                eltAlign = CG.GCD(top.topEltsAlign, Math.floorMod(argFlatOffset, M3.target.Word.size));
                 argConstr = arrayConstrExpr(lArgExpr);
                 switch (top.resultKind) {
 
@@ -2223,6 +2244,14 @@ public final class ArrayExpr {
                         LevelInfoTyp constrLevelInfo = top.levels[(int) depth];
                         genPushLHSEltsAddr(top, /* bitOffset := */ 0, /* eltAlign := */ eltAlign);
                         CG.push(dotSsVal);
+                        if (OpenArrayType.openDepth(constrLevelInfo.repType) > 1) {
+                            // As newer versions of CM3: genIndex steps by the
+                            // innermost elements of an open array of open
+                            // arrays. This level's semType is fixed, so its
+                            // elements have static size constrEltPack.
+                            CG.load_intt(constrEltPack / OpenArrayType.eltPack(constrLevelInfo.repType));
+                            CG.multiply(M3.target.Integer.cg_type);
+                        }
                         ArrayType.genIndex(constrLevelInfo.repType); // Addr to store to.
                         genPushLHSEltsAddr(top, argFlatOffset, eltAlign);
                         // ^Addr to fetch from -- where last explicit arg was assigned into

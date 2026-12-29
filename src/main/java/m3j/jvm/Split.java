@@ -290,6 +290,9 @@ final class Split {
                 if (v == null) {
                     ok[0] = false;
                 }
+            } else if (e instanceof m3j.front.CallExpr.T ce && "Compiler.ThisException".equals(Builtins.name(ce))) {
+                // the exception of a handler around the run is a local of the method
+                ok[0] = false;
             }
             if (v instanceof Variable.T var && !Code.isGlobal(var)) {
                 used.add(var);

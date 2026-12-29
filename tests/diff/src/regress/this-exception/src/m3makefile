@@ -1,0 +1,7 @@
+% Compiler.ThisException in handlers, FINALLY code and ELSE clauses. The
+% reference cm3 gives other values than NIL in FINALLY code entered by
+% normal completion, EXIT or RETURN and in ELSE clauses entered by EXIT or
+% RETURN, so the output is checked by hand.
+import ("libm3")
+implementation ("Main")
+program ("this-exception")

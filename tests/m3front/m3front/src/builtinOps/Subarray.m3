@@ -1,6 +1,8 @@
 (* Changed for m3j from the module of m3front: SUBARRAY of elements that
    are not whole bytes must start at a whole byte when the start is a
-   constant, as in the front end of m3j and of newer versions of cm3. *)
+   constant, and an anonymous constructor of open array type gets its
+   type as target type, as in the front end of m3j and of newer versions
+   of cm3. *)
 
 (* Copyright (C) 1992, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
@@ -14,7 +16,7 @@ MODULE Subarray;
 
 IMPORT CG, CallExpr, Expr, ExprRep, Type, Procedure, Error, ArrayType, Card;
 IMPORT OpenArrayType, CheckExpr, Host, Target, TInt, M3RT, IntegerExpr;
-IMPORT ErrType; 
+IMPORT ErrType, ArrayExpr;
 
 VAR Z: CallExpr.MethodList;
 
@@ -62,6 +64,11 @@ PROCEDURE Check (ce: CallExpr.T;  VAR cs: Expr.CheckState) =
       ce.args[1] := RTCheckNonNeg (ce.args[1], cs);
       ce.args[2] := RTCheckNonNeg (ce.args[2], cs);
       Expr.NeedsAddress (ce.args[0]);
+      IF OpenArrayType.Is (t) AND ArrayExpr.IsAnon (ce.args[0]) THEN
+        (* A constructor of open array type whose shape is static is laid
+           out with no dope unless told otherwise; PrepLV reads one. *)
+        ArrayExpr.NoteTargetType (ce.args[0], t);
+      END;
       t := ArrayType.OpenCousin (t);
       ce.type := Type.Check (t);
     END;

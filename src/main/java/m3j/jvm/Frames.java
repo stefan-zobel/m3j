@@ -84,6 +84,9 @@ final class Frames {
         for (Procedure.T p : procedures) {
             scanVars(p, p.block, p.syms);
         }
+        // a nested procedure used as a value is a closure of the activation
+        // of its parent, which gets a frame for that
+        markValues();
         // which procedures need a static link
         for (Procedure.T p : procedures) {
             uses(p);
@@ -172,8 +175,64 @@ final class Frames {
                 procs.add(q);
             }
         }
+        // a closure of p is one of its parent's activation: p's link is that
+        if (valueTaken.contains(p)) {
+            owners.add(parent.get(p));
+        }
         usedOwners.put(p, owners);
         usedProcs.put(p, procs);
+    }
+
+    /** the nested procedures (not of the module's body) whose values are taken */
+    private final Set<Procedure.T> valueTaken = new HashSet<>();
+
+    /**
+     * Finds the nested procedures whose values are taken (named other than
+     * as the procedure of a call) and gives their parents frames: two
+     * closures of a nested procedure are equal only if they are of one
+     * activation of its parent, and the frame is that activation.
+     */
+    private void markValues() {
+        for (Procedure.T p : procedures) {
+            Set<Expr.T> callees = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            java.util.function.Consumer<Expr.T> visit = e -> {
+                if (e instanceof CallExpr.T ce && ce.proc != null) {
+                    callees.add(ce.proc);
+                    return;
+                }
+                if (callees.contains(e)) {
+                    return;
+                }
+                Value.T v = null;
+                int[] name = new int[1];
+                Value.T[] obj = new Value.T[1];
+                if (e instanceof NamedExpr.P && NamedExpr.split(e, name, obj)) {
+                    v = Value.base(obj[0]);
+                } else if (e instanceof m3j.front.ProcExpr.P pe) {
+                    v = Value.base(pe.proc);
+                }
+                if (v instanceof Procedure.T q && parent.get(q) != null && parent.get(q) != INIT
+                        && valueTaken.add(q)) {
+                    captured.computeIfAbsent(parent.get(q), k -> new ArrayList<>());
+                }
+            };
+            List<Scope.T> scopes = new ArrayList<>();
+            scopes.add(p.syms);
+            Walk.stmts(p.block, s -> {
+                switch (s) {
+                    case BlockStmt.P b -> scopes.add(b.scope);
+                    case WithStmt.P w -> scopes.add(w.scope);
+                    default -> {}
+                }
+            }, visit);
+            for (Scope.T sc : scopes) {
+                for (Value.T v = Scope.toList(sc); v != null; v = v.next) {
+                    if (v instanceof Variable.T var && var.initExpr != null) {
+                        Walk.expr(var.initExpr, visit);
+                    }
+                }
+            }
+        }
     }
 
     /**

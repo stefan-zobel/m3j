@@ -117,6 +117,14 @@ final class Code {
     final Map<Value.T, Loc> locals = new HashMap<>();
     /** EXIT targets (labels) and FINALLY parts, innermost first */
     final Deque<Object> unwind = new ArrayDeque<>();
+    /**
+     * The exceptions of the handlers, ELSE and FINALLY parts being
+     * generated, innermost last: the local that holds the exception that
+     * entered the code, or null where none did (FINALLY code after normal
+     * completion, EXIT or RETURN; an ELSE part after EXIT or RETURN, which
+     * then holds null). Compiler.ThisException gives the innermost.
+     */
+    final List<Loc> handlerExceptions = new ArrayList<>();
     /** this procedure's frame, and the frame of the nearest enclosing procedure with one */
     Loc myFrame, staticLink;
     private int lastLine = -1;
@@ -422,6 +430,20 @@ final class Code {
             if (v instanceof Variable.T var && !var.javaBound
                     && (var.initExpr == null || Expr.constValue(var.initExpr) != null)) {
                 initVariable(var, loc(var));
+            }
+        }
+        // a variable that its own initializer (or an earlier one) reads has
+        // its default value then, as a local has (declareLocals)
+        for (Value.T v = Scope.toList(m.localScope); v != null; v = v.next) {
+            if (v instanceof Variable.T var && !var.javaBound
+                    && var.initExpr != null && Expr.constValue(var.initExpr) == null) {
+                Loc l = loc(var);
+                JType t = l.type();
+                if (!(l instanceof Loc.Arr) && Frames.isScalar(t) && (t.min > 0 || t.max < 0)) {
+                    l.storePre(cb);
+                    defaultValue(t);
+                    l.storePost(cb);
+                }
             }
         }
         for (Value.T v = Scope.toList(m.localScope); v != null; v = v.next) {
@@ -822,6 +844,16 @@ final class Code {
         l.storePost(cb);
     }
 
+    /** Pushes Compiler.ThisException (): the exception that entered the innermost handler, or NIL. */
+    void thisException() {
+        Loc l = handlerExceptions.isEmpty() ? null : handlerExceptions.get(handlerExceptions.size() - 1);
+        if (l == null) {
+            cb.aconst_null();
+        } else {
+            l.load(cb);
+        }
+    }
+
     /** Pushes the value a variable without an initializer starts with. */
     void defaultValue(JType t) {
         pushDefault(cb, t);
@@ -1095,7 +1127,7 @@ final class Code {
                 m.store(cb);
                 m.load(cb);
                 cb.invokevirtual(Types.CD_Mutex, "acquire", MT_V);
-                Exceptions.protect(this, () -> stmts(p.body), () -> {
+                Exceptions.protect(this, () -> stmts(p.body), ex -> {
                     m.load(cb);
                     cb.invokevirtual(Types.CD_Mutex, "release", MT_V);
                 });
@@ -1158,7 +1190,7 @@ final class Code {
         g.close(this);
         left.add(g);
         if (g instanceof Exceptions.Finally f) {
-            f.fin.run();
+            f.fin.accept(null);
         } else if (g.elseEntry != null) {
             cb.goto_(g.elseEntry);
             return true;

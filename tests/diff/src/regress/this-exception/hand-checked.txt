@@ -1,0 +1,48 @@
+-- FINALLY
+TRY: NIL
+FINALLY after completion: NIL
+FINALLY after EXIT: NIL
+FINALLY after RETURN: NIL
+FINALLY after RAISE: exception 1
+handler in FINALLY: exception 2
+TRY in FINALLY: NIL
+FINALLY in FINALLY: NIL
+FINALLY after RAISE, again: exception 1
+handler: exception 1
+-- FINALLY in a handler
+TRY-FINALLY body in handler: exception 1
+FINALLY in handler: NIL
+handler, after: exception 1
+-- FINALLY that can leave
+TRY
+FINALLY after completion: NIL
+FINALLY after EXIT: NIL
+FINALLY after RETURN: NIL
+FINALLY after RAISE: exception 1
+handler: exception 1
+-- FINALLY that leaves after RAISE
+FINALLY after RAISE, leaving by EXIT: exception 1
+after the loop: the exception is gone
+-- ELSE
+ELSE after RAISE: exception 1
+handler in ELSE: exception 2
+ELSE after RAISE, again: exception 1
+-- ELSE with handlers
+ELSE after RAISE, with handlers: exception 1
+-- ELSE after EXIT
+ELSE after EXIT: NIL
+handler in ELSE: exception 1
+ELSE after EXIT, again: NIL
+ELSE after EXIT, with handlers: NIL
+-- ELSE after RETURN
+ELSE after RETURN: NIL
+ELSE after RETURN, with handlers: NIL
+ReturnsValue: 2
+ELSE after RAISE or RETURN: exception 1
+ELSE after RAISE or RETURN: NIL
+-- handler
+handler: exception 1
+-- one exception in FINALLY and in the handler
+in FINALLY: exception 1
+in the handler: exception 1
+equal: TRUE

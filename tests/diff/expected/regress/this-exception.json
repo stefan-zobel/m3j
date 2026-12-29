@@ -1,0 +1,16 @@
+{
+ "units": [
+  "tests/diff/src/regress/this-exception/src/Main.m3"
+ ],
+ "generated": [],
+ "pkgs": [
+  "m3core",
+  "libm3"
+ ],
+ "result": {
+  "stdout": "-- FINALLY\nTRY: NIL\nFINALLY after completion: NIL\nFINALLY after EXIT: NIL\nFINALLY after RETURN: NIL\nFINALLY after RAISE: exception 1\nhandler in FINALLY: exception 2\nTRY in FINALLY: NIL\nFINALLY in FINALLY: NIL\nFINALLY after RAISE, again: exception 1\nhandler: exception 3\n-- FINALLY in a handler\nTRY-FINALLY body in handler: exception 1\nFINALLY in handler: NIL\nhandler, after: exception 1\n-- FINALLY that can leave\nTRY\nFINALLY after completion: exception 1\nFINALLY after EXIT: exception 1\nFINALLY after RETURN: exception 1\nFINALLY after RAISE: exception 1\nhandler: exception 2\n-- FINALLY that leaves after RAISE\nFINALLY after RAISE, leaving by EXIT: exception 1\nafter the loop: the exception is gone\n-- ELSE\nELSE after RAISE: exception 1\nhandler in ELSE: exception 2\nELSE after RAISE, again: exception 1\n-- ELSE with handlers\nELSE after RAISE, with handlers: exception 1\n-- ELSE after EXIT\nELSE after EXIT: exception 1\nhandler in ELSE: exception 2\nELSE after EXIT, again: exception 1\n",
+  "stderr": "\n\n***\n*** runtime error:\n***    Illegal memory access\n***    pc = 0x7ff7f2cc29b0 = Else + 0x580 in ../src/Main.m3\n***\n\n",
+  "status": 3221225477
+ },
+ "stable": true
+}

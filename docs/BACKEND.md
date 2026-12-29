@@ -341,7 +341,11 @@ procedure), so the same procedure is always the same object. A nested
 procedure as a value is an object of a closure class generated for it,
 which holds the static link and implements the marker interface
 `m3j.rt.Nested`; procedure values are compared with `equals`, which for
-closures compares procedure and frame. Assigning a nested procedure is
+closures compares procedure and frame. Two closures of a nested procedure
+are equal only if they are of one activation of its parent (as in cm3),
+so the parent of a nested procedure used as a value has a frame, an empty
+one if nested procedures capture none of its variables, and the closure
+holds that frame. Assigning a nested procedure is
 the checked runtime error of cm3 (statically, or with the marker when the
 value comes from a formal).
 
@@ -439,7 +443,15 @@ and the jump (an exception raised in an outer `FINALLY` part is not
 caught by an inner handler), and protect the code again after the jump.
 The language defines `EXIT` and `RETURN` as exceptions, so the `ELSE` of
 a `TRY EXCEPT` catches them as cm3 does: a jump out of the body goes to
-the `ELSE` handler, and then on after the `TRY`. A `RAISES`
+the `ELSE` handler, and then on after the `TRY`.
+`Compiler.ThisException ()` is, in a handler, the exception object
+(`m3j.rt.M3Exception`) as an `ADDRESS`; in an `ELSE` part or in `FINALLY`
+code, the exception that entered it, or `NIL` if none did (normal
+completion, `EXIT` or `RETURN`), as in newer versions of cm3. The
+innermost handler, `ELSE` part or `FINALLY` code decides. In `FINALLY`
+code it is the `Throwable` itself, so for a fault of the JVM that a
+handler outside turns into a `RuntimeError.E` (see below) the two values
+differ; for an exception of the program they are the same. A `RAISES`
 clause (and its absence, which means `RAISES {}`) becomes a handler around
 the procedure body that turns an exception not in the list into the
 checked runtime error of cm3 ("Exception "X" not in RAISES list", at the

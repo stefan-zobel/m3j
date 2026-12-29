@@ -97,6 +97,13 @@ final class Exceptions {
     static void tryExcept(Code c, TryStmt.P p) {
         CodeBuilder cb = c.cb;
         Label start = cb.newLabel(), handler = cb.newLabel(), after = cb.newLabel();
+        // the exception that entered a handler or the ELSE part; none if an
+        // EXIT or RETURN entered the ELSE part
+        Loc ex = c.newLocal(JType.ref(Code.CD_M3Exception));
+        if (p.hasElse) {
+            cb.aconst_null();
+            ex.store(cb);
+        }
         cb.labelBinding(start);
         // the JVM rejects an empty range of an exception handler, and the
         // body may give no code at all
@@ -113,7 +120,6 @@ final class Exceptions {
         cb.goto_(after);
         cb.labelBinding(handler);
         cb.invokestatic(Code.RT, "toM3", TO_M3);
-        Loc ex = c.newLocal(JType.ref(Code.CD_M3Exception));
         ex.store(cb);
         Scope.T outer = null;
         for (TryStmt.Handler h = p.handles; h != null; h = h.next) {
@@ -150,7 +156,9 @@ final class Exceptions {
                     c.debugVar(h.var_, v, c.here(), 'e');
                 }
                 c.line(h.origin);
+                c.handlerExceptions.add(ex);
                 c.stmts(h.body);
+                c.handlerExceptions.removeLast();
                 c.closeScope();
             } finally {
                 if (h.scope != null) {
@@ -162,7 +170,9 @@ final class Exceptions {
         }
         if (p.hasElse) {
             cb.labelBinding(g.elseEntry);
+            c.handlerExceptions.add(ex);
             c.stmts(p.elseBody);
+            c.handlerExceptions.removeLast();
             cb.goto_(after);
         } else {
             ex.load(cb);
@@ -236,23 +246,29 @@ final class Exceptions {
 
     /** A FINALLY part, and the code ranges it protects. */
     static final class Finally extends Guard {
-        final Runnable fin;
+        final java.util.function.Consumer<Loc> fin;
 
-        Finally(Runnable fin, Label start) {
+        Finally(java.util.function.Consumer<Loc> fin, Label start) {
             super(start);
             this.fin = fin;
         }
     }
 
     static void tryFinally(Code c, TryFinStmt.P p) {
-        protect(c, () -> c.stmts(p.body), () -> c.stmts(p.finally_));
+        protect(c, () -> c.stmts(p.body), ex -> {
+            // Compiler.ThisException in the FINALLY code: the exception, or NIL
+            c.handlerExceptions.add(ex);
+            c.stmts(p.finally_);
+            c.handlerExceptions.removeLast();
+        });
     }
 
     /**
      * Runs body; the code of fin runs after it, on every exit: normal, by
      * EXIT or RETURN (inlined there), or by an exception (then thrown again).
+     * fin gets the local that holds the exception, or null if none.
      */
-    static void protect(Code c, Runnable body, Runnable fin) {
+    static void protect(Code c, Runnable body, java.util.function.Consumer<Loc> fin) {
         CodeBuilder cb = c.cb;
         Label start = cb.newLabel(), handler = cb.newLabel(), after = cb.newLabel();
         cb.labelBinding(start);
@@ -264,12 +280,12 @@ final class Exceptions {
         body.run();
         c.unwind.pop();
         f.close(c);
-        fin.run();
+        fin.accept(null);
         cb.goto_(after);
         cb.labelBinding(handler);
         Loc ex = c.newLocal(JType.ref(Code.CD_Throwable));
         ex.store(cb);
-        fin.run();
+        fin.accept(ex);
         ex.load(cb);
         cb.athrow();
         f.catchAll(cb, handler);

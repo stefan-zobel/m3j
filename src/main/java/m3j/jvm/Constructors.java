@@ -70,22 +70,47 @@ final class Constructors {
         Type.T elt = Code.arrayElement(u);
         Aggregates.Leaf el = Aggregates.leaf(Aggregates.nonOpenElement(elt));
         int stride = (int) el.slots();
-        // an element that is itself an open array constructor gives the inner dimensions
+        // the inner dimensions: static if an element gives them (a fixed
+        // array or an open array constructor), else those of the first
+        // element, which is evaluated before the storage is made
         int depth = Aggregates.openDepth(u);
         Loc[] dims = new Loc[depth];
+        Loc.Arr first = null;
+        Loc strideL = null;
         if (open) {
             dims[0] = new Loc.ConstInt(n);
-            Expr.T first = a.args.length > 0 ? a.args[0] : null;
-            for (int i = 1; i < depth; i++) {
-                int k = innerLength(first);
+            boolean fixed = true;
+            for (int i = 1; i < depth && fixed; i++) {
+                int k = staticLength(a.args, i);
+                fixed = k >= 0;
                 dims[i] = new Loc.ConstInt(k);
-                first = innerFirst(first);
             }
-            for (int i = 1; i < depth; i++) {
-                stride *= ((Loc.ConstInt) dims[i]).value();
+            if (fixed) {
+                for (int i = 1; i < depth; i++) {
+                    stride *= ((Loc.ConstInt) dims[i]).value();
+                }
+            } else {
+                first = c.arr(a.args[0]);
+                cb.loadConstant(stride);
+                for (int i = 1; i < depth; i++) {
+                    Loc d = c.newLocal(JType.INT);
+                    c.dim(first, i - 1).load(cb);
+                    cb.dup();
+                    d.store(cb);
+                    dims[i] = d;
+                    cb.imul();
+                }
+                strideL = c.newLocal(JType.INT);
+                strideL.store(cb);
             }
         }
-        cb.loadConstant(n * stride);
+        if (strideL == null) {
+            cb.loadConstant(n * stride);
+        } else {
+            cb.loadConstant(n);
+            strideL.load(cb);
+            cb.imul();
+        }
         Aggregates.newStorage(cb, el);
         Loc st = c.newLocal(JType.withDesc(jt, el.arrayDesc()));
         st.store(cb);
@@ -93,14 +118,25 @@ final class Constructors {
         Loc.Arr whole = new Loc.Arr(st, new Loc.ConstInt(0), open ? java.util.Arrays.copyOfRange(dims, 1, dims.length)
             : new Loc[0], elt, JType.of(elt));
         JType et = JType.of(elt);
-        // the elements of "..": a loop that copies the last one, if there are many
-        int explicit = n - a.args.length > 4 ? a.args.length : n;
+        // the elements of "..": copies of the last one, which is evaluated once
+        int explicit = Math.min(n, a.args.length);
         for (int i = 0; i < explicit; i++) {
-            Expr.T e = i < a.args.length ? a.args[i] : a.args[a.args.length - 1];
-            Loc.ConstInt off = new Loc.ConstInt(i * stride);
+            Expr.T e = a.args[i];
+            Loc off = new Loc.ConstInt(i * stride);
+            if (strideL != null && i > 0) {
+                cb.loadConstant(i);
+                strideL.load(cb);
+                cb.imul();
+                off = c.newLocal(JType.INT);
+                off.store(cb);
+            }
             if (et.kind == JType.Kind.ARRAY || et.kind == JType.Kind.OPENARRAY || et.kind == JType.Kind.BIGSET) {
                 Loc.Arr dst = new Loc.Arr(st, off, whole.dims(), elt, et);
-                c.assignArr(dst, e);
+                if (i == 0 && first != null) {
+                    c.copyArr(first, dst);
+                } else {
+                    c.assignArr(dst, e);
+                }
             } else if (et.kind == JType.Kind.RECORD) {
                 Loc l = new Loc.Elem(st, off, el.store(), et);
                 c.assignTo(l, e);
@@ -264,31 +300,47 @@ final class Constructors {
         return false;
     }
 
-    /** The length of an element of an open array constructor: from a constructor or a fixed type. */
-    private static int innerLength(Expr.T e) {
-        if (e == null) {
+    /**
+     * The length of dimension level (1: their own) of the elements args of
+     * an open array constructor, if one of them gives it statically (a
+     * fixed array or an open array constructor); 0 if there are no
+     * elements; else -1.
+     */
+    private static int staticLength(Expr.T[] args, int level) {
+        if (args.length == 0) {
             return 0;
         }
-        Expr.T x = e instanceof ConsExpr.P ce ? ce.base : e;
-        if (x instanceof ArrayExpr.T a && Aggregates.strip(Expr.typeOf(a)).info.class_ == Type.Class.OpenArray) {
-            return a.args.length;
+        for (Expr.T e : args) {
+            int k = lengthOf(e, level);
+            if (k >= 0) {
+                return k;
+            }
         }
-        Type.T t = Aggregates.strip(Expr.typeOf(e));
-        if (t.info.class_ == Type.Class.Array) {
-            return (int) JType.toLong(Type.number(Code.arrayIndex(t)));
-        }
-        return 0;
+        return -1;
     }
 
-    private static Expr.T innerFirst(Expr.T e) {
-        if (e == null) {
-            return null;
-        }
+    /** The length of dimension level (1: its own) of array e, if static, else -1. */
+    private static int lengthOf(Expr.T e, int level) {
         Expr.T x = e instanceof ConsExpr.P ce ? ce.base : e;
-        if (x instanceof ArrayExpr.T a && a.args.length > 0) {
-            return a.args[0];
+        if (x instanceof ArrayExpr.T a && Aggregates.strip(Expr.typeOf(a)).info.class_ == Type.Class.OpenArray) {
+            if (level == 1) {
+                return a.args.length;
+            }
+            int k = staticLength(a.args, level - 1);
+            if (k >= 0) {
+                return k;
+            }
         }
-        return null;
+        Type.T t = Aggregates.strip(Expr.typeOf(e));
+        for (int i = 1; ; i++) {
+            if (t.info.class_ != Type.Class.Array) {
+                return -1;
+            }
+            if (i == level) {
+                return (int) JType.toLong(Type.number(Code.arrayIndex(t)));
+            }
+            t = Aggregates.strip(Code.arrayElement(t));
+        }
     }
 
     // ------------------------------------------------------------------- sets

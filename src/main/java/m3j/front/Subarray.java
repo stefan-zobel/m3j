@@ -68,6 +68,12 @@ public final class Subarray {
             ce.args[1] = rtCheckNonNeg(ce.args[1], cs);
             ce.args[2] = rtCheckNonNeg(ce.args[2], cs);
             Expr.needsAddress(ce.args[0]);
+            if (OpenArrayType.is(t) && ArrayExpr.isAnon(ce.args[0])) {
+                // As newer versions of CM3: a constructor of open array type
+                // whose shape is static is laid out with no dope unless told
+                // otherwise; prepLV reads one.
+                ArrayExpr.noteTargetType(ce.args[0], t);
+            }
             t = ArrayType.openCousin(t);
             ce.type = Type.check(t);
         }
