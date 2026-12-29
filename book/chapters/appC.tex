@@ -94,3 +94,10 @@ between two integers, \code|ROUND| rounds it away from zero instead of by
 \code|FloatMode.RoundDefault| (Section~\ref{sec-basic-reals}), and two
 record or object types that differ only in the default value of a field
 are the same type for it (Section~\ref{sec-decls-types}).
+
+m3j computes a constant expression of a floating-point type as the program
+would compute it at run time, so that it makes no difference whether the
+compiler or the program evaluates it.  CM3 5.12 computes constant
+expressions of type \code|REAL| with the precision of \code|LONGREAL|, and
+in a constant comparison it takes a NaN as equal to every number.  No
+program of this book depends on either.

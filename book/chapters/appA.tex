@@ -116,12 +116,13 @@ digits.
 \paragraph{Comments and pragmas.} A comment is a sequence of characters
 between \code|(*| and \code|*)|; a pragma one between \code|<*| and
 \code|*>|.  Both can span lines, and comments nest.  The pragmas that both
-implementations understand are \code|<*ASSERT|~\emph{expr}\code|*>|,
+implementations understand include \code|<*ASSERT|~\emph{expr}\code|*>|,
 \code|<*FATAL|~\emph{exceptions}\code|*>|, \code|<*UNUSED*>|,
 \code|<*OBSOLETE*>|, \code|<*NOWARN*>|, \code|<*INLINE*>|,
 \code|<*EXTERNAL*>| (which m3j uses for bindings of Java,
-Section~\ref{sec-m3j-java}) and \code|<*DEBUG ...*>|; others are ignored
-with a warning.
+Section~\ref{sec-m3j-java}) and \code|<*DEBUG ...*>|; the documentation of
+CM3 describes the others.  A pragma that a compiler does not know is
+ignored with a warning.
 
 \section{Compilation units}
 \label{app-syntax-units}

@@ -33,7 +33,7 @@ fi
 if [ "$what" = html ] || [ "$what" = all ]; then
   rm -rf build/html
   pandoc book.tex -f latex -t chunkedhtml --split-level=1 --toc --number-sections -s \
-    --lua-filter html/m3.lua --css style.css \
+    --lua-filter html/m3.lua --css style.css --mathml \
     --metadata title="Programming in Modula-3" \
     --metadata date="Version $version, $date" -o build/html
   cp html/style.css build/html/
