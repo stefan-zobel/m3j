@@ -298,11 +298,11 @@ return an \code|INTEGER|, or, with a second argument
 \begin{implnote}
   When a number lies exactly between two integers, the Report lets the
   constant \code|RoundDefault| of the interface \code|FloatMode| decide,
-  which is \code|NearestElseEven| in both implementations: \code|ROUND (2.5)|
-  should be 2.  Both implementations round away from zero instead, so
-  \code|ROUND (2.5)| is 3 and \code|ROUND (-2.5)| is $-3$; newer versions of
-  CM3 round to the even integer, as the Report says.  A program that
-  depends on the rounding of ties should round itself, with
+  which is \code|NearestElseEven| in both implementations, so the tie goes
+  to the even integer: \code|ROUND (2.5)| is 2, \code|ROUND (3.5)| is 4 and
+  \code|ROUND (-2.5)| is $-2$.  m3j and newer versions of CM3 do so; CM3
+  5.12 rounds ties away from zero, \code|ROUND (2.5)| is 3 there.  A
+  program that wants ties rounded up should say so, with
   \code|FLOOR (x + 0.5)| for example.
 \end{implnote}
 

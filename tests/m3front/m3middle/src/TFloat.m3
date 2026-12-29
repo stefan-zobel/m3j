@@ -2,7 +2,10 @@
    FromBytes take the bits of REAL and LONGREAL from M3jFloat instead of
    reading the memory of a variable through its address, so the module is
    safe. The bytes are in the order of AMD64 (little endian), and EXTENDED
-   is LONGREAL. *)
+   is LONGREAL. Normalize rounds a REAL to its own format after every
+   operation and conversion, and FloatI converts an INTEGER to a REAL with
+   one rounding, as the front end of m3j does (and newer versions of cm3,
+   which fold in the target's format). *)
 
 (* Copyright (C) 1993, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
@@ -123,7 +126,10 @@ PROCEDURE FloatI (READONLY i: INTEGER;  p: Precision;  VAR f: Float): BOOLEAN =
   BEGIN
     f.pre      := p;
     f.exponent := 0;
-    f.fraction := FLOAT (i, EXTENDED);
+    IF p = Precision.Short
+      THEN f.fraction := FLOAT (FLOAT (i, REAL), EXTENDED);
+      ELSE f.fraction := FLOAT (i, EXTENDED);
+    END;
     RETURN Normalize (f);
   END FloatI;
 
@@ -223,6 +229,9 @@ PROCEDURE FromBytes (READONLY buf: ARRAY OF Byte;  p: Precision;
 
 PROCEDURE Normalize (VAR f: Float): BOOLEAN =
   BEGIN
+    IF f.pre = Precision.Short THEN
+      f.fraction := FLOAT (FLOAT (f.fraction, REAL), EXTENDED);
+    END;
     RETURN (f.exponent = 0);
   END Normalize;
 

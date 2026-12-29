@@ -1,0 +1,40 @@
+Boolean: -1 TRUE 1
+Int32: -1 TRUE -1
+Int64: 1 FALSE -1
+WideChar: -1 TRUE 4660
+Unicode: 61:TRUE,FALSE,FALSE,FALSE,41,61 5a:TRUE,FALSE,TRUE,FALSE,5a,7a 35:FALSE,TRUE,FALSE,FALSE,35,35=5 20:FALSE,FALSE,FALSE,TRUE,20,20 e9:TRUE,FALSE,FALSE,FALSE,c9,e9 3a9:TRUE,FALSE,TRUE,FALSE,3a9,3c9 663:FALSE,TRUE,FALSE,FALSE,663,663=3 4e00:TRUE,FALSE,FALSE,FALSE,4e00,4e00
+FmtTime: Tue Feb 29 00:00:00 UTC 2000
+FmtTime: Apr  4 00:03
+FmtTime: Mon Feb 28 17:00:00 UTC 2000
+FmtTime: Fri Nov  7 01:46:40 UTC 2031 / Nov  7 01:46
+Point: (2,6) (9,12) 25
+Rect: [5,10,2,5] [0,20,0,8] 10x5 TRUE FALSE (12,5) [6,19,3,7]
+Interval: 3..9 size 6 member TRUEFALSE
+Region: 3 [0,10,0,2] [0,20,2,5] [5,20,5,8] box [0,20,0,8] FALSETRUE
+Region difference: [10,20,2,5] [5,20,5,8]
+Transform: (22,8) hash of equal TRUE TRUE
+Sx: (define (f x) (* x 2.5))
+Sx: "str"
+Sx: 42
+Sx: (a . b)
+Sx: -17
+Sx: sym
+Sx: (nested (list (3)))
+IntPQ: -1 0 2 3 4 5 6 7 8 9
+TextPQ: apple date fig kiwi pear
+MProperty: 17 seventeen
+MProperty after Remove: TRUE
+NullRd: eof TRUE length 0
+NullWr: closed
+RdCopy: 12 0123456789ab rest cdefghij
+RdUtils.Find: 17 -1
+RdUtils.Find canonical: 26
+RdUtils.FailureText: NIL disk:full
+RealFloatExtras.Round: 2 -4 LongFloatExtras.Round: 4 0
+Capability: TRUE FALSE hash in 32 bits TRUE
+TextTextTbl: 6 echo=ec
+SortedTextIntTbl: alpha=5 bravo=5 charlie=7 delta=5 echo=4 foxtrot=7
+IntTextTbl: 16=bravo
+AtomSeq: 6 echo
+IntListSort: 42 50 51 54 73 75
+TextArraySort: alpha bravo charlie delta echo foxtrot

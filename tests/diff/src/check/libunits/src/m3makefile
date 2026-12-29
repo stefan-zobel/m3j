@@ -1,6 +1,7 @@
 % Units of m3core and libm3 that the library of m3j brings for programs
 % (types, FmtTime, geometry, Sx, priority queues, properties, readers and
-% writers, generic instances).
+% writers, generic instances). The output is checked by hand: the
+% reference cm3 rounds ties away from zero (FloatExtras.Round), not to even.
 import ("libm3")
 implementation ("Main")
 program ("libunits")

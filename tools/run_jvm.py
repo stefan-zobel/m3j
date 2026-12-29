@@ -11,8 +11,8 @@ Usage:
 The tests are those of cm3's m3tests that m3j can run, copied to
 tests/m3tests (the groups below, with the expected outputs that this tool
 reads). TEST is a test
-directory (such as tests/m3tests/src/p0/p001) or a test name (p001); GROUP is p0, p1, p2 or r0. Without arguments all
-groups p0, p1, p2 and r0 are run. With --compile the tests are only
+directory (such as tests/m3tests/src/p0/p001) or a test name (p001); GROUP is p0, p1, p2, p3 or r0. Without arguments all
+groups p0, p1, p2, p3 and r0 are run. With --compile the tests are only
 compiled and their classes verified (the gate for c0 and c1).
 
 Each test is copied to a work directory and compiled there, from the
@@ -45,7 +45,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests" / "m3tests" / "src"
-GROUPS = ["p0", "p1", "p2", "r0", "c0", "c1"]
+GROUPS = ["p0", "p1", "p2", "p3", "r0", "c0", "c1"]
 
 # Tests whose expected result m3j does not reach for a reason outside m3j:
 # they are reported as KNOWN with the reason (unless they pass).
@@ -62,7 +62,7 @@ KNOWN = {
 
 def find_tests(names):
     if not names:
-        names = ["p0", "p1", "p2", "r0"]
+        names = ["p0", "p1", "p2", "p3", "r0"]
     out = []
     for n in names:
         p = Path(n)

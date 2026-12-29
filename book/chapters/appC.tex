@@ -88,7 +88,9 @@ chapters mention where they occur:
   \texttt{-I} names (Section~\ref{sec-generics-instances}).
 \end{itemize}
 
-\noindent Both implementations differ from the Report in one point: when a
-floating-point number lies exactly between two integers, \code|ROUND|
-rounds it away from zero instead of by \code|FloatMode.RoundDefault|
-(Section~\ref{sec-basic-reals}).  Newer versions of CM3 follow the Report.
+\noindent CM3 5.12 differs from the Report in two points, where m3j and
+newer versions of CM3 follow it: when a floating-point number lies exactly
+between two integers, \code|ROUND| rounds it away from zero instead of by
+\code|FloatMode.RoundDefault| (Section~\ref{sec-basic-reals}), and two
+record or object types that differ only in the default value of a field
+are the same type for it (Section~\ref{sec-decls-types}).

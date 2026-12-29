@@ -56,7 +56,7 @@ def tool(name, *args):
 
 GROUPS = {
     "backend": [
-        ("m3tests", tool("run_jvm.py", "p0", "p1", "p2", "r0")),
+        ("m3tests", tool("run_jvm.py", "p0", "p1", "p2", "p3", "r0")),
         ("m3tests-compile", tool("run_jvm.py", "--compile", "c0", "c1")),
         ("split", tool("split_test.py")),
         ("lvt", tool("lvt_test.py")),

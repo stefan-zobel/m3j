@@ -158,7 +158,10 @@ name of a type is an abbreviation of its definition, and two types are the
 same if their definitions are the same when all names are replaced by what
 they stand for.  This is called \term{structural equivalence}.
 \code|Count| and \code|CARDINAL| are the same type, and so are two record
-types with the same fields of the same types, whatever their names.
+types with the same fields of the same types and the same default values,
+whatever their names.  A different default makes a different type:
+\code|RECORD n: INTEGER := 0 END| and \code|RECORD n: INTEGER := 1 END|
+cannot be assigned to each other.
 
 \begin{pitfall}
   Two names for the same type do not make two types:

@@ -17,7 +17,9 @@ do not implement, the checked runtime error of a call of a procedure whose
 module is UNSAFE (with the warning about it), no warning about an
 interface of the runtime whose procedures the program does not use (RT0,
 which Pickle brings in), identifiers longer than 1025 characters, the
-errors of bindings of Java classes, and Wr.EOL and the
+errors of types that differ only in the default of a field (not the
+same type), constant expressions of type REAL folded in the precision
+of REAL, the errors of bindings of Java classes, and Wr.EOL and the
 constants made of it in a program compiled as on one system (m3j.os) and
 run on both: their values are those of the system it runs on. The
 programs are in tests/cli; the expected results are below, checked by
@@ -68,6 +70,20 @@ CASES = [
      '***    file "Main.m3", line 11\n***    procedure Raw.Peek is not implemented\n***\n'),
     ("pickle-quiet", "pickle", ["Main.m3", "-run"], 0, "7\n", None),
     ("long-ident", ".", ["LongIdent.m3", "-run"], 0, "7\n", None),
+    ("real-fold", ".", ["RealFold.m3", "-run"], 0,
+     "float-float 5.503599547252736e15 5.503599547252736e15 same\n"
+     "sum 9.007199254740992e15 9.007199254740992e15 same\n"
+     "product 1.2100000381469727 1.2100000381469727 same\n"
+     "quotient 0.3333333432674408 0.3333333432674408 same\n"
+     "integer 9.007200328482816e15 9.007200328482816e15 same\n"
+     "round 16777216 16777216\n", None),
+    ("field-defaults", ".", ["FieldDefaults.m3", "-run"], 1, "",
+     '"FieldDefaults.m3", line 27: Types are not assignable in assignment (2.3.1).\n'
+     '"FieldDefaults.m3", line 28: Types are not assignable in assignment (2.3.1).\n'
+     '"FieldDefaults.m3", line 29: Types are not assignable in assignment (2.3.1).\n'
+     '"FieldDefaults.m3", line 30: Actual\'s type must equal VAR formal\'s (2.3.2):  (x)\n'
+     '"FieldDefaults.m3", line 31: Types are not assignable in assignment (2.3.1).\n'
+     '5 errors encountered\n'),
     ("java-class", "java/class", ["Main.m3"], 1, None, "line 1: Java class not found: no.such.Klass"),
     ("java-method", "java/method", ["Main.m3"], 1, None, "line 4: no public Java method java.lang.Math.nope"),
     ("java-ambiguous", "java/ambiguous", ["Main.m3"], 1, None,

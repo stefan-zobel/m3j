@@ -105,8 +105,10 @@ Rules for numbers:
   `[0..63]`, checked like any subrange parameter. `Word.Rotate` is
   `Long.rotateLeft`/`rotateRight`, whose masking is the `MOD` of the
   definition.
-- `ROUND` rounds halves away from zero, like C's `round`, not like
-  `Math.round`. `TRUNC`, `FLOOR`, `CEILING` and `ROUND` of a value that
+- `ROUND` rounds halves to the even integer (`Math.rint`), as
+  `FloatMode.RoundDefault` (`NearestElseEven`) says and newer versions
+  of cm3 do; the reference cm3 takes them away from zero, and
+  `Math.round` up. `TRUNC`, `FLOOR`, `CEILING` and `ROUND` of a value that
   does not fit in `INTEGER` (and of a NaN) give `FIRST(INTEGER)` in the
   reference, whose conversion instruction returns that value, while the
   JVM saturates and maps NaN to 0; a runtime helper corrects the result.
@@ -792,7 +794,7 @@ JFR show whether the hot methods are compiled by C2.
   (`tools/front_test.py`) after every change to it.
 - Every generated class must pass `ClassFile.verify`. Every unit of the
   compile tests `c0` and `c1` of m3tests must give classes that verify.
-- `tools/run_jvm.py` compiles and runs the safe programs of `p0`–`p2`
+- `tools/run_jvm.py` compiles and runs the safe programs of `p0`–`p3`
   and `r0` with m3j and compares stdout and stderr with the expected
   files of m3tests (their variants for 64-bit little-endian targets where
   there are such). These files, not a program compiled by cm3 here, are

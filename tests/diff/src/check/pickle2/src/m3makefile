@@ -1,4 +1,6 @@
 % Pickles of version 2 (Pickle2), read back, and pickles that cm3 wrote.
+% The output is checked by hand: the reference cm3 leaves the default of a
+% field out of the fingerprint of its type (BadRec), as cm3 did from 2021.
 import ("libm3")
 implementation ("Main")
 program ("pickle2")

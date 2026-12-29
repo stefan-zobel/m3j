@@ -1,5 +1,7 @@
 % Floating-point operations at the edges (conversions, signed zeros,
-% infinities, NaN, LongFloat, RealFloat).
+% infinities, NaN, LongFloat, RealFloat). The output is checked by hand
+% where the reference cm3 differs from the Report; among them, its ROUND
+% takes ties away from zero, not to even (2.6.10).
 import ("libm3")
 implementation ("Main")
 program ("float-ops")

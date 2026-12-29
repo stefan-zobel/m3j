@@ -161,15 +161,13 @@ public final class Rt {
         return toInteger(d);
     }
 
-    /** ROUND: C's round, halves away from zero. */
+    /**
+     * ROUND: the nearest integer, halves to the even one, as
+     * FloatMode.RoundDefault (NearestElseEven) says; FloatMode.SetRounding
+     * does not change it.
+     */
     public static long round(double d) {
-        if (Double.isNaN(d) || Double.isInfinite(d)) {
-            return toInteger(d);
-        }
-        double a = Math.abs(d);
-        double t = Math.floor(a);
-        double r = a - t >= 0.5 ? t + 1.0 : t;
-        return toInteger(Math.copySign(r, d));
+        return toInteger(Math.rint(d));
     }
 
     public static long floor(double d) {

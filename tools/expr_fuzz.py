@@ -141,8 +141,9 @@ def is_const(text):
 
 
 def round_m3(x):
-    # ties away from zero; a tie only matters for the range check
-    return int(math.floor(x + 0.5)) if x >= 0 else -int(math.floor(-x + 0.5))
+    # ties to even, as FloatMode.RoundDefault (NearestElseEven) says, and
+    # as Python's round does
+    return int(round(x))
 
 
 # ---------------------------------------------------------------- literals

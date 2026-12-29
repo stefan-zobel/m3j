@@ -19,9 +19,9 @@ m3.m.IntStack: module IntStack
   chunk of IntStack.Push (in Push): method Push$$2
   procedure IntStack.Pop: method Pop
     VALUE s: IntStack.T
-  type 664e83a6 IntStack.T = REF RECORD items: REF ARRAY OF INTEGER; size: CARDINAL END
+  type a3702f97 IntStack.T = REF RECORD items: REF ARRAY OF INTEGER; size: CARDINAL END
   type 217fba22 = REF ARRAY OF INTEGER
-  type f398f42d = RECORD items: REF ARRAY OF INTEGER; size: CARDINAL; END
+  type fca17a50 = RECORD items: REF ARRAY OF INTEGER; size: CARDINAL; END
   type f400f3db = ARRAY OF INTEGER
 m3.m.Main: module Main
   main module of the program
@@ -158,7 +158,7 @@ m3.m.Main: module Main
   type 217fba22 = REF ARRAY OF INTEGER
   type 13ac4a0d Main.Named = Main.Counter OBJECT name: TEXT; END
   type 51c44b27 Main.List = REF RECORD head: INTEGER; tail: Main.List END
-  type 664e83a6 IntStack.T = REF RECORD items: REF ARRAY OF INTEGER; size: CARDINAL END
+  type a3702f97 IntStack.T = REF RECORD items: REF ARRAY OF INTEGER; size: CARDINAL END
   type e9c9b0e5 Main.Letter = ['a'..'z'] OF CHAR
   type 0556fca6 Main.Palette = SET OF Main.Color
   type d1599f69 Main.Point = RECORD x: INTEGER; y: INTEGER; END
@@ -167,7 +167,7 @@ m3.m.Main: module Main
   type 4b16b0ed Thread.T = <: ROOT
   type e545939d Thread.Closure = ROOT OBJECT END
   type 51c44b24 = RECORD head: INTEGER; tail: Main.List; END
-  type f398f42d = RECORD items: REF ARRAY OF INTEGER; size: CARDINAL; END
+  type fca17a50 = RECORD items: REF ARRAY OF INTEGER; size: CARDINAL; END
   type 882830d7 = [1..2] OF INTEGER
   type 7eb1c237 = ARRAY Main.Color OF INTEGER
   type 25ac581d = [0..99] OF INTEGER

@@ -10,7 +10,7 @@ CM3 is the reference for everything:
   the library interfaces in `m3.i`): the safe language, threads and the
   parts of libm3 and m3core that safe programs use; the other library
   modules are compiled from their sources, which m3j brings (`lib`). The
-  program tests of m3tests (`p0`-`p2`, `r0`) give the expected output
+  program tests of m3tests (`p0`-`p3`, `r0`) give the expected output
   except for a few listed cases (`tools/run_jvm.py`), and every class of
   the compile tests `c0` and `c1` verifies. The design is in
   [`BACKEND.md`](BACKEND.md).
@@ -21,7 +21,7 @@ These tests need nothing but the tree (their inputs and the recorded
 results of cm3 are in `tests`):
 
 ```sh
-JDK25=/path/to/jdk-25 python3 tools/run_jvm.py p0 p1 p2 r0      # m3tests programs
+JDK25=/path/to/jdk-25 python3 tools/run_jvm.py p0 p1 p2 p3 r0      # m3tests programs
 JDK25=/path/to/jdk-25 python3 tools/run_jvm.py --compile c0 c1
 JDK25=/path/to/jdk-25 python3 tools/diff_test.py                # against cm3: library tests, examples, Rosetta Code,
                                                                 # edge cases, random expressions

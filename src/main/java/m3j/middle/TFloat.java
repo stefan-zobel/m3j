@@ -23,10 +23,13 @@ import m3j.util.AssertError;
  *
  * <p>Port: VAR f: Float is a {@link Target.Float} that the procedure
  * changes. REAL is a Java {@code float}, LONGREAL and EXTENDED are
- * {@code double}s. TRUNC, ROUND, FLOOR and CEILING behave as in the
- * reference compiler, which is built with the C back end: the C library's
- * trunc, round, floor and ceil, then a conversion to a 64-bit integer that
- * gives FIRST (INTEGER) for NaN and values out of range (x86-64).
+ * {@code double}s. TRUNC, FLOOR and CEILING behave as in the reference
+ * compiler, which is built with the C back end: the C library's trunc,
+ * floor and ceil, then a conversion to a 64-bit integer that gives
+ * FIRST (INTEGER) for NaN and values out of range (x86-64). ROUND breaks
+ * ties to even, as FloatMode.RoundDefault says and newer versions of CM3
+ * do (the C library's round, which the reference compiler uses, takes
+ * them away from zero).
  * Where a result is computed into a local before {@code f} is changed,
  * the original order of the assignments gives the same values, also when
  * {@code f} is the same record as {@code a} or {@code b}.
@@ -218,7 +221,8 @@ public final class TFloat {
     public static boolean floatI(long i, Precision p, Float f) {
         f.pre = p;
         f.exponent = 0;
-        f.fraction = (double) i;
+        // one rounding: (double) i first could round twice for a REAL
+        f.fraction = (p == Precision.Short) ? (double) (float) i : (double) i;
         return normalize(f);
     }
 
@@ -268,17 +272,13 @@ public final class TFloat {
         return x < 0 ? Math.ceil(x) : Math.floor(x);
     }
 
-    /** C's round: halfway cases away from zero. */
+    /**
+     * ROUND: the nearest integer, halfway cases to the even one, as
+     * FloatMode.RoundDefault (NearestElseEven) says; whatever the rounding
+     * mode of the host.
+     */
     private static double roundD(double x) {
-        if (Double.isNaN(x) || Double.isInfinite(x)) {
-            return x;
-        }
-        double ax = Math.abs(x);
-        double t = Math.floor(ax);
-        if (ax - t >= 0.5) {
-            t += 1.0;
-        }
-        return Math.copySign(t, x);
+        return Math.rint(x);
     }
 
     /** (INT64) x on x86-64: FIRST (INTEGER) for NaN and values out of range. */
@@ -368,7 +368,17 @@ public final class TFloat {
 
     /*-------------------------------------------------------------- internal ---*/
 
+    /**
+     * Port: f in its own format: a REAL is rounded to binary32 after every
+     * operation and conversion (in the original the fraction is an
+     * EXTENDED of the host, so a REAL expression was folded in its
+     * precision and rounded only at the end; newer versions of CM3 fold
+     * in the target's format too). LONGREAL and EXTENDED are binary64.
+     */
     private static boolean normalize(Float f) {
+        if (f.pre == Precision.Short) {
+            f.fraction = (float) f.fraction;
+        }
         return f.exponent == 0;
     }
 

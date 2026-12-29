@@ -6,6 +6,8 @@
 
 package m3j.front;
 
+import m3j.middle.M3Buf;
+
 // File: Field.i3
 // Last Modified On Fri Jun 24 09:30:30 PDT 1994 By kalsow
 
@@ -169,9 +171,14 @@ public final class Field {
         }
 
         // now, we'll do the harder type-based checks...
+        // A field's default is part of its type's definition: "The default
+        // values are included" in the expanded definition of a record type
+        // (2.2.4), and two types are the same if their definitions become
+        // the same when expanded (2.2).  So fields with different defaults,
+        // or with one and without, make different types (as in newer
+        // versions of CM3 and in SRC Modula-3).
         return Type.isEqual(typeOf(a), typeOf(b), x)
-            /* AND Expr.IsEqual (Expr.ConstValue (a.dfault),
-                                 Expr.ConstValue (b.dfault), x)*/;
+            && Expr.isEqual(Expr.constValue(a.dfault), Expr.constValue(b.dfault), x);
     }
 
     // Externally dispatched-to:
@@ -244,11 +251,13 @@ public final class Field {
     // Externally dispatched-to:
     private static long addFPTag(T t, M3.FPInfo x) {
         ValueRep.fpStart(t, x, "FIELD ", 0, /* global := */ false);
-        // No, a default value does not contribute to the type.
-        //   IF (t.dfault # NIL) THEN
-        //     M3Buf.PutText (x.buf, " := ");
-        //     Expr.GenFPLiteral (t.dfault, x.buf);
-        //   END;
+        // The default is part of the type (see isEqual), and so of its
+        // fingerprint, as a formal's is of a procedure type's
+        // (Formal.addFPTag).
+        if ((t.dfault != null)) {
+            M3Buf.putText(x.buf, " := ");
+            Expr.genFPLiteral(t.dfault, x.buf);
+        }
         return 1;
     }
 }
