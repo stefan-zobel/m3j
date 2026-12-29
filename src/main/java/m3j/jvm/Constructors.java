@@ -248,8 +248,18 @@ final class Constructors {
                 default -> false;
             };
         }
-        if (cv instanceof SetExpr.P se && constSmallSet(se) instanceof Long s) {
-            return out.add(s);
+        if (cv instanceof SetExpr.P se) {
+            // a set of several words gives them all, the first word first
+            long[] words = constSetWords(se, (int) Aggregates.setWords(Aggregates.strip(t)));
+            if (words == null) {
+                return false;
+            }
+            for (long w : words) {
+                if (!out.add(w)) {
+                    return false;
+                }
+            }
+            return true;
         }
         return false;
     }
@@ -291,13 +301,23 @@ final class Constructors {
 
     /** The bits of a constant small set constructor, or null. */
     static Long constSmallSet(SetExpr.P s) {
+        long[] w = constSetWords(s, 1);
+        return w == null ? null : w[0];
+    }
+
+    /**
+     * The words of a constant set constructor of the given number of words,
+     * element k of the domain in bit k mod 64 of word k / 64 (as Rt.inBig
+     * reads it), or null.
+     */
+    static long[] constSetWords(SetExpr.P s, int words) {
         long lo = Code.firstOf(domain(Expr.typeOf(s)));
-        long bits = 0;
+        long[] bits = new long[words];
         if (s.mapped && s.others == null) {
             // a set folded by the front end: its elements are in the tree
             for (SetExpr.Node n = s.tree; n != null; n = n.next) {
                 for (long v = n.min; v <= n.max; v++) {
-                    bits |= 1L << (v - lo);
+                    setBit(bits, v - lo);
                 }
             }
             return bits;
@@ -310,17 +330,21 @@ final class Constructors {
                     return null;
                 }
                 for (long v = a; v <= b; v++) {
-                    bits |= 1L << (v - lo);
+                    setBit(bits, v - lo);
                 }
             } else {
                 Long v = Code.constLong(e);
                 if (v == null) {
                     return null;
                 }
-                bits |= 1L << (v - lo);
+                setBit(bits, v - lo);
             }
         }
         return bits;
+    }
+
+    private static void setBit(long[] bits, long k) {
+        bits[(int) (k >>> 6)] |= 1L << (k & 63);
     }
 
     /** {e, a..b, ...} of a small set type: a long. */
