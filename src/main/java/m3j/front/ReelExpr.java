@@ -96,13 +96,20 @@ public final class ReelExpr {
 
     // returns TRUE iff the operation was successful
 
-    /** Port: VAR sign is {@code sign[0]}. */
+    /**
+     * Port: VAR sign is {@code sign[0]}. The sign is -1, 0 or +1 for less,
+     * equal and greater, and 2 if a or b is a NaN: then the two are
+     * unordered, and =, &lt;, &lt;=, &gt; and &gt;= are FALSE and # is TRUE,
+     * as the code computes them.
+     */
     public static boolean compare(Expr.T a, Expr.T b, long[] sign) {
         Target.Float x = new Target.Float(), y = new Target.Float();
         if (!splitPair(a, b, x, y)) {
             return false;
         }
-        if (TFloat.LT(x, y)) {
+        if (Double.isNaN(x.fraction) || Double.isNaN(y.fraction)) {
+            sign[0] = 2;
+        } else if (TFloat.LT(x, y)) {
             sign[0] = -1;
         } else if (TFloat.LT(y, x)) {
             sign[0] = +1;
@@ -202,10 +209,12 @@ public final class ReelExpr {
         if (!splitPair(a, b, x, y)) {
             return false;
         }
-        if (TFloat.LT(x, y)) {
-            c[0] = b;
-        } else {
+        // a if a > b, else b, the order of the code: MAX (NaN, 1.0) is 1.0,
+        // MAX (1.0, NaN) is NaN, and MAX (0.0, -0.0) is -0.0
+        if (TFloat.LT(y, x)) {
             c[0] = a;
+        } else {
+            c[0] = b;
         }
         return true;
     }

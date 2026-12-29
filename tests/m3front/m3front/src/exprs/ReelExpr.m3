@@ -1,3 +1,8 @@
+(* Changed for m3j from the module of m3front: Compare gives the sign 2
+   if an operand is a NaN, so that comparisons of such constants fold as
+   the code computes them, and Max picks its operand in the order of the
+   code, as in the front end of m3j. *)
+
 (* Copyright (C) 1992, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
 (* See the file COPYRIGHT for a full description.              *)
@@ -71,7 +76,9 @@ PROCEDURE Compare (a, b: Expr.T;  VAR sign: INTEGER): BOOLEAN =
   VAR x, y: Target.Float;
   BEGIN
     IF NOT SplitPair (a, b, x, y) THEN RETURN FALSE END;
-    IF    TFloat.LT (x, y) THEN sign := -1
+    (* 2: a or b is a NaN, the two are unordered *)
+    IF    NOT TFloat.EQ (x, x) OR NOT TFloat.EQ (y, y) THEN sign := 2
+    ELSIF TFloat.LT (x, y) THEN sign := -1
     ELSIF TFloat.LT (y, x) THEN sign := +1
     ELSE                        sign :=  0
     END;
@@ -138,9 +145,10 @@ PROCEDURE Max (a, b: Expr.T;  VAR c: Expr.T): BOOLEAN =
   VAR x, y: Target.Float;
   BEGIN
     IF NOT SplitPair (a, b, x, y) THEN RETURN FALSE END;
-    IF TFloat.LT (x, y)
-      THEN c := b;
-      ELSE c := a;
+    (* a if a > b, else b, the order of the code *)
+    IF TFloat.LT (y, x)
+      THEN c := a;
+      ELSE c := b;
     END;
     RETURN TRUE;
   END Max;

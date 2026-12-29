@@ -25,3 +25,4 @@ regress/nested-procs-with tests/diff/src/regress/nested-procs with expected=with
 regress/nested-procs-formal tests/diff/src/regress/nested-procs formal
 regress/nested-var-formal tests/diff/src/regress/nested-var-formal expected=hand-checked.txt
 regress/this-exception tests/diff/src/regress/this-exception expected=hand-checked.txt
+regress/nan-fold tests/diff/src/regress/nan-fold expected=hand-checked.txt

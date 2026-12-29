@@ -1,0 +1,6 @@
+% Comparisons, MIN and MAX of constants with a NaN or -0.0, folded and
+% computed. The output is checked by hand: the reference cm3 folds such
+% comparisons as if a NaN were equal to every number.
+import ("libm3")
+implementation ("Main")
+program ("nan-fold")

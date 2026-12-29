@@ -1,0 +1,31 @@
+NaN = NaN FALSE FALSE same
+NaN # NaN TRUE TRUE same
+NaN = 1 FALSE FALSE same
+NaN # 1 TRUE TRUE same
+NaN < 1 FALSE FALSE same
+NaN <= 1 FALSE FALSE same
+NaN > 1 FALSE FALSE same
+NaN >= 1 FALSE FALSE same
+1 < NaN FALSE FALSE same
+1 >= NaN FALSE FALSE same
+REAL NaN = NaN FALSE FALSE same
+REAL NaN # NaN TRUE TRUE same
+REAL NaN <= 1 FALSE FALSE same
+REAL NaN >= 1 FALSE FALSE same
+REAL NaN < 1 FALSE FALSE same
+REAL NaN > 1 FALSE FALSE same
+0 = -0 TRUE TRUE same
+0 < -0 FALSE FALSE same
+IF NaN <= 1 not taken
+IF NaN # NaN taken
+MIN (NaN, 1) 1 1 same
+MIN (1, NaN) NaN NaN same
+MAX (NaN, 1) 1 1 same
+MAX (1, NaN) NaN NaN same
+MIN (0, -0) -0 -0 same
+MIN (-0, 0) 0 0 same
+MAX (0, -0) -0 -0 same
+MAX (-0, 0) 0 0 same
+REAL MIN (NaN, 1) 1 1 same
+REAL MAX (NaN, 1) 1 1 same
+REAL MAX (1, NaN) NaN NaN same
