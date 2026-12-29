@@ -162,7 +162,18 @@ public final class TFloat {
         }
         f.pre = a.pre;
         f.exponent = 0;
-        f.fraction = invalid(x - y * (double) floorToInt(x / y), x, y);
+        // Port: the floor of the quotient is a float, as in the code; CM3
+        // converts it to an INTEGER, which is wrong beyond 2^63.
+        if (a.pre == Precision.Short) {
+            // Port: a REAL is computed in steps of REAL, as the code does,
+            // not in LONGREAL with one rounding at the end, as CM3 does.
+            // normalize rounds the difference.
+            double q = (float) (x / y);
+            double p = (float) (y * Math.floor(q));
+            f.fraction = invalid(x - p, x, y);
+        } else {
+            f.fraction = invalid(x - y * Math.floor(x / y), x, y);
+        }
         return normalize(f);
     }
 
@@ -260,11 +271,6 @@ public final class TFloat {
             case Long -> toInt64(Math.ceil(toLongreal(a)));
             case Extended -> toInt64(Math.ceil(toExtended(a)));
         };
-    }
-
-    /** FLOOR on an EXTENDED, as in Mod. */
-    private static long floorToInt(double x) {
-        return toInt64(Math.floor(x));
     }
 
     /** C's trunc. */

@@ -32,5 +32,5 @@ These units are changed for m3j (each says so and why at its top):
 | `m3front/src/misc/M3.i3`, `m3front/src/types/Type.m3` | safe: the assumptions of `Type.IsEqual` are allocated instead of being the addresses of records on the stack (`EqAssumption <: REFANY`) |
 | `m3middle/src/M3FP.m3` | safe: `Combine` copies the bytes instead of taking them with a `LOOPHOLE` |
 | `m3middle/src/M3ID.i3`, `m3middle/src/M3ID.m3` | safe: each id has its own array of characters; `ToStr` left out |
-| `m3middle/src/TFloat.m3` | safe: the bits of `REAL` and `LONGREAL` from `M3jFloat`; a `REAL` is rounded to its own format after every operation and conversion, as in the front end of m3j (and of newer versions of cm3, which fold in the target's format) |
+| `m3middle/src/TFloat.m3` | safe: the bits of `REAL` and `LONGREAL` from `M3jFloat`; a `REAL` is rounded to its own format after every operation and conversion, as in the front end of m3j (and of newer versions of cm3, which fold in the target's format); `Mod` computes a `REAL` in steps of `REAL`, as the code does, and the floor of the quotient as a float |
 | `m3middle/src/M3Buf.m3` | the text made with `Text.FromChars` instead of `Text8.Create` |

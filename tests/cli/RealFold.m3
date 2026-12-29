@@ -32,6 +32,12 @@ BEGIN
   (* an INTEGER converted to REAL with one rounding, not two *)
   Show ("integer", FLOAT (FLOAT (9007199791611905, REAL), LONGREAL),
         FLOAT (FLOAT (I (9007199791611905), REAL), LONGREAL));
+  (* MOD of REALs: quotient, product and difference each rounded to REAL *)
+  Show ("mod", FLOAT ((-731271.5E0) MOD 847.4338989257812E0, LONGREAL),
+        FLOAT (R (-731271.5E0) MOD R (847.4338989257812E0), LONGREAL));
+  (* MOD with a quotient beyond the range of INTEGER *)
+  Show ("mod-large", FLOAT (1.0E20 MOD 3.0E0, LONGREAL), FLOAT (R (1.0E20) MOD R (3.0E0), LONGREAL));
+  Show ("mod-longreal", 1.0D300 MOD 3.0D0, D (1.0D300) MOD D (3.0D0));
   (* ROUND of a folded REAL sum *)
   IO.Put ("round " & Fmt.Int (ROUND (16777216.0E0 + 1.0E0 + 1.0E0)) & " "
             & Fmt.Int (ROUND (R (16777216.0E0) + R (1.0E0) + R (1.0E0))) & "\n");

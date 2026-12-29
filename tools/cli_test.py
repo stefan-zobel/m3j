@@ -76,6 +76,9 @@ CASES = [
      "product 1.2100000381469727 1.2100000381469727 same\n"
      "quotient 0.3333333432674408 0.3333333432674408 same\n"
      "integer 9.007200328482816e15 9.007200328482816e15 same\n"
+     "mod 63.9375 63.9375 same\n"
+     "mod-large 0 0 same\n"
+     "mod-longreal 0 0 same\n"
      "round 16777216 16777216\n", None),
     ("field-defaults", ".", ["FieldDefaults.m3", "-run"], 1, "",
      '"FieldDefaults.m3", line 27: Types are not assignable in assignment (2.3.1).\n'

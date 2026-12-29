@@ -5,7 +5,9 @@
    is LONGREAL. Normalize rounds a REAL to its own format after every
    operation and conversion, and FloatI converts an INTEGER to a REAL with
    one rounding, as the front end of m3j does (and newer versions of cm3,
-   which fold in the target's format). *)
+   which fold in the target's format). Mod computes a REAL in steps of
+   REAL, as the code does, and takes the floor of the quotient as a float
+   (FLOOR is wrong beyond the range of INTEGER). *)
 
 (* Copyright (C) 1993, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
@@ -17,7 +19,7 @@
 
 MODULE TFloat;
 
-IMPORT Convert, TargetMap, Word, M3jFloat;
+IMPORT Convert, TargetMap, Word, M3jFloat, Math;
 FROM Target IMPORT Float, Precision;
 
 PROCEDURE New (READONLY chars: ARRAY OF CHAR;  pre: Precision;
@@ -81,6 +83,12 @@ PROCEDURE Divide (READONLY a, b: Float;  VAR f: Float): BOOLEAN =
     RETURN Normalize (f);
   END Divide;
 
+PROCEDURE FloorX (x: EXTENDED): EXTENDED =
+  (* the floor as a float, which FLOOR is not beyond the range of INTEGER *)
+  BEGIN
+    RETURN FLOAT (Math.floor (FLOAT (x, LONGREAL)), EXTENDED);
+  END FloorX;
+
 PROCEDURE Mod (READONLY a, b: Float;  VAR f: Float): BOOLEAN =
   VAR x, y: EXTENDED;
   BEGIN
@@ -90,7 +98,15 @@ PROCEDURE Mod (READONLY a, b: Float;  VAR f: Float): BOOLEAN =
     IF (y = 0.0x+0) THEN RETURN FALSE END;
     f.pre      := a.pre;
     f.exponent := 0;
-    f.fraction := x - y * FLOAT (FLOOR (x / y), EXTENDED);
+    IF (a.pre = Precision.Short) THEN
+      (* in steps of REAL, as the code computes it *)
+      WITH q = FLOAT (FLOAT (x / y, REAL), EXTENDED),
+           p = FLOAT (FLOAT (y * FloorX (q), REAL), EXTENDED) DO
+        f.fraction := x - p;  (* Normalize rounds the difference *)
+      END;
+    ELSE
+      f.fraction := x - y * FloorX (x / y);
+    END;
     RETURN Normalize (f);
   END Mod;
 
