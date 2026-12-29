@@ -49,14 +49,18 @@ final class Exceptions {
                 base += "$" + Code.lineOf(e.origin);
             }
             ClassDesc cd = ClassDesc.of(base);
-            generate(cd, Value.globalName(e));
+            generate(cd, Value.globalName(e), e.implicit);
             return cd;
         }
         return ClassDesc.of("m3j.rt.M3Exception");
     }
 
-    /** Generates the class of an exception. */
-    static void generate(ClassDesc cd, String m3Name) {
+    /**
+     * Generates the class of an exception; that of an exception declared
+     * <*IMPLICIT*> implements m3j.rt.Implicit, which every RAISES clause
+     * lets pass.
+     */
+    static void generate(ClassDesc cd, String m3Name, boolean implicit) {
         String key = cd.descriptorString();
         if (Types.out.containsKey(key)) {
             return;
@@ -64,6 +68,9 @@ final class Exceptions {
         byte[] b = ClassFile.of().build(cd, clb -> {
             clb.withFlags(AccessFlag.PUBLIC, AccessFlag.FINAL, AccessFlag.SUPER);
             clb.withSuperclass(Code.CD_M3Exception);
+            if (implicit) {
+                clb.withInterfaceSymbols(ClassDesc.of("m3j.rt.Implicit"));
+            }
             clb.withMethodBody("<init>", Code.MT_V, ClassFile.ACC_PUBLIC, cb -> {
                 cb.aload(0);
                 cb.invokespecial(Code.CD_M3Exception, "<init>", Code.MT_V);

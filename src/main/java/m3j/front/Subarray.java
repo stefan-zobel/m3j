@@ -51,6 +51,19 @@ public final class Subarray {
             Error.msg("CM3 restriction: SUBARRAY elements must be byte-aligned (2.2.5).");
             IsOK = false;
         }
+        long[] startC = new long[1];
+        int[] startT = TInt.newInt();
+        if (IsOK && OpenArrayType.openDepth(t) <= 1
+                && Math.floorMod(ArrayType.eltPack(t), (long) Target.Byte) != 0
+                && getCard(ce.args[1], startC, startT)
+                && Math.floorMod(startC[0] * ArrayType.eltPack(t), (long) Target.Byte) != 0) {
+            // As newer versions of CM3: with elements that are not whole bytes
+            // (BITS 4 FOR [0 .. 15]) the subarray is addressed by a byte, so it
+            // has to start at one.
+            Error.msg("CM3 restriction: SUBARRAY of elements that are not "
+                      + "byte-aligned must start at a whole byte (2.2.5).");
+            IsOK = false;
+        }
         if (IsOK) {
             ce.args[1] = rtCheckNonNeg(ce.args[1], cs);
             ce.args[2] = rtCheckNonNeg(ce.args[2], cs);

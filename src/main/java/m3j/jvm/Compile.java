@@ -747,9 +747,10 @@ public final class Compile {
             }
         }
         // as cm3's linker: a procedure of an interface that no module implements
+        // (in a program; a library may leave one to its users, as cm3's do)
         List<String> missing = new ArrayList<>();
         for (UnitInfo u : units) {
-            if (u.isInterface() && exporters.containsKey(u.name()) && !incomplete.contains(u.name())) {
+            if (!library && u.isInterface() && exporters.containsKey(u.name()) && !incomplete.contains(u.name())) {
                 for (String p : u.procedures()) {
                     if (!implemented.contains(u.name() + "." + p)) {
                         missing.add(u.name() + "." + p);

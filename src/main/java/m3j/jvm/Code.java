@@ -21,6 +21,7 @@ import m3j.front.AddExpr;
 import m3j.front.AndExpr;
 import m3j.front.ArrayExpr;
 import m3j.front.AssertStmt;
+import m3j.front.DebugStmt;
 import m3j.front.AssignStmt;
 import m3j.front.BlockStmt;
 import m3j.front.CallExpr;
@@ -51,6 +52,8 @@ import m3j.front.LoopStmt;
 import m3j.front.M3;
 import m3j.front.M3String;
 import m3j.front.M3WString;
+import m3j.front.Method;
+import m3j.front.MethodExpr;
 import m3j.front.ModExpr;
 import m3j.front.Module;
 import m3j.front.MultiplyExpr;
@@ -326,6 +329,9 @@ final class Code {
                 cb.aload(ex);
                 cb.instanceOf(ClassDesc.of("m3.i.Java$Exception"));
                 cb.ifne(pass);
+                cb.aload(ex);
+                cb.instanceOf(ClassDesc.of("m3j.rt.Implicit"));
+                cb.ifne(pass);
                 for (ClassDesc c : allowed) {
                     cb.aload(ex);
                     cb.instanceOf(c);
@@ -370,14 +376,15 @@ final class Code {
                     return;
                 }
                 for (m3j.front.ESet.Elt x = cr == null ? null : cr.elts; x != null; x = x.next) {
-                    if (!ok.contains(Value.base(x.except))) {
+                    if (!ok.contains(Value.base(x.except)) && !Exceptionz.isImplicit(x.except)) {
                         need[0] = true;
                     }
                 }
             }
         };
         Walk.stmts(proc.block, st -> {
-            if (st instanceof RaiseStmt.P rs && !ok.contains(Value.base(rs.except))) {
+            if (st instanceof RaiseStmt.P rs && !ok.contains(Value.base(rs.except))
+                    && !Exceptionz.isImplicit(rs.except)) {
                 need[0] = true;
             }
             if (st instanceof BlockStmt.P b && b.scope != null) {
@@ -1074,6 +1081,7 @@ final class Code {
             case ReturnStmt.P p -> returnStmt(p);
             case CaseStmt.P p -> caseStmt(p);
             case AssertStmt.P p -> assertStmt(p);
+            case DebugStmt.P p -> debugStmt(p);
             case WithStmt.P p -> withStmt(p);
             case RaiseStmt.P p -> raise(p);
             case TryStmt.P p -> Exceptions.tryExcept(this, p);
@@ -1275,6 +1283,42 @@ final class Code {
         cb.invokestatic(RT, "assertFailed", MethodTypeDesc.of(CD_RuntimeException, JType.CD_String));
         cb.athrow();
         cb.labelBinding(ok);
+    }
+
+    /**
+     * <*DEBUG cond WITH msgs*>: if the condition holds (or there is none),
+     * prints the file, the line and the messages (RTHooks.DebugMsg).
+     */
+    void debugStmt(DebugStmt.P p) {
+        if (!Host.doDebugs) {
+            return;
+        }
+        Label skip = null;
+        if (p.cond != null) {
+            Expr.T c = Expr.constValue(p.cond);
+            if (c != null && !isTrue(c)) {
+                return;
+            }
+            if (c == null) {
+                skip = cb.newLabel();
+                branch(p.cond, skip, false);
+            }
+        }
+        cb.loadConstant(unit.sourceFile);
+        cb.loadConstant(lineOf(p.origin));
+        cb.loadConstant((int) p.n_msgs);
+        cb.anewarray(JType.CD_String);
+        for (int i = 0; i < p.n_msgs; i++) {
+            cb.dup();
+            cb.loadConstant(i);
+            expr(p.msgs[i]);
+            cb.aastore();
+        }
+        cb.invokestatic(RT, "debugMsg", MethodTypeDesc.of(ConstantDescs.CD_void, JType.CD_String,
+            ConstantDescs.CD_int, JType.CD_String.arrayType()));
+        if (skip != null) {
+            cb.labelBinding(skip);
+        }
     }
 
     /** Throws the runtime error with the given code (RuntimeError.T). */
@@ -2382,6 +2426,12 @@ final class Code {
                         l.load(cb);
                         return l.type();
                     }
+                    case objTypeMethod -> {
+                        if (q.rhsValue instanceof Method.T m) {
+                            return Procs.methodValue(this, q.objType, m, Expr.typeOf(q));
+                        }
+                        return unsupportedValue("qualified " + q.class_, t);
+                    }
                     default -> {
                         return unsupportedValue("qualified " + q.class_, t);
                     }
@@ -2458,6 +2508,9 @@ final class Code {
             }
             case ProcExpr.P pe -> {
                 return Procs.procValue(this, (Procedure.T) Value.base(pe.proc));
+            }
+            case MethodExpr.P me when me.method instanceof Method.T m -> {
+                return Procs.methodValue(this, me.object, m, me.typeOf());
             }
             case ConsExpr.P ce -> {
                 return expr(ce.base);

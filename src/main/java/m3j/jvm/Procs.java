@@ -18,6 +18,7 @@ import m3j.front.Expr;
 import m3j.front.Formal;
 import m3j.front.Method;
 import m3j.front.Module;
+import m3j.front.ObjectType;
 import m3j.front.ProcType;
 import m3j.front.Procedure;
 import m3j.front.QualifyExpr;
@@ -74,12 +75,7 @@ final class Procs {
             ClassDesc owner = Types.classOf(q.objType);
             Type.T sig = Type.base(Expr.typeOf(ce.proc));
             args(c, sig, ce.args);
-            MethodTypeDesc d = Types.methodDescriptor(decl).insertParameterTypes(0, owner);
-            cb.invokedynamic(java.lang.constant.DynamicCallSiteDesc.of(
-                MethodHandleDesc.ofMethod(DirectMethodHandleDesc.Kind.STATIC, Unit.CD_Link, "special",
-                    MethodTypeDesc.of(ConstantDescs.CD_CallSite, ConstantDescs.CD_MethodHandles_Lookup,
-                        ConstantDescs.CD_String, ConstantDescs.CD_MethodType, ConstantDescs.CD_Class)),
-                Types.methodName(decl), d, owner));
+            invokeTypeMethod(cb, decl, owner, Types.methodDescriptor(decl).insertParameterTypes(0, owner));
             return JType.of(ProcType.result(sig));
         }
         // a procedure value
@@ -239,7 +235,137 @@ final class Procs {
         }
     }
 
+    /**
+     * Calls the implementation of method decl that class owner has, not
+     * that of the object's class (T.m (x)), with the arguments on the stack
+     * as d says; the method is found when the call is linked.
+     */
+    static void invokeTypeMethod(CodeBuilder cb, Method.T decl, ClassDesc owner, MethodTypeDesc d) {
+        cb.invokedynamic(DynamicCallSiteDesc.of(
+            MethodHandleDesc.ofMethod(DirectMethodHandleDesc.Kind.STATIC, Unit.CD_Link, "special",
+                MethodTypeDesc.of(ConstantDescs.CD_CallSite, ConstantDescs.CD_MethodHandles_Lookup,
+                    ConstantDescs.CD_String, ConstantDescs.CD_MethodType, ConstantDescs.CD_Class)),
+            Types.methodName(decl), d, owner));
+    }
+
     // ----------------------------------------------------- procedure values
+
+    /**
+     * Pushes the value of T.m, the procedure bound to method m in object
+     * type T (2.4.8), of procedure type sig.
+     */
+    static JType methodValue(Code c, Type.T objType, Method.T m, Type.T sig) {
+        CodeBuilder cb = c.cb;
+        MethodTypeDesc d = Params.descriptor(Type.base(sig));
+        if (bindingKnown(objType, m)) {
+            Value.T b = m.dfault == null ? null : Value.base(m.dfault);
+            if (b == null) {
+                cb.aconst_null();
+                return JType.PROC;
+            }
+            if (b instanceof Procedure.T p && Params.descriptor(Type.base(p.signature)).equals(d)) {
+                // the procedure itself, so that T.m = P
+                return procValue(c, p);
+            }
+        }
+        // the implementation that the class of T has: an object whose call runs it
+        ClassDesc cd = methodValueClass(c.unit, Types.declaring(m), Types.classOf(objType), d);
+        cb.getstatic(cd, "I", cd);
+        return JType.PROC;
+    }
+
+    /**
+     * Whether the procedure bound to m in T is the one seen here: no type
+     * from T up to the type that binds m is opaque, so no revelation hides
+     * an override.
+     */
+    private static boolean bindingKnown(Type.T objType, Method.T m) {
+        Type.T t = Type.stripPacked(Type.check(objType));
+        for (int steps = 0; t != null && steps < 1000; steps++) {
+            if (t.info.class_ != Type.Class.Object) {
+                return false;
+            }
+            if (t == m.parent) {
+                return true;
+            }
+            t = ObjectType.super_(t);
+            t = t == null ? null : Type.stripPacked(Type.check(t));
+        }
+        return false;
+    }
+
+    /**
+     * The class of the value of T.m when T's implementation of m is found
+     * at run time: it implements the procedure interface of d, and has one
+     * instance, I. Two such values are equal if they are of the same method
+     * and class (m3j.rt.MethodValue), whatever unit made them.
+     */
+    static ClassDesc methodValueClass(Unit u, Method.T decl, ClassDesc owner, MethodTypeDesc d) {
+        ClassDesc iface = Types.procInterface(d);
+        String name = Types.methodName(decl);
+        String key = owner.descriptorString() + "." + name;
+        String us = u.self.descriptorString();
+        String o = owner.descriptorString();
+        ClassDesc cd = ClassDesc.of(us.substring(1, us.length() - 1).replace('/', '.') + "$M$"
+            + (o.substring(1, o.length() - 1) + "_" + name).replaceAll("[^A-Za-z0-9_]", "_"));
+        if (Types.out.containsKey(cd.descriptorString())) {
+            return cd;
+        }
+        ClassDesc mv = ClassDesc.of("m3j.rt.MethodValue");
+        byte[] b = java.lang.classfile.ClassFile.of().build(cd, clb -> {
+            clb.withFlags(java.lang.reflect.AccessFlag.PUBLIC, java.lang.reflect.AccessFlag.FINAL,
+                java.lang.reflect.AccessFlag.SUPER);
+            clb.withInterfaceSymbols(iface, mv);
+            clb.withField("I", cd, java.lang.classfile.ClassFile.ACC_PUBLIC | java.lang.classfile.ClassFile.ACC_STATIC
+                | java.lang.classfile.ClassFile.ACC_FINAL);
+            clb.withMethodBody("<clinit>", MethodTypeDesc.of(ConstantDescs.CD_void),
+                java.lang.classfile.ClassFile.ACC_STATIC, cb -> {
+                    cb.new_(cd);
+                    cb.dup();
+                    cb.invokespecial(cd, "<init>", MethodTypeDesc.of(ConstantDescs.CD_void));
+                    cb.putstatic(cd, "I", cd);
+                    cb.return_();
+                });
+            clb.withMethodBody("<init>", MethodTypeDesc.of(ConstantDescs.CD_void),
+                java.lang.classfile.ClassFile.ACC_PRIVATE, cb -> {
+                    cb.aload(0);
+                    cb.invokespecial(ConstantDescs.CD_Object, "<init>", Code.MT_V);
+                    cb.return_();
+                });
+            clb.withMethodBody("call", d, java.lang.classfile.ClassFile.ACC_PUBLIC, cb -> {
+                int slot = 1;
+                for (ClassDesc pt : d.parameterList()) {
+                    java.lang.classfile.TypeKind k = java.lang.classfile.TypeKind.from(pt);
+                    cb.loadLocal(k, slot);
+                    slot += k.slotSize();
+                }
+                invokeTypeMethod(cb, decl, owner, d);
+                cb.return_(java.lang.classfile.TypeKind.from(d.returnType()));
+            });
+            clb.withMethodBody("key", MethodTypeDesc.of(ConstantDescs.CD_String),
+                java.lang.classfile.ClassFile.ACC_PUBLIC, cb -> {
+                    cb.loadConstant(key);
+                    cb.areturn();
+                });
+            clb.withMethodBody("equals", MethodTypeDesc.of(ConstantDescs.CD_boolean, ConstantDescs.CD_Object),
+                java.lang.classfile.ClassFile.ACC_PUBLIC, cb -> {
+                    cb.aload(0);
+                    cb.aload(1);
+                    cb.invokestatic(mv, "same", MethodTypeDesc.of(ConstantDescs.CD_boolean, mv,
+                        ConstantDescs.CD_Object), true);
+                    cb.ireturn();
+                });
+            clb.withMethodBody("hashCode", MethodTypeDesc.of(ConstantDescs.CD_int),
+                java.lang.classfile.ClassFile.ACC_PUBLIC, cb -> {
+                    cb.loadConstant(key);
+                    cb.invokevirtual(ConstantDescs.CD_String, "hashCode", MethodTypeDesc.of(ConstantDescs.CD_int));
+                    cb.ireturn();
+                });
+        });
+        Types.supers.put(cd, ConstantDescs.CD_Object);
+        Types.out.put(cd.descriptorString(), b);
+        return cd;
+    }
 
     /** Pushes the value of procedure p: an object of its functional interface. */
     static JType procValue(Code c, Procedure.T p) {

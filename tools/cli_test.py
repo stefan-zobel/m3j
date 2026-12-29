@@ -87,6 +87,18 @@ CASES = [
      '"FieldDefaults.m3", line 30: Actual\'s type must equal VAR formal\'s (2.3.2):  (x)\n'
      '"FieldDefaults.m3", line 31: Types are not assignable in assignment (2.3.1).\n'
      '5 errors encountered\n'),
+    ("packed-traced", ".", ["PackedTraced.m3", "-run"], 1, "",
+     '"PackedTraced.m3", line 14: ' "CM3 restriction: 'BITS' cannot be applied to a type that is or contains a traced reference (2.2.5).\n"
+     '"PackedTraced.m3", line 15: ' "CM3 restriction: 'BITS' cannot be applied to a type that is or contains a traced reference (2.2.5).\n"
+     '"PackedTraced.m3", line 16: ' "CM3 restriction: 'BITS' cannot be applied to a type that is or contains a traced reference (2.2.5).\n"
+     '"PackedTraced.m3", line 17: ' "CM3 restriction: 'BITS' cannot be applied to a type that is or contains a traced reference (2.2.5).\n"
+     '"PackedTraced.m3", line 18: ' "CM3 restriction: 'BITS' cannot be applied to a type that is or contains a traced reference (2.2.5).\n"
+     '5 errors encountered\n'),
+    ("subarray-start", ".", ["SubarrayStart.m3", "-run"], 1, "",
+     '"SubarrayStart.m3", line 20: ' "CM3 restriction: SUBARRAY of elements that are not byte-aligned must start at a whole byte (2.2.5).\n"
+     '"SubarrayStart.m3", line 21: ' "CM3 restriction: SUBARRAY of elements that are not byte-aligned must start at a whole byte (2.2.5).\n"
+     '"SubarrayStart.m3", line 22: ' "CM3 restriction: SUBARRAY of elements that are not byte-aligned must start at a whole byte (2.2.5).\n"
+     '3 errors encountered\n'),
     ("java-class", "java/class", ["Main.m3"], 1, None, "line 1: Java class not found: no.such.Klass"),
     ("java-method", "java/method", ["Main.m3"], 1, None, "line 4: no public Java method java.lang.Math.nope"),
     ("java-ambiguous", "java/ambiguous", ["Main.m3"], 1, None,

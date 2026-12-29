@@ -1,3 +1,7 @@
+(* Changed for m3j from the module of m3front: SUBARRAY of elements that
+   are not whole bytes must start at a whole byte when the start is a
+   constant, as in the front end of m3j and of newer versions of cm3. *)
+
 (* Copyright (C) 1992, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
 (* See the file COPYRIGHT for a full description.              *)
@@ -24,6 +28,7 @@ PROCEDURE TypeOf (ce: CallExpr.T): Type.T =
 PROCEDURE Check (ce: CallExpr.T;  VAR cs: Expr.CheckState) =
   VAR t, u, v, index, elt: Type.T;
   VAR IsOK := TRUE;
+  VAR startC: INTEGER;  startT: Target.Int;
   BEGIN
     t := Type.Base (Expr.TypeOf (ce.args[0]));
     u := Expr.TypeOf (ce.args[1]);
@@ -44,7 +49,15 @@ PROCEDURE Check (ce: CallExpr.T;  VAR cs: Expr.CheckState) =
     IF ArrayType.EltAlign (t) MOD Target.Byte # 0 THEN
       Error.Msg ("CM3 restriction: SUBARRAY elements must be byte-aligned (2.2.5).");
       IsOK := FALSE;
-    END; 
+    END;
+    IF IsOK AND OpenArrayType.OpenDepth (t) <= 1
+       AND ArrayType.EltPack (t) MOD Target.Byte # 0
+       AND GetCard (ce.args[1], startC, startT)
+       AND (startC * ArrayType.EltPack (t)) MOD Target.Byte # 0 THEN
+      Error.Msg ("CM3 restriction: SUBARRAY of elements that are not "
+                 & "byte-aligned must start at a whole byte (2.2.5).");
+      IsOK := FALSE;
+    END;
     IF IsOK THEN
       ce.args[1] := RTCheckNonNeg (ce.args[1], cs);
       ce.args[2] := RTCheckNonNeg (ce.args[2], cs);

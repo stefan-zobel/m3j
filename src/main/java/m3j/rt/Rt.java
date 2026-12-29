@@ -195,6 +195,35 @@ public final class Rt {
         return e;
     }
 
+    private static final Object debugLock = new Object();
+
+    /**
+     * Prints the message of a &lt;*DEBUG*&gt; pragma as RTDebug.DefaultMsg
+     * does: the file, the line and the messages that are not NIL.
+     */
+    public static void debugMsg(String file, int line, String[] msgs) {
+        synchronized (debugLock) {
+            StringBuilder sb = new StringBuilder();
+            if (file != null) {
+                sb.append(file);
+                if (line != 0) {
+                    sb.append(", line ").append(line);
+                }
+                sb.append(": ");
+            } else if (line != 0) {
+                sb.append("line ").append(line).append(": ");
+            }
+            for (String m : msgs) {
+                if (m != null) {
+                    sb.append(m);
+                }
+            }
+            sb.append('\n');
+            m3.i.RTIO.PutText(sb.toString());
+            m3.i.RTIO.Flush();
+        }
+    }
+
     /** The value of a procedure variable to be assigned: not a nested procedure. */
     public static Object notNested(Object p) {
         if (p instanceof Nested) {

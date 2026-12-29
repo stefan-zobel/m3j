@@ -28,9 +28,11 @@ These units are changed for m3j (each says so and why at its top):
 | `m3front/src/values/Module.m3` | the keyword `UNSAFE`, which it does not need, left out |
 | `m3front/src/builtinOps/BitSize.m3` | a type of size zero is accepted, as by the front end of m3j (`EVAL BYTESIZE (R)` of an empty record stops cm3 at an assertion) |
 | `m3front/src/values/Formal.m3` | `HasClosure` is TRUE for a `VAR` formal of a procedure type too, as in the front end of m3j (and of cm3 since d5.12.4): a nested procedure passed on by `VAR` is checked when it is assigned |
+| `m3front/src/types/PackedType.m3` | `BITS FOR` a type that is or contains a traced reference is a static error, as in the front end of m3j (and of newer versions of cm3) |
+| `m3front/src/builtinOps/Subarray.m3` | `SUBARRAY` of elements that are not whole bytes with a constant start that is not at a byte is a static error, as in the front end of m3j (and of newer versions of cm3) |
 | `m3front/src/values/Field.m3` | a field's default is part of its type again (`IsEqual` and `AddFPTag`), as in the front end of m3j (and of newer versions of cm3): record and object types that differ only in a default are different types |
 | `m3front/src/misc/M3.i3`, `m3front/src/types/Type.m3` | safe: the assumptions of `Type.IsEqual` are allocated instead of being the addresses of records on the stack (`EqAssumption <: REFANY`) |
 | `m3middle/src/M3FP.m3` | safe: `Combine` copies the bytes instead of taking them with a `LOOPHOLE` |
 | `m3middle/src/M3ID.i3`, `m3middle/src/M3ID.m3` | safe: each id has its own array of characters; `ToStr` left out |
 | `m3middle/src/TFloat.m3` | safe: the bits of `REAL` and `LONGREAL` from `M3jFloat`; a `REAL` is rounded to its own format after every operation and conversion, as in the front end of m3j (and of newer versions of cm3, which fold in the target's format); `Mod` computes a `REAL` in steps of `REAL`, as the code does, and the floor of the quotient as a float |
-| `m3middle/src/M3Buf.m3` | the text made with `Text.FromChars` instead of `Text8.Create` |
+| `m3middle/src/M3Buf.m3` | the text made with `Text.FromChars` instead of `Text8.Create`; `PutFloat` writes every value as an EXTENDED to 13 digits, as newer versions of CM3 (the fingerprint of floating-point defaults) |

@@ -1,3 +1,7 @@
+(* Changed for m3j from the module of m3front: 'BITS' cannot be applied
+   to a type that is or contains a traced reference, as in the front end
+   of m3j and of newer versions of cm3. *)
+
 (* Copyright (C) 1992, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
 (* See the file COPYRIGHT for a full description.              *)
@@ -133,6 +137,16 @@ PROCEDURE Check (p: P) =
      p.info := baseInfo;
      p.info.class := Type.Class.Packed;
      RETURN;
+    END;
+
+    IF baseInfo.isTraced THEN
+      Error.Msg
+        ("CM3 restriction: 'BITS' cannot be applied to a type that is or "
+         & "contains a traced reference (2.2.5).");
+      p.newSize := baseInfo.size;
+      p.info := baseInfo;
+      p.info.class := Type.Class.Packed;
+      RETURN;
     END;
     
     IF (p.sizeE # NIL) THEN

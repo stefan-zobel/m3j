@@ -153,21 +153,29 @@ public final class M3Buf {
         }
     }
 
+    /**
+     * Writes a floating-point value into the fingerprint of a type that has
+     * it as a default (ReelExpr.genFPLiteral). As newer versions of CM3 do,
+     * every value is written as an EXTENDED to 13 digits, whatever its type
+     * (which the caller has written already): the digits of the value as a
+     * LONGREAL, with the exponent 'X'. The older code wrote a REAL, a
+     * LONGREAL and an EXTENDED (to 36 digits) each its own way, which gave
+     * such types other fingerprints than SRC Modula-3 gave them.
+     */
     public static void putFloat(T t, Target.Float f) {
         int len;
         char[] buf = new char[4 * 32 + 4];
         AssertError.check(f.exponent == 0, "M3Buf");
         try {
-            if (f.pre == Target.Precision.Short) {
-                len = Convert.fromFloat(buf, (float) f.fraction, 13, Convert.Style.Sci);
-            } else if (f.pre == Target.Precision.Long) {
-                len = Convert.fromLongFloat(buf, f.fraction, 13, Convert.Style.Sci);
-            } else {
-                len = Convert.fromExtended(buf, f.fraction, 36, Convert.Style.Sci);
-            }
+            len = Convert.fromLongFloat(buf, f.fraction, 13, Convert.Style.Sci);
         } catch (Convert.Failed e) {
             // <*FATAL Convert.Failed*>
             throw new IllegalStateException(e);
+        }
+        for (int i = 0; i < len; i++) {
+            if (buf[i] == 'D') {
+                buf[i] = 'X';
+            }
         }
         putSub(t, buf, 0, len);
     }

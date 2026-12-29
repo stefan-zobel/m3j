@@ -345,6 +345,19 @@ closures compares procedure and frame. Assigning a nested procedure is
 the checked runtime error of cm3 (statically, or with the marker when the
 value comes from a formal).
 
+**Methods as procedure values.** `T.m` is the procedure bound to method
+`m` in object type `T` (2.4.8). If no opaque type between `T` and the
+type that binds `m` can hide an override, the binding is the one the
+compiler sees: `T.m` is that procedure's value (so `T.m = P` holds), or
+NIL. Otherwise a small class per unit, type and method implements the
+procedure interface of `T.m`'s type; its one instance calls the method of
+`T`'s class through `Link.special` (`findSpecial`), the way a call
+`T.m (x)` does. Such values implement `m3j.rt.MethodValue` and are equal
+when type and method are, whichever unit made them. Two limits: such a
+value is not equal to the procedure the hidden revelation binds, and
+when that revelation binds no procedure the value is not NIL; calling
+it gives the error of a NIL method.
+
 **Calls between units.** A call of a procedure of an interface goes
 through `invokedynamic`; the bootstrap method looks the procedure up in
 the link table and returns a `ConstantCallSite` for the exporting

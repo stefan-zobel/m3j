@@ -1,6 +1,7 @@
 (* Changed for m3j from the module of m3middle: the text of MessyToText
    is made with Text.FromChars instead of Text8.Create, because TEXT is a
-   Java string in m3j. *)
+   Java string in m3j; PutFloat writes every value as newer versions of
+   CM3 do. *)
 
 (* Copyright (C) 1994, Digital Equipment Corporation           *)
 (* All rights reserved.                                        *)
@@ -153,18 +154,17 @@ PROCEDURE PutIntt (t: T;  READONLY i: Target.Int) =
   END PutIntt;
 
 PROCEDURE PutFloat (t: T;  READONLY f: Target.Float) =
+  (* Changed for m3j, as newer versions of CM3: every value is written as
+     an EXTENDED to 13 digits, whatever its type, the digits of the value
+     as a LONGREAL with the exponent 'X'. *)
   <*FATAL Convert.Failed*>
   VAR len: INTEGER;  buf: ARRAY [0..4 * BITSIZE(REAL) + 3] OF CHAR;
   BEGIN
     <*ASSERT f.exponent = 0*>
-    IF f.pre = Target.Precision.Short THEN
-      len := Convert.FromFloat (
-               buf, FLOAT(f.fraction, REAL), 13, Convert.Style.Sci);
-    ELSIF f.pre = Target.Precision.Long THEN
-      len := Convert.FromLongFloat (
-               buf, FLOAT(f.fraction, LONGREAL), 13, Convert.Style.Sci);
-    ELSE
-      len := Convert.FromExtended (buf, f.fraction, 36, Convert.Style.Sci);
+    len := Convert.FromLongFloat (
+             buf, FLOAT(f.fraction, LONGREAL), 13, Convert.Style.Sci);
+    FOR i := 0 TO len - 1 DO
+      IF buf[i] = 'D' THEN buf[i] := 'X' END;
     END;
     PutSub (t, SUBARRAY (buf, 0, len));
   END PutFloat;

@@ -104,9 +104,9 @@ public final class DebugStmt {
 
         if ((shift)) {
             p.cond = p.msgs[0];
-            // Sic: when n_msgs = NUMBER (msgs^), msgs[n_msgs] is a subscript
-            // out of range.
-            for (long i = 0; i <= p.n_msgs - 1; i++) {
+            // Changed for m3j: the original copies msgs[n_msgs] too, a
+            // subscript out of range when the array is full.
+            for (long i = 0; i <= p.n_msgs - 2; i++) {
                 p.msgs[(int) i] = p.msgs[(int) (i + 1)];
             }
             p.n_msgs--;

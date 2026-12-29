@@ -299,7 +299,7 @@ affected, except for units that crash `M3C` before the stream is complete.
    Most of the rest is code for other targets and configurations (the
    stack walker, big-endian and right-to-left argument order, bit-level
    loads and stores), internal errors, debugging output, unused options
-   (`-Z`, `<*DEBUG*>`, `<*TRACE*>`), the header scanner of the builder
+   (`-Z`, `<*TRACE*>`), the header scanner of the builder
    (`M3Header`) and UNSAFE operations. The parts of the safe language that
    neither the libraries nor m3tests use are tested by the packages in
    `tests/front` (wide characters and texts, wide brands, `ISTYPE` as a

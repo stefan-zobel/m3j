@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 
 import m3j.front.ArrayExpr;
 import m3j.front.AssertStmt;
+import m3j.front.DebugStmt;
 import m3j.front.AssignStmt;
 import m3j.front.BlockStmt;
 import m3j.front.CallExpr;
@@ -51,6 +52,12 @@ final class Walk {
         s.accept(t);
         switch (t) {
             case AssertStmt.P p -> { expr(p.cond, e); expr(p.msg, e); }
+            case DebugStmt.P p -> {
+                expr(p.cond, e);
+                for (int i = 0; i < p.n_msgs; i++) {
+                    expr(p.msgs[i], e);
+                }
+            }
             case AssignStmt.P p -> { expr(p.lhs, e); expr(p.rhs, e); }
             case BlockStmt.P p -> stmts(p.body, s, e);
             case CallStmt.P p -> expr(p.e, e);

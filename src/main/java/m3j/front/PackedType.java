@@ -181,6 +181,20 @@ public final class PackedType {
             return;
         }
 
+        if (baseInfo.isTraced) {
+            // As newer versions of CM3: a restriction the language allows
+            // ("The values allowed for n are implementation-dependent", 2.2.5).
+            // A traced reference is a whole value of a reference type, never
+            // some bits of something else; for a type that is or contains one
+            // no size is allowed.
+            Error.msg("CM3 restriction: 'BITS' cannot be applied to a type that is or "
+                      + "contains a traced reference (2.2.5).");
+            p.newSize = baseInfo.size;
+            p.info.assign(baseInfo);
+            p.info.class_ = Type.Class.Packed;
+            return;
+        }
+
         if ((p.sizeE != null)) {
             Expr.typeCheck(p.sizeE, cs);
             e = Expr.constValue(p.sizeE);
