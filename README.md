@@ -33,7 +33,7 @@ m3j needs JDK 25 or later. Its tests run on Windows, Linux and macOS
 (arm64).
 
 A [release](https://github.com/stefan-zobel/m3j/releases/latest)
-(`m3j-VERSION.tar.gz`, one for every system; `tar -xzf` unpacks it on
+(`m3j-VERSION.tar.gz`, a single archive for all systems; `tar -xzf` unpacks it on
 Windows too) is ready to download: unpack it and put its directory `bin` on
 the PATH, with the start scripts `m3j` (the compiler: `m3j Main.m3 -run`) and
 `m3build`. From the sources, m3j is built with a POSIX shell (Linux, macOS,
